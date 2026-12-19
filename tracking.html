@@ -373,7 +373,9 @@
 
             setLoadingState(true);
             try {
-                const res = await fetch(`${API_URL}?action=track&nota=${encodeURIComponent(code)}`);
+                const res = await fetch(`${API_URL}?action=track&nota=${encodeURIComponent(code)}`, {
+                    cache: "no-store"
+                });
                 const json = await res.json();
 
                 if (json && json.status === "ok" && json.data) {

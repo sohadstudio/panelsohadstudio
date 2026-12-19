@@ -6,10 +6,10 @@
     <title>Status Pengerjaan Pesanan — Sohad Studio</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Geist Mono -->
+    <!-- Google Fonts: Geist & Geist Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
@@ -17,7 +17,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['"Geist"', 'sans-serif'],
                         mono: ['"Geist Mono"', 'monospace'],
                     },
                     colors: {
@@ -187,10 +187,13 @@
                 </div>
 
                 <div class="relative">
-                    <div class="absolute top-5 left-0 right-0 h-1 bg-neutral-200 rounded-full mx-7 sm:mx-10"></div>
-                    <div id="progressBarFill" class="absolute top-5 left-0 h-1 bg-brand-emerald rounded-full transition-all duration-500 mx-7 sm:mx-10" style="width: 0%;"></div>
+                    <div class="mx-7 sm:mx-10">
+                        <div class="relative h-1 bg-neutral-200 rounded-full">
+                            <div id="progressBarFill" class="absolute top-0 left-0 h-1 bg-brand-emerald rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
 
-                    <div id="progressSteps" class="relative z-10 grid grid-cols-4 gap-1"></div>
+                    <div id="progressSteps" class="relative z-10 -mt-[22px] grid grid-cols-4 gap-1"></div>
                 </div>
             </section>
 
@@ -353,6 +356,46 @@
                 : '<span>Cek Status</span><i class="fa-solid fa-arrow-right text-xs"></i>';
         }
 
+        function fetchOrderJsonp(url, timeoutMs = 9000) {
+            return new Promise((resolve, reject) => {
+                const cbName = "__sohadTrackCb_" + Date.now() + "_" + Math.floor(Math.random() * 1e5);
+                const script = document.createElement("script");
+                const sep = url.includes("?") ? "&" : "?";
+                let done = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    cleanup();
+                    reject(new Error("JSONP timeout"));
+                }, timeoutMs);
+
+                window[cbName] = (data) => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    resolve(data);
+                };
+
+                script.onerror = () => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    reject(new Error("JSONP script error"));
+                };
+
+                script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}`;
+                document.body.appendChild(script);
+            });
+        }
+
         async function fetchAndRenderOrder(rawCode) {
             const code = (rawCode || "").trim().toUpperCase();
             const resultEl = document.getElementById("resultContainer");
@@ -372,11 +415,15 @@
             }
 
             setLoadingState(true);
+            const endpoint = `${API_URL}?action=track&nota=${encodeURIComponent(code)}`;
             try {
-                const res = await fetch(`${API_URL}?action=track&nota=${encodeURIComponent(code)}`, {
-                    cache: "no-store"
-                });
-                const json = await res.json();
+                let json = null;
+                try {
+                    const res = await fetch(endpoint, { cache: "no-store" });
+                    json = await res.json();
+                } catch (_) {
+                    json = await fetchOrderJsonp(endpoint);
+                }
 
                 if (json && json.status === "ok" && json.data) {
                     renderOrder(json.data);

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Pengerjaan Pesanan — Sohad Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Geist Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Geist Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#141414',
+                            dark: '#010101',
+                            emerald: '#16a34a',
+                            emeraldDark: '#00683a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f5f5f7;
+            color: #141414;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Animasi halus saat hasil pencarian muncul */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Animasi toast notifikasi */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show {
+            animation: toastIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Sticky -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-neutral-200/80">
+        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="#" onclick="resetSearch(event)" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-full bg-brand-black text-white flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm group-hover:scale-105 transition-transform">
+                    S
+                </div>
+                <div class="leading-tight">
+                    <div class="font-bold text-[15px] text-brand-black tracking-tight">Sohad Studio</div>
+                    <div class="text-[11px] font-medium text-neutral-500">Status Portal</div>
+                </div>
+            </a>
+            <a href="https://wa.me/6285111311421" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold transition-colors">
+                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                <span class="hidden sm:inline">Bantuan WA</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+
+        <!-- Hero & Search Card -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-neutral-200/70">
+            <div class="mb-4">
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-brand-black">
+                    Status Pengerjaan Pesanan
+                </h1>
+                <p class="text-sm text-neutral-500 mt-1">
+                    Masukkan nomor invoice / nota dari WhatsApp atau struk kasir Sohad Studio.
+                </p>
+            </div>
+
+            <form id="searchForm" class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-sm"></i>
+                    <input
+                        id="invoiceInput"
+                        type="text"
+                        placeholder="Contoh: SHD-261219-6711"
+                        autocomplete="off"
+                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-neutral-200 focus:bg-white focus:border-brand-black focus:ring-2 focus:ring-brand-black/10 outline-none font-mono text-sm font-medium uppercase tracking-wide transition-all"
+                    >
+                </div>
+                <button
+                    type="submit"
+                    class="px-6 py-3 rounded-xl bg-brand-black hover:bg-neutral-800 active:scale-[0.98] text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shrink-0 shadow-sm">
+                    <span>Cek Status</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </form>
+
+            <!-- Quick Example Chips -->
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-medium text-neutral-400 mr-1">Coba contoh:</span>
+                <button type="button" onclick="selectSample('SHD-261219-6711')"
+                        class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-mono text-[11px] font-medium transition-colors">
+                    SHD-261219-6711
+                </button>
+                <button type="button" onclick="selectSample('SHD-261218-4502')"
+                        class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-mono text-[11px] font-medium transition-colors">
+                    SHD-261218-4502
+                </button>
+                <button type="button" onclick="selectSample('SHD-261217-1129')"
+                        class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-mono text-[11px] font-medium transition-colors">
+                    SHD-261217-1129
+                </button>
+            </div>
+        </section>
+
+        <!-- Error / Not Found State -->
+        <section id="notFoundState" class="hidden bg-white rounded-2xl p-8 text-center shadow-sm border border-neutral-200/70 animate-fade-in-up">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-file-circle-question text-xl"></i>
+            </div>
+            <h2 class="text-base font-bold text-brand-black">Nomor Nota Tidak Ditemukan</h2>
+            <p class="text-sm text-neutral-500 mt-1 max-w-sm mx-auto">
+                Pastikan format nomor nota sudah benar (contoh: <span class="font-mono font-semibold text-neutral-700">SHD-261219-6711</span>) atau hubungi admin jika pesanan baru saja dibuat.
+            </p>
+            <a href="https://wa.me/6285111311421" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors">
+                <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                Konfirmasi ke Admin
+            </a>
+        </section>
+
+        <!-- Tracking Result Container -->
+        <div id="resultContainer" class="hidden space-y-5">
+
+            <!-- 1. Kartu Ringkasan Pesanan (Airway Bill Style) -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-neutral-200/70 animate-fade-in-up">
+                <!-- Header Nomor Invoice & Tombol Salin -->
+                <div class="flex items-start justify-between gap-3 pb-4 border-b border-dashed border-neutral-200">
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">
+                            No. Invoice / Nota
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span id="resInvoice" class="font-mono text-xl sm:text-2xl font-bold text-brand-black tracking-tight">
+                                -
+                            </span>
+                            <button id="copyInvoiceBtn" type="button" onclick="copyInvoiceNumber()"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-neutral-200 hover:border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-xs font-semibold transition-all active:scale-95">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Badge Status Utama -->
+                    <span id="resStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold tracking-wide shrink-0">
+                        -
+                    </span>
+                </div>
+
+                <!-- Grid Info Ringkas -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
+                    <div>
+                        <div class="text-[11px] font-medium text-neutral-400 mb-0.5">Pelanggan</div>
+                        <div id="resCustomer" class="text-sm font-bold text-brand-black truncate">-</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-medium text-neutral-400 mb-0.5">Order Dibuat</div>
+                        <div id="resDate" class="text-sm font-semibold text-neutral-800">-</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-medium text-neutral-400 mb-0.5">Pembayaran</div>
+                        <div id="resPaymentBadge" class="mt-0.5">-</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-medium text-neutral-400 mb-0.5">Pengambilan</div>
+                        <div id="resMethod" class="text-sm font-semibold text-neutral-800">-</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Progress Bar 4 Tahap Horizontal -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-neutral-200/70 animate-fade-in-up" style="animation-delay: 0.05s;">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-sm font-bold text-brand-black">Status Pengerjaan</h2>
+                    <span id="resEta" class="text-xs font-medium text-neutral-500">-</span>
+                </div>
+
+                <div class="relative">
+                    <!-- Garis Background -->
+                    <div class="absolute top-5 left-0 right-0 h-1 bg-neutral-200 rounded-full mx-7 sm:mx-10"></div>
+                    <!-- Garis Progres Aktif -->
+                    <div id="progressBarFill" class="absolute top-5 left-0 h-1 bg-brand-emerald rounded-full transition-all duration-500 mx-7 sm:mx-10" style="width: 0%;"></div>
+
+                    <!-- Steps Grid -->
+                    <div id="progressSteps" class="relative z-10 grid grid-cols-4 gap-1">
+                        <!-- Diisi via JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Timeline Riwayat Pengerjaan (Vertikal) -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-neutral-200/70 animate-fade-in-up" style="animation-delay: 0.1s;">
+                <h2 class="text-sm font-bold text-brand-black mb-5">Riwayat Pengerjaan</h2>
+                <div id="timelineContainer" class="space-y-0">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </section>
+
+            <!-- 4. Rincian Item Pesanan -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-neutral-200/70 animate-fade-in-up" style="animation-delay: 0.15s;">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-bold text-brand-black">Rincian Item Nota</h2>
+                    <span id="resItemCount" class="text-xs font-medium text-neutral-500">0 item</span>
+                </div>
+
+                <div class="overflow-x-auto -mx-2 px-2">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-neutral-200 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                                <th class="py-2 pr-2 text-left w-12">Qty</th>
+                                <th class="py-2 px-2 text-left">Keterangan</th>
+                                <th class="py-2 px-2 text-right hidden sm:table-cell">Harga</th>
+                                <th class="py-2 pl-2 text-right">Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resItemsTable" class="divide-y divide-neutral-100">
+                            <!-- Diisi via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-neutral-200 space-y-1.5">
+                    <div class="flex items-center justify-between text-base font-extrabold text-brand-black">
+                        <span>Total Tagihan</span>
+                        <span id="resTotal" class="font-mono">Rp 0</span>
+                    </div>
+                    <div id="resPaymentDetail" class="hidden flex items-center justify-between text-xs font-medium text-amber-700 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200/70 mt-2">
+                        <!-- Info DP / Sisa tagihan -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Tombol Aksi Bawah -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-4 animate-fade-in-up" style="animation-delay: 0.2s;">
+                <a id="waActionBtn" href="#" target="_blank" rel="noopener noreferrer"
+                   class="w-full py-3.5 px-5 rounded-xl bg-brand-emerald hover:bg-brand-emeraldDark text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Tanya via WhatsApp</span>
+                </a>
+                <button type="button" onclick="shareTrackingLink()"
+                        class="w-full py-3.5 px-5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-brand-black font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>Bagikan Link Status</span>
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-neutral-200/80 bg-white py-5 mt-auto">
+        <div class="max-w-2xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500">
+            <div>&copy; 2026 <strong class="text-neutral-800">Sohad Studio</strong>. Printing &bull; Stationery &bull; Invitations.</div>
+            <div class="flex items-center gap-3">
+                <span>@sohadstudio.id</span>
+                <span>&bull;</span>
+                <span>0851 1131 1421</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="bg-brand-black text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessage">Berhasil disalin!</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // DATA DUMMY PESANAN SOHAD STUDIO
+        // Nantinya bisa diganti dengan fetch() ke Google Apps Script
+        // ============================================================
+        const ORDERS_DB = {
+            "SHD-261219-6711": {
+                invoice: "SHD-261219-6711",
+                customer: "Budi Santoso",
+                date: "19 Des 2026, 10:15",
+                status: "Diproses",
+                step: 2, // 1: Diterima, 2: Diproses, 3: Siap/Dikirim, 4: Selesai
+                paymentStatus: "LUNAS",
+                dpAmount: 0,
+                method: "Ambil di Toko",
+                eta: "Estimasi selesai: Hari ini, 17:00 WIB",
+                items: [
+                    { qty: 10, desc: "Print HVS A4 Warna", price: 1000 },
+                    { qty: 2, desc: "Cetak Buku Saku Custom (A6)", price: 25000 },
+                    { qty: 1, desc: "Jilid Spiral Kawat", price: 8000 }
+                ],
+                timeline: [
+                    {
+                        date: "19 Des 2026",
+                        time: "14:20",
+                        title: "Sedang proses cetak & finishing",
+                        detail: "Pesanan buku saku dan dokumen A4 sedang dicetak di mesin digital print."
+                    },
+                    {
+                        date: "19 Des 2026",
+                        time: "11:05",
+                        title: "File desain dikonfirmasi",
+                        detail: "Pengecekan resolusi & layout selesai, masuk ke antrean produksi."
+                    },
+                    {
+                        date: "19 Des 2026",
+                        time: "10:15",
+                        title: "Pesanan diterima & pembayaran lunas",
+                        detail: "Nota SHD-261219-6711 berhasil dibuat melalui kasir Sohad Studio."
+                    }
+                ]
+            },
+            "SHD-261218-4502": {
+                invoice: "SHD-261218-4502",
+                customer: "Siti Aminah",
+                date: "18 Des 2026, 14:40",
+                status: "Siap Diambil",
+                step: 3,
+                paymentStatus: "DP / KURANG",
+                dpAmount: 50000,
+                method: "Ambil di Toko",
+                eta: "Siap diambil di toko sampai 21:00 WIB",
+                items: [
+                    { qty: 2, desc: "Kaos Custom Cotton Combed 24s (Size L)", price: 85000 },
+                    { qty: 1, desc: "Pulpen Gel Hitam", price: 3000 }
+                ],
+                timeline: [
+                    {
+                        date: "19 Des 2026",
+                        time: "16:00",
+                        title: "Pesanan siap diambil",
+                        detail: "Kaos custom sudah lolos QC dan dikemas rapi. Silakan lunasi sisa pembayaran saat pengambilan."
+                    },
+                    {
+                        date: "18 Des 2026",
+                        time: "17:30",
+                        title: "Proses sablon DTF",
+                        detail: "Desain sedang diaplikasikan ke bahan Cotton Combed 24s."
+                    },
+                    {
+                        date: "18 Des 2026",
+                        time: "14:40",
+                        title: "Pesanan diterima (DP Rp 50.000)",
+                        detail: "Pesanan disetujui melalui WhatsApp dan tercatat di sistem kasir."
+                    }
+                ]
+            },
+            "SHD-261217-1129": {
+                invoice: "SHD-261217-1129",
+                customer: "Rizky Pratama",
+                date: "17 Des 2026, 09:20",
+                status: "Selesai",
+                step: 4,
+                paymentStatus: "LUNAS",
+                dpAmount: 0,
+                method: "Kurir Instan",
+                eta: "Selesai pada 18 Des 2026, 13:10 WIB",
+                items: [
+                    { qty: 1, desc: "Undangan Digital Website (Tema Minimalist)", price: 120000 },
+                    { qty: 50, desc: "Print HVS A4 Hitam Putih", price: 500 },
+                    { qty: 2, desc: "Cetak Foto 4R Glossy", price: 4000 }
+                ],
+                timeline: [
+                    {
+                        date: "18 Des 2026",
+                        time: "13:10",
+                        title: "Pesanan telah diterima pembeli",
+                        detail: "Link undangan digital aktif & paket cetakan telah sampai melalui kurir instan."
+                    },
+                    {
+                        date: "18 Des 2026",
+                        time: "11:45",
+                        title: "Dalam pengantaran kurir",
+                        detail: "Paket diserahkan ke kurir instan menuju alamat tujuan."
+                    },
+                    {
+                        date: "17 Des 2026",
+                        time: "15:20",
+                        title: "Pengerjaan selesai",
+                        detail: "Revisi undangan digital disetujui & semua hasil cetak selesai dipacking."
+                    },
+                    {
+                        date: "17 Des 2026",
+                        time: "09:20",
+                        title: "Pesanan diterima & lunas",
+                        detail: "Order masuk antrean desain & cetak Sohad Studio."
+                    }
+                ]
+            }
+        };
+
+        const STEP_LABELS = [
+            { title: "Diterima", icon: "fa-box" },
+            { title: "Diproses", icon: "fa-print" },
+            { title: "Siap / Kirim", icon: "fa-truck-fast" },
+            { title: "Selesai", icon: "fa-circle-check" }
+        ];
+
+        let currentInvoice = null;
+
+        // Format angka ke Rupiah
+        function formatRupiah(num) {
+            return "Rp " + Number(num || 0).toLocaleString("id-ID");
+        }
+
+        // Toast notification helper
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            const msgEl = document.getElementById("toastMessage");
+            msgEl.textContent = message;
+            toast.classList.remove("hidden", "toast-show");
+            void toast.offsetWidth; // trigger reflow
+            toast.classList.add("toast-show");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 2400);
+        }
+
+        // Copy teks yang aman di dalam iframe (menggunakan execCommand)
+        function copyTextSafe(text, successMsg) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Gagal menyalin teks");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyInvoiceNumber() {
+            if (!currentInvoice) return;
+            copyTextSafe(currentInvoice, `No. Nota ${currentInvoice} disalin!`);
+        }
+
+        function shareTrackingLink() {
+            if (!currentInvoice) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set("nota", currentInvoice);
+            copyTextSafe(url.toString(), "Link status pesanan berhasil disalin!");
+        }
+
+        // Helper aman untuk update query param URL (menghindari SecurityError pada blob:/sandbox)
+        function updateUrlParam(key, value) {
+            try {
+                if (window.location.protocol === "blob:") return;
+                const url = new URL(window.location.href);
+                if (value) {
+                    url.searchParams.set(key, value);
+                } else {
+                    url.searchParams.delete(key);
+                }
+                window.history.replaceState({}, "", url.toString());
+            } catch (e) {
+                // Abaikan jika browser membatasi manipulasi history di dalam iframe/preview
+            }
+        }
+
+        function selectSample(invoice) {
+            document.getElementById("invoiceInput").value = invoice;
+            renderOrder(invoice);
+        }
+
+        function resetSearch(e) {
+            e.preventDefault();
+            document.getElementById("invoiceInput").value = "";
+            document.getElementById("resultContainer").classList.add("hidden");
+            document.getElementById("notFoundState").classList.add("hidden");
+            currentInvoice = null;
+            updateUrlParam("nota", null);
+        }
+
+        // Render detail pesanan ke UI
+        function renderOrder(rawCode) {
+            const code = (rawCode || "").trim().toUpperCase();
+            const resultEl = document.getElementById("resultContainer");
+            const notFoundEl = document.getElementById("notFoundState");
+
+            if (!code || !ORDERS_DB[code]) {
+                resultEl.classList.add("hidden");
+                notFoundEl.classList.remove("hidden");
+                currentInvoice = null;
+                return;
+            }
+
+            const order = ORDERS_DB[code];
+            currentInvoice = order.invoice;
+            notFoundEl.classList.add("hidden");
+            resultEl.classList.remove("hidden");
+
+            // Update URL query param tanpa reload secara aman
+            updateUrlParam("nota", order.invoice);
+
+            // 1. Ringkasan Nota
+            document.getElementById("resInvoice").textContent = order.invoice;
+            document.getElementById("resCustomer").textContent = order.customer;
+            document.getElementById("resDate").textContent = order.date;
+            document.getElementById("resMethod").textContent = order.method;
+            document.getElementById("resEta").textContent = order.eta;
+
+            // Badge status utama
+            const statusBadge = document.getElementById("resStatusBadge");
+            if (order.step === 4) {
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide shrink-0 bg-emerald-100 text-emerald-700";
+            } else if (order.step === 3) {
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide shrink-0 bg-blue-100 text-blue-700";
+            } else {
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide shrink-0 bg-neutral-900 text-white";
+            }
+            statusBadge.textContent = order.status;
+
+            // Badge pembayaran
+            const paymentBadge = document.getElementById("resPaymentBadge");
+            if (order.paymentStatus === "LUNAS") {
+                paymentBadge.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold"><i class="fa-solid fa-check-circle"></i> LUNAS</span>`;
+            } else {
+                paymentBadge.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80 text-[11px] font-bold"><i class="fa-solid fa-clock"></i> DP / KURANG</span>`;
+            }
+
+            // 2. Progress Bar 4 Tahap
+            const progressPct = ((order.step - 1) / (STEP_LABELS.length - 1)) * 100;
+            // Menyesuaikan lebar garis di dalam container mx-7/mx-10
+            document.getElementById("progressBarFill").style.width = `calc(${progressPct}% - 0px)`;
+            const stepsContainer = document.getElementById("progressSteps");
+            stepsContainer.innerHTML = STEP_LABELS.map((s, idx) => {
+                const stepNum = idx + 1;
+                const isDone = stepNum <= order.step;
+                const isCurrent = stepNum === order.step;
+                return `
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm transition-all duration-300 ${
+                            isDone
+                                ? "bg-brand-emerald text-white shadow-sm ring-4 ring-emerald-50"
+                                : "bg-neutral-100 text-neutral-400 border border-neutral-200"
+                        } ${isCurrent ? "scale-105" : ""}">
+                            <i class="fa-solid ${isDone && stepNum < order.step ? "fa-check" : s.icon}"></i>
+                        </div>
+                        <span class="mt-2 text-[11px] leading-tight font-semibold ${
+                            isDone ? "text-brand-black" : "text-neutral-400"
+                        }">${s.title}</span>
+                    </div>
+                `;
+            }).join("");
+
+            // 3. Timeline Riwayat Vertikal
+            const timelineEl = document.getElementById("timelineContainer");
+            timelineEl.innerHTML = order.timeline.map((item, idx) => {
+                const isFirst = idx === 0;
+                const isLast = idx === order.timeline.length - 1;
+                return `
+                    <div class="flex gap-4">
+                        <div class="w-16 shrink-0 text-right pt-0.5">
+                            <div class="text-xs font-bold ${isFirst ? "text-brand-black" : "text-neutral-500"}">${item.time}</div>
+                            <div class="text-[10px] text-neutral-400 leading-tight mt-0.5">${item.date}</div>
+                        </div>
+                        <div class="relative flex flex-col items-center">
+                            <div class="w-3 h-3 rounded-full mt-1.5 shrink-0 ${
+                                isFirst
+                                    ? "bg-brand-emerald ring-4 ring-emerald-100"
+                                    : "bg-neutral-300"
+                            }"></div>
+                            ${!isLast ? `<div class="w-0.5 flex-1 bg-neutral-200 my-1"></div>` : ""}
+                        </div>
+                        <div class="pb-5 flex-1">
+                            <div class="text-sm font-bold ${isFirst ? "text-brand-black" : "text-neutral-700"}">${item.title}</div>
+                            <p class="text-xs text-neutral-500 mt-0.5 leading-relaxed">${item.detail}</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // 4. Rincian Item Pesanan
+            let total = 0;
+            const tbody = document.getElementById("resItemsTable");
+            tbody.innerHTML = order.items.map(it => {
+                const subtotal = it.qty * it.price;
+                total += subtotal;
+                return `
+                    <tr>
+                        <td class="py-3 pr-2 font-mono text-xs font-semibold text-neutral-700 align-top">${it.qty}x</td>
+                        <td class="py-3 px-2 font-medium text-neutral-800 align-top">${it.desc}</td>
+                        <td class="py-3 px-2 text-right font-mono text-xs text-neutral-500 hidden sm:table-cell align-top">${formatRupiah(it.price)}</td>
+                        <td class="py-3 pl-2 text-right font-mono text-xs font-semibold text-brand-black align-top">${formatRupiah(subtotal)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            document.getElementById("resItemCount").textContent = `${order.items.length} item`;
+            document.getElementById("resTotal").textContent = formatRupiah(total);
+
+            const paymentDetailEl = document.getElementById("resPaymentDetail");
+            if (order.paymentStatus !== "LUNAS" && order.dpAmount > 0) {
+                const sisa = Math.max(0, total - order.dpAmount);
+                paymentDetailEl.classList.remove("hidden");
+                paymentDetailEl.innerHTML = `
+                    <span>Sudah DP: <strong class="font-mono">${formatRupiah(order.dpAmount)}</strong></span>
+                    <span>Sisa Bayar: <strong class="font-mono">${formatRupiah(sisa)}</strong></span>
+                `;
+            } else {
+                paymentDetailEl.classList.add("hidden");
+            }
+
+            // 5. Link WhatsApp dengan pesan otomatis
+            const waText = encodeURIComponent(
+                `Halo Admin Sohad Studio, saya ingin menanyakan status pesanan dengan nomor nota *${order.invoice}* atas nama *${order.customer}*. Terima kasih!`
+            );
+            document.getElementById("waActionBtn").href = `https://wa.me/6285111311421?text=${waText}`;
+        }
+
+        // Event listener form pencarian
+        document.getElementById("searchForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const val = document.getElementById("invoiceInput").value;
+            renderOrder(val);
+        });
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            const notaParam = params.get("nota");
+            if (notaParam) {
+                document.getElementById("invoiceInput").value = notaParam.toUpperCase();
+                renderOrder(notaParam);
+            } else {
+                // Tampilkan contoh default agar langsung terlihat bagus
+                document.getElementById("invoiceInput").value = "SHD-261219-6711";
+                renderOrder("SHD-261219-6711");
+            }
+        });
+    </script>
+</body>
+</html>

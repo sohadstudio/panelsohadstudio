@@ -264,20 +264,7 @@
                             </button>
                         </div>
                     </div>
-                    <!-- Pilihan Pengambilan / Ekspedisi -->
-                <div class="border-t border-gray-200 pt-3 flex flex-wrap items-center justify-between gap-2">
-                    <label for="deliveryMethodSelect" class="text-xs font-bold text-gray-700 uppercase flex items-center gap-1.5">
-                        <i class="fa-solid fa-truck-fast text-brand"></i> Pengambilan / Ekspedisi
-                    </label>
-                    <select id="deliveryMethodSelect" onchange="updateReceiptHeader()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-xs font-extrabold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand">
-                        <option value="Ambil di Toko">Ambil di Toko</option>
-                        <option value="J&T">J&T</option>
-                        <option value="JNE">JNE</option>
-                        <option value="SiCepat">SiCepat</option>
-                        <option value="AnterAja">AnterAja</option>
-                        <option value="GoSend / GrabExpress">GoSend / GrabExpress</option>
-                    </select>
-                </div>
+                    
 
                     <!-- Panel Input Nominal DP -->
                     <div id="panelInputDP" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -295,6 +282,20 @@
                             <span id="labelSisaKurang" class="text-sm font-extrabold text-red-600">Rp 0</span>
                         </div>
                     </div>
+                    <!-- Pilihan Pengambilan / Ekspedisi -->
+                <div class="border-t border-gray-200 pt-3 flex flex-wrap items-center justify-between gap-2">
+                    <label for="deliveryMethodSelect" class="text-xs font-bold text-gray-700 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-truck-fast text-brand"></i> Pengambilan / Ekspedisi
+                    </label>
+                    <select id="deliveryMethodSelect" onchange="updateReceiptHeader()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-xs font-extrabold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand">
+                        <option value="Ambil di Toko">Ambil di Toko</option>
+                        <option value="J&T">J&T</option>
+                        <option value="JNE">JNE</option>
+                        <option value="SiCepat">SiCepat</option>
+                        <option value="AnterAja">AnterAja</option>
+                        <option value="GoSend / GrabExpress">GoSend / GrabExpress</option>
+                    </select>
+                </div>
                 </div>
             </div>
 

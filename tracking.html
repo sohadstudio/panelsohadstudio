@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Status Pengerjaan Pesanan — Sohad Studio</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Geist & Geist Mono -->
+    <!-- Google Fonts: Geist -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
@@ -18,7 +17,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['"Geist"', 'sans-serif'],
-                        mono: ['"Geist Mono"', 'monospace'],
+                        mono: ['"Geist"', 'sans-serif'],
                     },
                     colors: {
                         brand: {
@@ -33,6 +32,9 @@
         }
     </script>
     <style>
+        html, body, input, button, select, textarea, table {
+            font-family: 'Geist', sans-serif !important;
+        }
         body {
             background-color: #f5f5f7;
             color: #141414;
@@ -104,7 +106,7 @@
                         type="text"
                         placeholder="Contoh: SHD-261219-6711"
                         autocomplete="off"
-                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-neutral-200 focus:bg-white focus:border-brand-black focus:ring-2 focus:ring-brand-black/10 outline-none font-mono text-sm font-medium uppercase tracking-wide transition-all"
+                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-neutral-200 focus:bg-white focus:border-brand-black focus:ring-2 focus:ring-brand-black/10 outline-none text-sm font-medium uppercase tracking-wide transition-all"
                     >
                 </div>
                 <button
@@ -144,7 +146,7 @@
                             No. Invoice / Nota
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <span id="resInvoice" class="font-mono text-xl sm:text-2xl font-bold text-brand-black tracking-tight">
+                            <span id="resInvoice" class="text-xl sm:text-2xl font-bold text-brand-black tracking-tight">
                                 -
                             </span>
                             <button id="copyInvoiceBtn" type="button" onclick="copyInvoiceNumber()"
@@ -227,7 +229,7 @@
                 <div class="mt-4 pt-4 border-t border-neutral-200 space-y-1.5">
                     <div class="flex items-center justify-between text-base font-extrabold text-brand-black">
                         <span>Total Tagihan</span>
-                        <span id="resTotal" class="font-mono">Rp 0</span>
+                        <span id="resTotal">Rp 0</span>
                     </div>
                     <div id="resPaymentDetail" class="hidden flex items-center justify-between text-xs font-medium text-amber-700 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200/70 mt-2"></div>
                 </div>
@@ -542,7 +544,7 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${isLatest ? "text-brand-black font-bold" : "text-neutral-400 font-medium"}">
                                 <span>${item.date || ""}</span>
-                                ${item.time ? `<span class="font-mono">${item.time}</span>` : ""}
+                                ${item.time ? `<span>${item.time}</span>` : ""}
                                 ${isLatest ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">Terbaru</span>` : ""}
                             </div>
                             <div class="text-sm mt-0.5 ${isLatest ? "font-bold text-brand-black" : "font-semibold text-neutral-600"}">
@@ -564,10 +566,10 @@
                 const subtotal = Number(it.subtotal) || (qty * price);
                 return `
                     <tr>
-                        <td class="py-3 pr-2 font-mono text-xs font-semibold text-neutral-700 align-top">${qty}x</td>
+                        <td class="py-3 pr-2 text-xs font-semibold text-neutral-700 align-top">${qty}x</td>
                         <td class="py-3 px-2 font-medium text-brand-black align-top">${it.desc || it.name || "-"}</td>
-                        <td class="py-3 px-2 text-right font-mono text-xs text-neutral-500 hidden sm:table-cell align-top">${formatRupiah(price)}</td>
-                        <td class="py-3 pl-2 text-right font-mono text-xs font-semibold text-brand-black align-top">${formatRupiah(subtotal)}</td>
+                        <td class="py-3 px-2 text-right text-xs text-neutral-500 hidden sm:table-cell align-top">${formatRupiah(price)}</td>
+                        <td class="py-3 pl-2 text-right text-xs font-semibold text-brand-black align-top">${formatRupiah(subtotal)}</td>
                     </tr>
                 `;
             }).join("");

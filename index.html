@@ -7,65 +7,82 @@
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/sohadstudio/aset/main/Favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     :root {
-      --bg: #fefefe;
-      --fg: #010101;
-      --muted: #525252;
-      --border: #010101;
-      --border-soft: #d4d4d4;
-      --surface: #f7f7f7;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --fg: #141414;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #141414;
+      --accent: #141414;
+      --accent-soft: #f59e0b;
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--fg);
       line-height: 1.45;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .mono { font-family: 'Geist Mono', monospace; }
     .app { display: flex; min-height: 100vh; }
 
-    /* Sidebar */
+    /* Sidebar (Quantro inspired) */
     .sidebar {
-      width: 248px;
-      border-right: 1px solid var(--border);
-      background: var(--bg);
+      width: 256px;
+      background: #141414;
+      color: #f9fafb;
       display: flex;
       flex-direction: column;
       position: sticky;
       top: 0;
       height: 100vh;
       flex-shrink: 0;
+      border-right: 1px solid #262626;
     }
     .brand {
-      padding: 18px;
-      border-bottom: 1px solid var(--border);
+      padding: 20px 18px;
+      border-bottom: 1px solid #262626;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
     .brand-mark {
-      width: 34px; height: 34px;
-      background: var(--fg); color: var(--bg);
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
       display: grid; place-items: center;
-      font-weight: 700; font-size: 16px;
+      font-weight: 800; font-size: 17px;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
     }
-    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-    .nav { padding: 10px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #ffffff; }
+    .brand-sub { font-size: 11px; color: #9ca3af; }
+    .nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+    .nav-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #737373; padding: 8px 10px 4px; }
     .nav-btn {
       width: 100%;
       text-align: left;
       background: transparent;
-      border: 1px solid transparent;
-      color: var(--fg);
+      border: 0;
+      border-radius: 11px;
+      color: #d1d5db;
       padding: 10px 12px;
       font-family: inherit;
       font-size: 13px;
@@ -74,47 +91,56 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      transition: all 0.15s ease;
     }
-    .nav-btn:hover { border-color: var(--border-soft); background: var(--surface); }
-    .nav-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .nav-btn:hover { background: #222222; color: #ffffff; }
+    .nav-btn.active { background: #ffffff; color: #141414; font-weight: 700; }
     .sidebar-foot {
       margin-top: auto;
       padding: 14px 18px;
-      border-top: 1px solid var(--border-soft);
+      border-top: 1px solid #262626;
       font-size: 11px;
-      color: var(--muted);
+      color: #9ca3af;
     }
 
-    /* Main */
+    /* Main & Topbar */
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      height: 58px;
+      height: 64px;
       border-bottom: 1px solid var(--border);
       padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--bg);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .menu-toggle { display: none; }
-    .page-title { font-weight: 700; font-size: 15px; }
+    .page-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; white-space: nowrap; }
+    .topbar-search {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; width: 290px; max-width: 42vw;
+    }
+    .topbar-search input { border: 0; background: transparent; outline: none; font-size: 12.5px; width: 100%; color: var(--fg); }
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .content { padding: 22px; max-width: 1480px; width: 100%; }
+    .content { padding: 22px; max-width: 1520px; width: 100%; }
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Buttons & Inputs */
+    /* Controls */
     .btn {
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--fg);
-      padding: 8px 12px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
@@ -123,128 +149,120 @@
       align-items: center;
       gap: 7px;
       text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
     }
-    .btn:hover { background: var(--surface); }
-    .btn-primary { background: var(--fg); color: var(--bg); }
-    .btn-primary:hover { opacity: 0.9; background: var(--fg); }
-    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
-    .btn-xs { padding: 3px 7px; font-size: 10.5px; }
+    .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-primary:hover { background: #262626; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; }
+    .btn-xs { padding: 4px 8px; font-size: 10.5px; border-radius: 8px; }
     .input, .select, .textarea {
       width: 100%;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--fg);
-      padding: 8px 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
       font-family: inherit;
       font-size: 13px;
+      outline: none;
     }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.08); }
     .textarea { min-height: 76px; resize: vertical; }
-    label { display: block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 5px; }
+    label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 5px; }
 
-    /* Grid & Cards */
+    /* Cards & Grids */
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .card { border: 1px solid var(--border); background: var(--bg); padding: 16px; }
-    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
-    .card-title { font-weight: 700; font-size: 13.5px; }
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* Table */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
-    th { background: var(--surface); font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    .badge {
-      display: inline-block;
+    .card {
       border: 1px solid var(--border);
-      padding: 2px 7px;
-      font-size: 10.5px;
-      font-weight: 600;
-      white-space: nowrap;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
     }
-    .badge-dark { background: var(--fg); color: var(--bg); }
-    .badge-soft { background: var(--surface); color: var(--fg); border-color: var(--border-soft); }
+    .card-featured { background: #141414; color: #ffffff; border-color: #141414; }
+    .card-featured .kpi-label, .card-featured .kpi-sub { color: #a3a3a3; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+    .card-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .kpi-val { font-size: 21px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
-    /* Kasir Layout */
-    .pos-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding: 12px; border: 1px solid var(--border); background: var(--surface); }
-    .pos-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) 415px; gap: 16px; align-items: start; }
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; color: #374151; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 700; white-space: nowrap; background: var(--surface); }
+    .badge-dark { background: #141414; color: #ffffff; border-color: #141414; }
+    .badge-soft { background: var(--surface-2); color: #374151; border-color: var(--border); }
+    .badge-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .badge-warn { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+    /* Kasir */
+    .pos-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+    .pos-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) 415px; gap: 16px; align-items: start; }
     .pos-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     .pos-custom-row { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; margin-bottom: 12px; }
-    .pos-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); flex-wrap: wrap; }
-    .seg-group { display: inline-flex; border: 1px solid var(--border); }
-    .seg-btn {
-      border: 0; background: var(--bg); color: var(--fg);
-      padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .seg-btn.active { background: var(--fg); color: var(--bg); }
-    .dp-panel {
-      margin-top: 10px; padding: 12px; border: 1px solid var(--border); background: var(--surface);
-      display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
+    .pos-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .seg-group { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px; background: var(--surface-2); }
+    .seg-btn { border: 0; background: transparent; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .seg-btn.active { background: #141414; color: #ffffff; }
+    .dp-panel { margin-top: 12px; padding: 12px; border: 1px solid #fde68a; border-radius: var(--radius-sm); background: #fffbeb; display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .dp-panel.show { display: flex; }
     .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-    .cat-pill {
-      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
-      padding: 5px 11px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .cat-pill.active { background: var(--fg); color: var(--bg); }
+    .cat-pill { border: 1px solid var(--border); background: var(--surface); color: var(--fg); padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .cat-pill.active { background: #141414; color: #ffffff; border-color: #141414; }
     .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-top: 12px; }
-    .pos-item { border: 1px solid var(--border); padding: 12px; background: var(--bg); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; }
-    .pos-item.selected { border-width: 2px; background: var(--surface); }
+    .pos-item { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; box-shadow: var(--shadow-sm); transition: all 0.15s ease; }
+    .pos-item:hover { border-color: #9ca3af; transform: translateY(-1px); }
+    .pos-item.selected { border-color: #141414; box-shadow: 0 0 0 1px #141414, var(--shadow-md); }
     .pos-item.out-of-stock { opacity: 0.55; cursor: not-allowed; }
     .pos-item-top { display: flex; justify-content: space-between; gap: 4px; align-items: center; flex-wrap: wrap; }
-    .pos-qty-box { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); background: var(--bg); }
-    .pos-qty-btn { width: 32px; height: 30px; border: 0; background: var(--surface); color: var(--fg); font-weight: 700; cursor: pointer; flex-shrink: 0; }
-    .pos-qty-btn:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+    .pos-qty-box { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface-2); }
+    .pos-qty-btn { width: 32px; height: 30px; border: 0; background: transparent; color: var(--fg); font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .pos-qty-btn:hover:not(:disabled) { background: #141414; color: #ffffff; }
     .pos-qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .pos-qty-input { width: 100%; border: 0; text-align: center; font-family: 'Geist Mono', monospace; font-weight: 700; font-size: 13px; background: transparent; padding: 4px 0; }
+    .pos-qty-input { width: 100%; border: 0; text-align: center; font-family: 'Geist Mono', monospace; font-weight: 700; font-size: 13px; background: var(--surface); padding: 4px 0; }
     .pos-qty-input::-webkit-inner-spin-button, .pos-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-    /* Nota A6 Preview */
-    .nota-panel { border: 1px solid var(--border); background: var(--fg); color: var(--bg); position: sticky; top: 74px; }
-    .nota-head { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .nota-banner-edit { display: none; background: var(--surface); color: var(--fg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px 14px; font-size: 11.5px; font-weight: 700; justify-content: space-between; align-items: center; }
+    /* Nota A6 */
+    .nota-panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: #141414; color: #ffffff; position: sticky; top: 82px; overflow: hidden; box-shadow: var(--shadow-md); }
+    .nota-head { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .nota-banner-edit { display: none; background: #fef3c7; color: #78350f; padding: 7px 14px; font-size: 11.5px; font-weight: 700; justify-content: space-between; align-items: center; }
     .nota-banner-edit.show { display: flex; }
-    .nota-paper-wrap { background: #e5e5e5; padding: 12px; display: flex; justify-content: center; overflow-x: auto; }
-    .nota-sohad {
-      font-family: 'Geist', sans-serif;
-      color: #010101;
-      background: #ffffff;
-      width: 105mm;
-      min-height: 148mm;
-      padding: 6mm;
-      box-sizing: border-box;
-      border: 1px solid #010101;
-    }
+    .nota-paper-wrap { background: #e5e7eb; padding: 12px; display: flex; justify-content: center; overflow-x: auto; }
+    .nota-sohad { font-family: 'Plus Jakarta Sans', sans-serif; color: #010101; background: #ffffff; width: 105mm; min-height: 148mm; padding: 6mm; box-sizing: border-box; border-radius: 6px; }
     .table-sohad { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 8pt; }
-    .table-sohad th { background: #e5e5e5; border: 1px solid #010101; padding: 3px 2px; text-align: center; font-weight: 700; text-transform: uppercase; }
+    .table-sohad th { background: #e5e7eb; border: 1px solid #010101; padding: 3px 2px; text-align: center; font-weight: 800; text-transform: uppercase; }
     .table-sohad td { border: 1px solid #010101; padding: 2.5px 4px; height: 18px; font-weight: 600; }
     .nota-foot-actions { padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 8px; }
 
     /* Dropzone & Resi */
-    .dropzone { border: 1.5px dashed var(--border); padding: 18px; text-align: center; background: var(--surface); cursor: pointer; }
-    .resi-box { width: 100%; max-width: 380px; border: 2px solid var(--fg); background: var(--bg); padding: 12px; margin: 0 auto; }
-    .resi-wm { border-bottom: 1.5px solid var(--fg); padding-bottom: 6px; margin-bottom: 8px; font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; }
-    .barcode-mock { height: 44px; background: repeating-linear-gradient(90deg, #010101 0px, #010101 2px, #fefefe 2px, #fefefe 4px, #010101 4px, #010101 7px, #fefefe 7px, #fefefe 9px); margin: 8px 0 4px; }
+    .dropzone { border: 1.5px dashed #9ca3af; border-radius: var(--radius-md); padding: 18px; text-align: center; background: var(--surface-2); cursor: pointer; }
+    .resi-box { width: 100%; max-width: 380px; border: 2px solid #141414; border-radius: var(--radius-md); background: #ffffff; padding: 12px; margin: 0 auto; }
+    .resi-wm { border-bottom: 1.5px solid #141414; padding-bottom: 6px; margin-bottom: 8px; font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; }
+    .barcode-mock { height: 44px; background: repeating-linear-gradient(90deg, #141414 0px, #141414 2px, #ffffff 2px, #ffffff 4px, #141414 4px, #141414 7px, #ffffff 7px, #ffffff 9px); margin: 8px 0 4px; }
 
     /* Modal & Toast */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(1,1,1,0.6); display: none; place-items: center; padding: 14px; z-index: 60; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); display: none; place-items: center; padding: 14px; z-index: 60; }
     .modal-backdrop.open { display: grid; }
-    .modal { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); padding: 18px; }
+    .modal { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-md); }
     .modal-xl { max-width: 1120px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-    .modal-head-dark { background: var(--fg); color: var(--bg); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-head-dark { background: #141414; color: #ffffff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .modal-split { display: grid; grid-template-columns: 1.25fr 1fr; flex: 1; overflow: hidden; min-height: 420px; max-height: 70vh; }
     .modal-split > div { overflow-y: auto; padding: 14px; }
     .modal-split > div:first-child { border-right: 1px solid var(--border); }
-    .riwayat-card { border: 1px solid var(--border-soft); padding: 10px; margin-bottom: 8px; cursor: pointer; background: var(--bg); }
-    .riwayat-card:hover, .riwayat-card.active { border-color: var(--border); background: var(--surface); }
+    .riwayat-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px; cursor: pointer; background: var(--surface); }
+    .riwayat-card:hover, .riwayat-card.active { border-color: #141414; background: var(--surface-2); }
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .full { grid-column: 1 / -1; }
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
-    .toast { position: fixed; right: 18px; bottom: 18px; background: var(--fg); color: var(--bg); padding: 10px 14px; font-size: 12.5px; font-weight: 600; display: none; z-index: 100; border: 1px solid var(--bg); }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: #141414; color: #ffffff; padding: 11px 15px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; display: none; z-index: 100; box-shadow: var(--shadow-md); }
     .toast.show { display: block; }
 
     @media (max-width: 1120px) {
@@ -256,10 +274,11 @@
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2, .pos-row-3, .modal-split { grid-template-columns: 1fr; }
       .modal-split > div:first-child { border-right: 0; border-bottom: 1px solid var(--border); }
+      .topbar-search { display: none; }
     }
     @media (max-width: 780px) {
       .menu-toggle { display: inline-flex; }
-      .sidebar { position: fixed; left: -260px; z-index: 50; transition: left 0.2s ease; }
+      .sidebar { position: fixed; left: -265px; z-index: 50; transition: left 0.2s ease; }
       .sidebar.open { left: 0; }
       .form-grid, .pos-custom-row { grid-template-columns: 1fr; }
     }
@@ -286,18 +305,21 @@
         </div>
       </div>
       <nav class="nav" id="nav">
+        <div class="nav-label">Utama</div>
         <button class="nav-btn active" data-view="dashboard"><i class="fa-solid fa-gauge-high fa-fw"></i> Dashboard</button>
         <button class="nav-btn" data-view="kasir"><i class="fa-solid fa-cash-register fa-fw"></i> Kasir</button>
         <button class="nav-btn" data-view="orders"><i class="fa-solid fa-print fa-fw"></i> Order & Produksi</button>
         <button class="nav-btn" data-view="online"><i class="fa-solid fa-store fa-fw"></i> Orderan Online</button>
+        <div class="nav-label">Produksi & Katalog</div>
         <button class="nav-btn" data-view="resi"><i class="fa-solid fa-barcode fa-fw"></i> Resi Custom & PDF</button>
         <button class="nav-btn" data-view="calc"><i class="fa-solid fa-calculator fa-fw"></i> Kalkulator Harga</button>
-        <button class="nav-btn" data-view="stock"><i class="fa-solid fa-boxes-stacked fa-fw"></i> Stok Bahan</button>
+        <button class="nav-btn" data-view="stock"><i class="fa-solid fa-boxes-stacked fa-fw"></i> Stok Barang</button>
+        <div class="nav-label">Relasi & Laporan</div>
         <button class="nav-btn" data-view="customers"><i class="fa-solid fa-users fa-fw"></i> Pelanggan</button>
         <button class="nav-btn" data-view="finance"><i class="fa-solid fa-file-invoice-dollar fa-fw"></i> Keuangan</button>
       </nav>
       <div class="sidebar-foot">
-        Monokrom #010101 / #fefefe<br/>
+        UI Quantro • Light + Dark Accent<br/>
         Sync: <span class="mono">Sheets + localStorage</span>
       </div>
     </aside>
@@ -307,6 +329,10 @@
         <div class="topbar-left">
           <button class="btn btn-sm menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
           <span class="page-title" id="pageTitle">Dashboard</span>
+          <div class="topbar-search">
+            <i class="fa-solid fa-magnifying-glass" style="color:var(--muted);font-size:12px"></i>
+            <input type="text" id="globalSearchInput" placeholder="Cari SKU, barang, atau nota..." oninput="handleGlobalSearch(this.value)" />
+          </div>
         </div>
         <div class="topbar-actions">
           <button class="btn btn-sm btn-primary" onclick="switchView('kasir')"><i class="fa-solid fa-cash-register"></i> Buka Kasir</button>
@@ -334,12 +360,12 @@
             </div>
             <div class="card">
               <div class="card-head">
-                <span class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Stok Bahan Menipis</span>
+                <span class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Stok Barang Menipis</span>
                 <button class="btn btn-sm" onclick="switchView('stock')">Kelola Stok</button>
               </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Bahan</th><th>SKU</th><th>Sisa</th></tr></thead>
+                  <thead><tr><th>Barang</th><th>SKU</th><th>Berat</th><th>Sisa</th></tr></thead>
                   <tbody id="dashStockBody"></tbody>
                 </table>
               </div>
@@ -347,18 +373,16 @@
           </div>
         </section>
 
-        <!-- KASIR (POS LENGKAP) -->
+        <!-- KASIR (TANPA TOMBOL PDF CONVERTER & TANPA TOMBOL STATISTIK) -->
         <section class="view" id="view-kasir">
           <div class="pos-toolbar">
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <button class="btn btn-sm btn-primary" onclick="openRiwayatModal()">
                 <i class="fa-solid fa-clock-rotate-left"></i> Riwayat
-                <span class="badge" style="background:#fefefe;color:#010101;border:0;margin-left:2px" id="badgeRiwayatCount">0</span>
-                <span class="badge" style="background:#fefefe;color:#010101;border:1px solid #010101;display:none" id="badgeDPCount">0 DP</span>
+                <span class="badge" style="background:#ffffff;color:#141414;border:0;margin-left:2px" id="badgeRiwayatCount">0</span>
+                <span class="badge badge-warn" style="display:none" id="badgeDPCount">0 DP</span>
               </button>
-              <button class="btn btn-sm" onclick="openStatistikModal()"><i class="fa-solid fa-chart-line"></i> Statistik</button>
               <button class="btn btn-sm" onclick="ambilStokDariSheet(true); syncRiwayatDariSheet(true);"><i class="fa-solid fa-rotate"></i> Sync Data</button>
-              <a href="https://toolssohad.blogspot.com/p/pdf-to-image-converter.html" target="_blank" class="btn btn-sm"><i class="fa-solid fa-file-pdf"></i> PDF Converter</a>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button class="btn btn-sm" onclick="copyTextNota()"><i class="fa-solid fa-copy"></i> Copy Teks</button>
@@ -419,14 +443,14 @@
                 <div id="panelInputDP" class="dp-panel">
                   <div style="flex:1;min-width:200px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                      <label style="margin:0">Nominal DP / Dibayar (Rp)</label>
+                      <label style="margin:0;color:#78350f">Nominal DP / Dibayar (Rp)</label>
                       <button type="button" class="btn btn-xs" onclick="isiDPSetengah()">Isi 50%</button>
                     </div>
                     <input type="number" class="input mono" id="inputDPAmount" min="0" placeholder="0" oninput="renderReceipt()" />
                   </div>
-                  <div style="border:1px solid var(--border);background:var(--bg);padding:8px 14px;text-align:right;min-width:140px">
+                  <div style="border:1px solid #141414;border-radius:10px;background:#ffffff;padding:8px 14px;text-align:right;min-width:140px">
                     <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Sisa / Kurang</div>
-                    <div id="labelSisaKurang" class="mono" style="font-size:15px;font-weight:700">Rp 0</div>
+                    <div id="labelSisaKurang" class="mono" style="font-size:15px;font-weight:800;color:#dc2626">Rp 0</div>
                   </div>
                 </div>
               </div>
@@ -442,7 +466,7 @@
             <div class="nota-panel">
               <div class="nota-head">
                 <span style="font-weight:700;font-size:12.5px"><i class="fa-solid fa-receipt"></i> Preview Struk / Nota</span>
-                <button class="btn btn-sm" style="background:#fefefe;color:#010101;border:0" onclick="simpanTransaksiKeRiwayat(true)"><i class="fa-solid fa-floppy-disk"></i> Simpan Nota</button>
+                <button class="btn btn-sm" style="background:#ffffff;color:#141414;border:0" onclick="simpanTransaksiKeRiwayat(true)"><i class="fa-solid fa-floppy-disk"></i> Simpan Nota</button>
               </div>
               <div id="loadedInvoiceBanner" class="nota-banner-edit">
                 <span><i class="fa-solid fa-file-invoice"></i> Edit Nota: <span class="mono" id="loadedInvoiceIdText">-</span></span>
@@ -593,7 +617,7 @@
                 <div style="margin-top:8px;font-size:12px">
                   <div><strong>Penerima:</strong> <span id="prevRecipient">-</span> (<span class="mono" id="prevPhone">-</span>)</div>
                   <div style="margin-top:4px" id="prevAddress">-</div>
-                  <div style="margin-top:8px;border-top:1px dashed #010101;padding-top:6px;font-size:11.5px">
+                  <div style="margin-top:8px;border-top:1px dashed #141414;padding-top:6px;font-size:11.5px">
                     <div><strong>SKU:</strong> <span class="mono" id="prevSku">-</span></div>
                     <div><strong>Item:</strong> <span id="prevItem">-</span></div>
                   </div>
@@ -609,7 +633,6 @@
             </div>
           </div>
         </section>
-
         <!-- CALCULATOR -->
         <section class="view" id="view-calc">
           <div class="card" style="max-width:520px">
@@ -620,19 +643,35 @@
               <div><label>Harga / m²</label><input type="number" class="input" id="calcRate" value="25000" oninput="calcPrice()" /></div>
               <div><label>Qty</label><input type="number" class="input" id="calcQty" value="1" oninput="calcPrice()" /></div>
             </div>
-            <div style="margin-top:12px;padding:12px;border:1px solid var(--border);background:var(--surface)">
+            <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2)">
               <div style="font-size:12px;color:var(--muted)">Estimasi Total</div>
-              <div class="mono" style="font-size:22px;font-weight:700" id="calcTotal">Rp 50.000</div>
+              <div class="mono" style="font-size:22px;font-weight:800" id="calcTotal">Rp 50.000</div>
             </div>
           </div>
         </section>
 
-        <!-- STOCK -->
+        <!-- STOK BARANG (+ BERAT + PRODUK DARI KATALOG KASIR) -->
         <section class="view" id="view-stock">
-          <div class="toolbar"><button class="btn btn-primary" onclick="openStockModal()"><i class="fa-solid fa-plus"></i> Tambah Bahan</button></div>
+          <div class="toolbar" style="justify-content:space-between">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="openStockModal()"><i class="fa-solid fa-plus"></i> Tambah Barang</button>
+              <button class="btn" onclick="ambilStokDariSheet(true)"><i class="fa-solid fa-rotate"></i> Sync dari Sheet</button>
+            </div>
+            <input class="input" id="stockSearchInput" placeholder="Cari SKU, nama barang, atau kategori..." style="max-width:280px" oninput="renderStock()" />
+          </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>SKU</th><th>Nama Bahan</th><th>Satuan</th><th>Stok</th><th>Min</th><th>Aksi</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Nama Barang</th>
+                  <th>Kategori</th>
+                  <th>Harga</th>
+                  <th>Berat (gr)</th>
+                  <th>Stok</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
               <tbody id="stockBody"></tbody>
             </table>
           </div>
@@ -648,9 +687,83 @@
           </div>
         </section>
 
-        <!-- FINANCE -->
+        <!-- KEUANGAN (+ STATISTIK & GRAFIK PENJUALAN DIPINDAHKAN KE SINI) -->
         <section class="view" id="view-finance">
-          <div class="grid-4" id="financeKpi"></div>
+          <div class="card-head" style="margin-bottom:14px">
+            <div>
+              <h3 style="font-size:17px;font-weight:800;letter-spacing:-0.02em">Keuangan & Statistik Penjualan</h3>
+              <p style="font-size:12px;color:var(--muted)">Ringkasan uang masuk, piutang DP, tren harian, dan layanan terlaris Sohad Studio</p>
+            </div>
+            <select id="statRangeSelect" onchange="updateStatistikDashboard()" class="select" style="width:auto">
+              <option value="7">7 Hari Terakhir</option>
+              <option value="30" selected>30 Hari Terakhir</option>
+              <option value="today">Hari Ini</option>
+              <option value="all">Semua Waktu</option>
+            </select>
+          </div>
+
+          <div class="grid-5">
+            <div class="card card-featured">
+              <div class="kpi-label">Uang Masuk (Kas)</div>
+              <div class="kpi-val mono" id="statKasRiil">Rp 0</div>
+              <div class="kpi-sub" id="statTodayRevenue">Hari ini: Rp 0</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Total Piutang (DP)</div>
+              <div class="kpi-val mono" id="statTotalPiutang" style="color:var(--danger)">Rp 0</div>
+              <div class="kpi-sub" id="statPiutangCount">0 nota belum lunas</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Nilai Order</div>
+              <div class="kpi-val mono" id="statPeriodRevenue">Rp 0</div>
+              <div class="kpi-sub" id="statMonthRevenue">Bulan ini: Rp 0</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Transaksi</div>
+              <div class="kpi-val mono" id="statTxCount">0 Nota</div>
+              <div class="kpi-sub" id="statAvgBasket">Rata-rata: Rp 0</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Layanan Terlaris</div>
+              <div class="kpi-val" style="font-size:14.5px;line-height:1.25" id="statTopProduct">-</div>
+              <div class="kpi-sub" id="statTopProductQty">0 item terjual</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Uang Masuk vs Piutang</span>
+                <div class="seg-group">
+                  <button id="btnChartBar" class="seg-btn active" onclick="switchTrendChartType('bar')">Batang</button>
+                  <button id="btnChartLine" class="seg-btn" onclick="switchTrendChartType('line')">Garis</button>
+                </div>
+              </div>
+              <div style="height:260px;position:relative"><canvas id="salesTrendChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">Omzet per Kategori</span></div>
+              <div style="height:260px;position:relative"><canvas id="categoryDoughnutChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:13.5px">Peringkat Layanan / Produk Terlaris</div>
+            <div class="table-wrap" style="border:0;border-radius:0">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:44px;text-align:center">#</th>
+                    <th>Nama Layanan / Produk</th>
+                    <th>Kategori</th>
+                    <th style="text-align:center">Qty Terjual</th>
+                    <th style="text-align:right">Total Omzet</th>
+                  </tr>
+                </thead>
+                <tbody id="topProductsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -662,11 +775,11 @@
       <div class="modal-head-dark">
         <div>
           <div style="font-weight:700;font-size:14.5px"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Transaksi & Arsip Nota</div>
-          <div style="font-size:11px;color:#d4d4d4">Tersinkron dengan Google Sheets • Cari, cetak ulang nota, atau lunasi DP</div>
+          <div style="font-size:11px;color:#d1d5db">Tersinkron dengan Google Sheets • Cari, cetak ulang nota, atau lunasi DP</div>
         </div>
-        <button class="btn btn-sm" style="background:#fefefe;color:#010101;border:0" onclick="closeRiwayatModal()"><i class="fa-solid fa-xmark"></i></button>
+        <button class="btn btn-sm" style="background:#ffffff;color:#141414;border:0" onclick="closeRiwayatModal()"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div style="padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface)">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface-2)">
         <div class="toolbar" style="margin-bottom:8px">
           <input class="input" id="searchRiwayatInput" oninput="renderRiwayatList()" placeholder="Cari No. Nota, Nama, No. WA, atau Layanan..." style="flex:1;min-width:220px" />
           <input type="date" class="input mono" id="filterRiwayatDate" onchange="renderRiwayatList()" style="width:auto" />
@@ -683,7 +796,7 @@
       </div>
       <div class="modal-split">
         <div id="riwayatListContainer"></div>
-        <div id="riwayatDetailContainer" style="background:var(--surface)">
+        <div id="riwayatDetailContainer" style="background:var(--surface-2)">
           <div style="text-align:center;color:var(--muted);padding:40px 10px">
             <i class="fa-solid fa-receipt" style="font-size:28px;margin-bottom:8px"></i>
             <div style="font-weight:700">Pilih transaksi di sebelah kiri</div>
@@ -693,74 +806,21 @@
     </div>
   </div>
 
-  <!-- MODAL: STATISTIK & GRAFIK -->
-  <div class="modal-backdrop" id="modalStatistik">
-    <div class="modal modal-xl">
-      <div class="modal-head-dark">
-        <div>
-          <div style="font-weight:700;font-size:14.5px"><i class="fa-solid fa-chart-pie"></i> Data Statistik & Grafik Penjualan</div>
-          <div style="font-size:11px;color:#d4d4d4">Ringkasan uang masuk, piutang DP, tren harian, dan layanan terlaris</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select id="statRangeSelect" onchange="updateStatistikDashboard()" class="select" style="width:auto;padding:5px 8px;font-size:12px">
-            <option value="7">7 Hari Terakhir</option>
-            <option value="30" selected>30 Hari Terakhir</option>
-            <option value="today">Hari Ini</option>
-            <option value="all">Semua Waktu</option>
-          </select>
-          <button class="btn btn-sm" style="background:#fefefe;color:#010101;border:0" onclick="closeStatistikModal()"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-      </div>
-      <div style="padding:16px;overflow-y:auto;max-height:76vh">
-        <div class="grid-5">
-          <div class="card"><div class="kpi-label">Uang Masuk (Kas)</div><div class="kpi-val mono" id="statKasRiil">Rp 0</div><div class="kpi-sub" id="statTodayRevenue">Hari ini: Rp 0</div></div>
-          <div class="card"><div class="kpi-label">Total Piutang (DP)</div><div class="kpi-val mono" id="statTotalPiutang">Rp 0</div><div class="kpi-sub" id="statPiutangCount">0 nota belum lunas</div></div>
-          <div class="card"><div class="kpi-label">Nilai Order</div><div class="kpi-val mono" id="statPeriodRevenue">Rp 0</div><div class="kpi-sub" id="statMonthRevenue">Bulan ini: Rp 0</div></div>
-          <div class="card"><div class="kpi-label">Transaksi</div><div class="kpi-val mono" id="statTxCount">0 Nota</div><div class="kpi-sub" id="statAvgBasket">Rata-rata: Rp 0</div></div>
-          <div class="card"><div class="kpi-label">Layanan Terlaris</div><div class="kpi-val" style="font-size:14px" id="statTopProduct">-</div><div class="kpi-sub" id="statTopProductQty">0 item terjual</div></div>
-        </div>
-        <div class="grid-2" style="margin-bottom:16px">
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">Uang Masuk vs Piutang</span>
-              <div class="seg-group">
-                <button id="btnChartBar" class="seg-btn active" onclick="switchTrendChartType('bar')">Batang</button>
-                <button id="btnChartLine" class="seg-btn" onclick="switchTrendChartType('line')">Garis</button>
-              </div>
-            </div>
-            <div style="height:240px;position:relative"><canvas id="salesTrendChart"></canvas></div>
-          </div>
-          <div class="card">
-            <div class="card-head"><span class="card-title">Omzet per Kategori</span></div>
-            <div style="height:240px;position:relative"><canvas id="categoryDoughnutChart"></canvas></div>
-          </div>
-        </div>
-        <div class="card" style="padding:0">
-          <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:13px">Peringkat Layanan / Produk Terlaris</div>
-          <div class="table-wrap" style="border:0">
-            <table>
-              <thead><tr><th style="width:40px">#</th><th>Nama Layanan / Produk</th><th>Kategori</th><th>Qty</th><th style="text-align:right">Total Omzet</th></tr></thead>
-              <tbody id="topProductsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Stock Modal -->
+  <!-- MODAL: TAMBAH BARANG (STOK BARANG) -->
   <div class="modal-backdrop" id="stockModal">
     <div class="modal">
       <div class="card-head">
-        <span class="card-title">Tambah Bahan</span>
+        <span class="card-title">Tambah Barang</span>
         <button class="btn btn-sm" onclick="closeStockModal()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="form-grid">
-        <div><label>SKU</label><input class="input mono" id="sSku" placeholder="ATK-002" /></div>
-        <div><label>Nama Bahan</label><input class="input" id="sName" placeholder="Kertas Foto Glossy" /></div>
-        <div><label>Satuan</label><input class="input" id="sUnit" value="pak" /></div>
-        <div><label>Stok</label><input type="number" class="input" id="sQty" value="10" /></div>
-        <div><label>Min</label><input type="number" class="input" id="sMin" value="3" /></div>
+        <div><label>SKU</label><input class="input mono" id="sSku" placeholder="ATK-004" /></div>
+        <div><label>Kategori</label><input class="input" id="sCat" placeholder="Alat Tulis / Print" value="Alat Tulis" /></div>
+        <div class="full"><label>Nama Barang</label><input class="input" id="sName" placeholder="Kertas Foto Glossy A4" /></div>
+        <div><label>Harga (Rp)</label><input type="number" class="input mono" id="sPrice" value="0" /></div>
+        <div><label>Berat (gram)</label><input type="number" class="input mono" id="sWeight" value="100" /></div>
+        <div><label>Stok (kosong = Unlimited)</label><input type="number" class="input mono" id="sQty" placeholder="10" /></div>
+        <div><label>Satuan</label><input class="input" id="sUnit" value="pcs" /></div>
       </div>
       <div class="toolbar" style="margin-top:14px;margin-bottom:0;justify-content:flex-end">
         <button class="btn" onclick="closeStockModal()">Batal</button>
@@ -774,15 +834,19 @@
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTOF5QVt7_3KfgEgA56oJMj-bGGBg4ZNdkCuaZO2mK9935HSgUFmiFt1KVNKHnLMD3sA/exec';
     const HISTORY_STORAGE_KEY = 'sohad_riwayat_penjualan';
     const PRODUCT_STORAGE_KEY = 'sohad_produk_v3';
-    const PANEL_STORAGE_KEY = 'sohad_studio_panel_v2';
+    const PANEL_STORAGE_KEY = 'sohad_studio_panel_v3';
 
+    // Katalog default sesuai gambar 1 (Print, Alat Tulis, Jasa Digital, Cetak Foto, Finishing) + berat (gram)
     const defaultProduk = [
-      { id: 'PRN-001', sku: 'PRN-001', name: 'Print HVS A4 Hitam Putih', category: 'Percetakan', price: 500, stock: 500 },
-      { id: 'PRN-002', sku: 'PRN-002', name: 'Print HVS A4 Warna', category: 'Percetakan', price: 1500, stock: 300 },
-      { id: 'CPY-001', sku: 'CPY-001', name: 'Fotokopi A4', category: 'Percetakan', price: 300, stock: 1000 },
-      { id: 'ATK-001', sku: 'ATK-001', name: 'Pulpen Gel Hitam', category: 'ATK', price: 3500, stock: 50 },
-      { id: 'ATK-002', sku: 'ATK-002', name: 'Map Plastik Kancing', category: 'ATK', price: 4000, stock: 40 },
-      { id: 'DIG-001', sku: 'DIG-001', name: 'Undangan Digital Custom', category: 'Jasa Digital', price: 75000, stock: null }
+      { id: 'PRT-001', sku: 'PRT-001', name: 'Print HVS A4 Hitam Putih', category: 'Print', price: 500, weight: 5, unit: 'lembar', stock: null },
+      { id: 'PRT-002', sku: 'PRT-002', name: 'Print HVS A4 Warna', category: 'Print', price: 1000, weight: 5, unit: 'lembar', stock: null },
+      { id: 'PRT-003', sku: 'PRT-003', name: 'Fotokopi A4', category: 'Print', price: 250, weight: 5, unit: 'lembar', stock: null },
+      { id: 'ATK-001', sku: 'ATK-001', name: 'Pulpen Gel Hitam', category: 'Alat Tulis', price: 3000, weight: 15, unit: 'pcs', stock: 20 },
+      { id: 'ATK-002', sku: 'ATK-002', name: 'Map Plastik Kancing', category: 'Alat Tulis', price: 5000, weight: 35, unit: 'pcs', stock: 10 },
+      { id: 'ATK-003', sku: 'ATK-003', name: 'Pulpen Standard', category: 'Alat Tulis', price: 2000, weight: 12, unit: 'pcs', stock: 20 },
+      { id: 'DGT-001', sku: 'DGT-001', name: 'Undangan Digital Custom', category: 'Jasa Digital', price: 50000, weight: 0, unit: 'paket', stock: null },
+      { id: 'FOTO-001', sku: 'FOTO-001', name: 'Cetak Foto 2x3', category: 'Cetak Foto', price: 2000, weight: 3, unit: 'lembar', stock: null },
+      { id: 'FNS-001', sku: 'FNS-001', name: 'Jilid Stepler', category: 'Finishing', price: 4000, weight: 10, unit: 'buku', stock: null }
     ];
 
     const seedPanel = () => ({
@@ -790,16 +854,12 @@
         { id: 'SHD-261220-1001', channel: 'Kasir', customer: 'Budi Santoso', wa: '08123456789', item: 'Print HVS A4 Hitam Putih (20x)', total: 10000, dp: 10000, resi: '', status: 'Selesai' }
       ],
       onlineOrders: [
-        { channel: 'Shopee', resi: 'SPXID0991122', recipient: 'Rina Wijaya', sku: 'PRN-002', item: 'Print HVS A4 Warna', qty: 10, total: 15000 }
-      ],
-      stock: [
-        { sku: 'ATK-001', name: 'Pulpen Gel Hitam', unit: 'pcs', qty: 20, min: 5 },
-        { sku: 'FLX-280', name: 'Flexi China 280g', unit: 'roll', qty: 2, min: 3 }
+        { channel: 'Shopee', resi: 'SPXID0991122', recipient: 'Rina Wijaya', sku: 'PRT-002', item: 'Print HVS A4 Warna', qty: 10, total: 10000 }
       ]
     });
 
     let panelState = loadPanelState();
-    let products = JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY)) || defaultProduk;
+    let products = normalizeProducts(JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY)) || defaultProduk);
     let salesHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY)) || [];
 
     let currentCategory = 'Semua';
@@ -820,6 +880,23 @@
     let holdTimeout = null;
     let holdInterval = null;
 
+    function normalizeProducts(list) {
+      if (!Array.isArray(list) || !list.length) return defaultProduk.slice();
+      return list.map((p, idx) => ({
+        id: String(p.id || p.sku || `ITEM-${idx + 1}`),
+        sku: String(p.sku || p.id || `ITEM-${idx + 1}`),
+        name: p.name || 'Item',
+        category: p.category || 'Umum',
+        price: Number(p.price || 0),
+        weight: p.weight !== undefined && p.weight !== null && p.weight !== '' ? Number(p.weight) : 0,
+        unit: p.unit || 'pcs',
+        stock: (p.stock === null || p.stock === undefined || p.stock === '' || p.stock === 'Unlimited') ? null : Number(p.stock)
+      }));
+    }
+
+    function persistProducts() {
+      localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products));
+    }
     function loadPanelState() {
       try { return JSON.parse(localStorage.getItem(PANEL_STORAGE_KEY)) || seedPanel(); }
       catch { return seedPanel(); }
@@ -840,7 +917,7 @@
     const titles = {
       dashboard: 'Dashboard', kasir: 'Kasir', orders: 'Order & Produksi',
       online: 'Orderan Online', resi: 'Resi Custom & PDF', calc: 'Kalkulator Harga',
-      stock: 'Stok Bahan', customers: 'Pelanggan', finance: 'Keuangan'
+      stock: 'Stok Barang', customers: 'Pelanggan', finance: 'Keuangan'
     };
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -855,6 +932,19 @@
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
       document.getElementById('pageTitle').textContent = titles[name] || 'Sohad Studio Panel';
       renderAll();
+      if (name === 'finance') updateStatistikDashboard();
+    }
+
+    function handleGlobalSearch(val) {
+      const activeView = document.querySelector('.view.active')?.id?.replace('view-', '') || 'dashboard';
+      if (activeView === 'stock') {
+        document.getElementById('stockSearchInput').value = val;
+        renderStock();
+      } else {
+        searchQuery = val;
+        document.getElementById('searchProduct').value = val;
+        renderProducts();
+      }
     }
 
     // Init
@@ -963,10 +1053,15 @@
         const res = await fetch(`${APPS_SCRIPT_URL}?action=getProduk`);
         const json = await res.json();
         if (json.status === 'ok' && Array.isArray(json.data) && json.data.length > 0) {
-          products = json.data;
-          localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products));
-          renderCategoryTabs(); renderProducts();
-          if (manualClick) showToast(`Sinkronisasi stok berhasil! (${json.data.length} produk)`);
+          const oldMap = {};
+          products.forEach(p => { oldMap[String(p.sku || p.id)] = p; });
+          products = normalizeProducts(json.data.map(item => {
+            const key = String(item.sku || item.id);
+            return { ...item, weight: item.weight ?? oldMap[key]?.weight ?? 0, unit: item.unit || oldMap[key]?.unit || 'pcs' };
+          }));
+          persistProducts();
+          renderCategoryTabs(); renderProducts(); renderStock();
+          if (manualClick) showToast(`Sinkronisasi stok berhasil! (${json.data.length} barang)`);
         } else if (manualClick) {
           showToast(json.message || 'Data produk di Sheet kosong.', 'error');
         }
@@ -1001,6 +1096,7 @@
 
           localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(salesHistory));
           updateRiwayatBadge();
+          updateStatistikDashboard();
           if (selectedRiwayatId && !salesHistory.some(tx => tx.id === selectedRiwayatId)) {
             selectedRiwayatId = salesHistory.length ? salesHistory[0].id : null;
           }
@@ -1074,7 +1170,7 @@
           const key = String(id);
           const product = products.find(p => String(p.id) === key);
           if (!product) return stopHoldQty();
-          const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null || product.stock === 'Unlimited';
+          const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null;
           const hasStock = !isJasa && typeof product.stock === 'number' && !isNaN(product.stock);
           const cur = cart[key] ? cart[key].qty : 0;
           if (delta > 0 && hasStock) {
@@ -1096,7 +1192,7 @@
       const product = products.find(p => String(p.id) === key);
       if (!product) return;
       let targetQty = Math.max(0, parseInt(rawValue, 10) || 0);
-      const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null || product.stock === 'Unlimited';
+      const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null;
       const hasStock = !isJasa && typeof product.stock === 'number' && !isNaN(product.stock);
       if (hasStock && targetQty > product.stock) {
         showToast(`Stok ${product.name} hanya tersisa ${product.stock}!`, 'error');
@@ -1122,7 +1218,7 @@
         const prodKey = String(product.id);
         const qty = cart[prodKey] ? cart[prodKey].qty : 0;
         const skuLabel = product.sku || prodKey;
-        const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null || product.stock === 'Unlimited';
+        const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null;
         const hasStock = !isJasa && typeof product.stock === 'number' && !isNaN(product.stock);
         const sisaStok = hasStock ? product.stock : null;
         const isOut = hasStock && sisaStok <= 0;
@@ -1153,7 +1249,7 @@
       const key = String(id);
       const product = products.find(p => String(p.id) === key);
       if (!product) return;
-      const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null || product.stock === 'Unlimited';
+      const isJasa = (product.category || '').toLowerCase().includes('jasa') || product.stock === null;
       const hasStock = !isJasa && typeof product.stock === 'number' && !isNaN(product.stock);
       const cur = cart[key] ? cart[key].qty : 0;
       if (delta > 0 && hasStock && (cur + delta) > product.stock) {
@@ -1431,12 +1527,12 @@
               <div>
                 <span class="badge badge-dark mono">${tx.id}</span>
                 <span class="mono" style="font-size:11px;color:var(--muted);margin-left:4px">${tx.dateStr}</span>
-                <span class="badge ${isDP ? '' : 'badge-soft'}" style="margin-left:4px">${isDP ? 'DP: Kurang ' + fmtRp(tx.remainingAmount) : 'LUNAS'}</span>
+                <span class="badge ${isDP ? 'badge-warn' : 'badge-ok'}" style="margin-left:4px">${isDP ? 'DP: Kurang ' + fmtRp(tx.remainingAmount) : 'LUNAS'}</span>
                 <div style="font-weight:700;margin-top:4px">${tx.customerName}</div>
               </div>
               <div class="mono" style="font-weight:700;text-align:right">${fmtRp(tx.total)}</div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid var(--border-soft);font-size:11px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11px">
               <span style="color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">${tx.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</span>
               <div onclick="event.stopPropagation()">
                 ${isDP ? `<button class="btn btn-xs btn-primary" onclick="lunasiTransaksiRiwayat('${tx.id}')">Lunasi</button>` : ''}
@@ -1487,7 +1583,7 @@
       salesHistory[idx].paidAmount = salesHistory[idx].total;
       salesHistory[idx].remainingAmount = 0;
       persistSalesHistory(); kirimNotaKeSheet(salesHistory[idx]); syncRecordToPanelOrders(salesHistory[idx]);
-      renderRiwayatList(); selectRiwayatDetail(id);
+      renderRiwayatList(); selectRiwayatDetail(id); updateStatistikDashboard();
       if (activeLoadedInvoiceId === id) { setPaymentMode('LUNAS'); renderReceipt(); }
       showToast(`Nota ${id} ditandai LUNAS!`);
     }
@@ -1509,7 +1605,7 @@
       activeLoadedInvoiceId = tx.id; lastSavedSignature = buildCurrentCartSignature();
       document.getElementById('loadedInvoiceIdText').textContent = tx.id;
       document.getElementById('loadedInvoiceBanner').classList.add('show');
-      renderProducts(); updateReceiptHeader(); renderReceipt(); closeRiwayatModal();
+      renderProducts(); updateReceiptHeader(); renderReceipt(); closeRiwayatModal(); switchView('kasir');
       if (autoPrint) setTimeout(() => window.print(), 250);
       else showToast(`Nota ${tx.id} dimuat.`);
     }
@@ -1523,7 +1619,7 @@
       if (!confirm(`Hapus nota ${id}?`)) return;
       salesHistory = salesHistory.filter(x => x.id !== id);
       panelState.orders = panelState.orders.filter(o => o.id !== id);
-      savePanelState(); persistSalesHistory(); hapusNotaDiSheet(id);
+      savePanelState(); persistSalesHistory(); hapusNotaDiSheet(id); updateStatistikDashboard();
       selectedRiwayatId = salesHistory[0]?.id || null;
       renderRiwayatList();
       if (selectedRiwayatId) selectRiwayatDetail(selectedRiwayatId);
@@ -1550,9 +1646,7 @@
       a.download = `Backup_Nota_Sohad_${new Date().toISOString().slice(0,10)}.json`; a.click();
     }
 
-    // Statistik Modal
-    function openStatistikModal() { document.getElementById('modalStatistik').classList.add('open'); updateStatistikDashboard(); }
-    function closeStatistikModal() { document.getElementById('modalStatistik').classList.remove('open'); }
+    // Statistik & Grafik di tab Keuangan
     function switchTrendChartType(t) {
       currentTrendChartType = t;
       document.getElementById('btnChartBar').classList.toggle('active', t === 'bar');
@@ -1560,17 +1654,27 @@
       updateStatistikDashboard();
     }
     function updateStatistikDashboard() {
-      const rangeVal = document.getElementById('statRangeSelect').value;
+      const rangeEl = document.getElementById('statRangeSelect');
+      if (!rangeEl) return;
+      const rangeVal = rangeEl.value;
       const now = new Date(); const todayISO = now.toISOString().split('T')[0]; const monthPrefix = todayISO.slice(0, 7);
       let kas = 0, piutang = 0, piutangCount = 0, todayRev = 0, monthRev = 0;
-      salesHistory.forEach(tx => {
+
+      const sourceTx = salesHistory.length ? salesHistory : panelState.orders.map(o => ({
+        isoDate: todayISO, total: o.total, paidAmount: o.dp,
+        remainingAmount: Math.max(0, (o.total || 0) - (o.dp || 0)),
+        paymentStatus: (o.total || 0) > (o.dp || 0) ? 'DP' : 'LUNAS',
+        items: [{ name: o.item, category: o.channel || 'Kasir', qty: 1, price: o.total || 0 }]
+      }));
+
+      sourceTx.forEach(tx => {
         const paid = tx.paidAmount ?? tx.total; const rem = tx.remainingAmount ?? 0;
         kas += paid;
         if (tx.paymentStatus === 'DP' && rem > 0) { piutang += rem; piutangCount++; }
         if (tx.isoDate === todayISO) todayRev += paid;
         if (tx.isoDate?.startsWith(monthPrefix)) monthRev += tx.total;
       });
-      const filtered = salesHistory.filter(tx => {
+      const filtered = sourceTx.filter(tx => {
         if (rangeVal === 'all') return true;
         if (rangeVal === 'today') return tx.isoDate === todayISO;
         const cut = new Date(); cut.setDate(now.getDate() - (parseInt(rangeVal, 10) - 1));
@@ -1578,13 +1682,14 @@
       });
       const periodRev = filtered.reduce((s, t) => s + t.total, 0);
       const prodMap = {}, catMap = {};
-      filtered.forEach(tx => tx.items.forEach(it => {
-        const sub = it.qty * it.price;
+      filtered.forEach(tx => (tx.items || []).forEach(it => {
+        const sub = (it.qty || 1) * (it.price || 0);
         if (!prodMap[it.name]) prodMap[it.name] = { name: it.name, cat: it.category || 'Lainnya', qty: 0, rev: 0 };
-        prodMap[it.name].qty += it.qty; prodMap[it.name].rev += sub;
+        prodMap[it.name].qty += (it.qty || 1); prodMap[it.name].rev += sub;
         catMap[it.category || 'Lainnya'] = (catMap[it.category || 'Lainnya'] || 0) + sub;
       }));
       const sorted = Object.values(prodMap).sort((a, b) => b.rev - a.rev);
+
       document.getElementById('statKasRiil').textContent = fmtRp(kas);
       document.getElementById('statTodayRevenue').textContent = 'Hari ini: ' + fmtRp(todayRev);
       document.getElementById('statTotalPiutang').textContent = fmtRp(piutang);
@@ -1597,7 +1702,7 @@
       document.getElementById('statTopProductQty').textContent = sorted[0] ? `${sorted[0].qty} item • ${fmtRp(sorted[0].rev)}` : '0 item terjual';
 
       document.getElementById('topProductsTableBody').innerHTML = sorted.length
-        ? sorted.slice(0, 10).map((p, i) => `<tr><td class="mono">${i+1}</td><td><strong>${p.name}</strong></td><td><span class="badge badge-soft">${p.cat}</span></td><td class="mono">${p.qty}</td><td class="mono" style="text-align:right;font-weight:700">${fmtRp(p.rev)}</td></tr>`).join('')
+        ? sorted.slice(0, 10).map((p, i) => `<tr><td class="mono" style="text-align:center">${i+1}</td><td><strong>${p.name}</strong></td><td><span class="badge badge-soft">${p.cat}</span></td><td class="mono" style="text-align:center">${p.qty}</td><td class="mono" style="text-align:right;font-weight:700">${fmtRp(p.rev)}</td></tr>`).join('')
         : `<tr><td colspan="5" style="text-align:center;color:var(--muted)">Belum ada data</td></tr>`;
 
       const paidMap = {}, remMap = {};
@@ -1608,38 +1713,44 @@
       filtered.forEach(tx => { const k = tx.isoDate || todayISO; paidMap[k] = (paidMap[k] || 0) + (tx.paidAmount ?? tx.total); remMap[k] = (remMap[k] || 0) + (tx.remainingAmount ?? 0); });
       const dates = Object.keys(paidMap).sort();
 
-      if (salesTrendChartInstance) salesTrendChartInstance.destroy();
-      salesTrendChartInstance = new Chart(document.getElementById('salesTrendChart').getContext('2d'), {
-        type: currentTrendChartType,
-        data: {
-          labels: dates.map(d => d.slice(5).split('-').reverse().join('/')),
-          datasets: [
-            { label: 'Uang Masuk', data: dates.map(d => paidMap[d]), backgroundColor: '#010101', borderColor: '#010101', borderWidth: 2, tension: 0.3 },
-            { label: 'Piutang DP', data: dates.map(d => remMap[d]), backgroundColor: '#a3a3a3', borderColor: '#525252', borderWidth: 2, tension: 0.3 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+      const trendCanvas = document.getElementById('salesTrendChart');
+      if (trendCanvas) {
+        if (salesTrendChartInstance) salesTrendChartInstance.destroy();
+        salesTrendChartInstance = new Chart(trendCanvas.getContext('2d'), {
+          type: currentTrendChartType,
+          data: {
+            labels: dates.map(d => d.slice(5).split('-').reverse().join('/')),
+            datasets: [
+              { label: 'Uang Masuk', data: dates.map(d => paidMap[d]), backgroundColor: '#141414', borderColor: '#141414', borderWidth: 2, borderRadius: 6, tension: 0.3 },
+              { label: 'Piutang DP', data: dates.map(d => remMap[d]), backgroundColor: '#f59e0b', borderColor: '#d97706', borderWidth: 2, borderRadius: 6, tension: 0.3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
 
-      if (categoryDoughnutChartInstance) categoryDoughnutChartInstance.destroy();
-      const cKeys = Object.keys(catMap);
-      categoryDoughnutChartInstance = new Chart(document.getElementById('categoryDoughnutChart').getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: cKeys.length ? cKeys : ['Kosong'],
-          datasets: [{ data: cKeys.length ? cKeys.map(k => catMap[k]) : [1], backgroundColor: ['#010101', '#404040', '#737373', '#a3a3a3', '#d4d4d4'] }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-      });
+      const catCanvas = document.getElementById('categoryDoughnutChart');
+      if (catCanvas) {
+        if (categoryDoughnutChartInstance) categoryDoughnutChartInstance.destroy();
+        const cKeys = Object.keys(catMap);
+        categoryDoughnutChartInstance = new Chart(catCanvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: cKeys.length ? cKeys : ['Kosong'],
+            datasets: [{ data: cKeys.length ? cKeys.map(k => catMap[k]) : [1], backgroundColor: ['#141414', '#f59e0b', '#525252', '#a3a3a3', '#d4d4d4'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
     }
 
     // Panel Views
     function renderAll() {
       renderCategoryTabs(); renderProducts(); updateReceiptHeader(); renderReceipt();
       const omzet = salesHistory.length ? salesHistory.reduce((a, b) => a + Number(b.total || 0), 0) : panelState.orders.reduce((a, b) => a + Number(b.total || 0), 0);
-      const low = panelState.stock.filter(s => s.qty <= s.min).length;
+      const low = products.filter(p => typeof p.stock === 'number' && p.stock <= 5).length;
       document.getElementById('kpiGrid').innerHTML = `
-        <div class="card"><div class="kpi-label">Total Order</div><div class="kpi-val mono">${panelState.orders.length}</div></div>
+        <div class="card card-featured"><div class="kpi-label">Total Order</div><div class="kpi-val mono">${panelState.orders.length}</div></div>
         <div class="card"><div class="kpi-label">Order Online</div><div class="kpi-val mono">${panelState.onlineOrders.length}</div></div>
         <div class="card"><div class="kpi-label">Omzet</div><div class="kpi-val mono">${fmtRp(omzet)}</div></div>
         <div class="card"><div class="kpi-label">Stok Menipis</div><div class="kpi-val mono">${low}</div></div>
@@ -1647,10 +1758,11 @@
       document.getElementById('dashOrdersBody').innerHTML = panelState.orders.slice(0, 5).map(o =>
         `<tr><td class="mono">${o.id}</td><td><span class="badge">${o.channel}</span></td><td>${o.item}</td><td><span class="badge badge-dark">${o.status}</span></td></tr>`
       ).join('');
-      document.getElementById('dashStockBody').innerHTML = panelState.stock.filter(s => s.qty <= s.min).map(s =>
-        `<tr><td>${s.name}</td><td class="mono">${s.sku}</td><td class="mono">${s.qty} ${s.unit}</td></tr>`
-      ).join('') || '<tr><td colspan="3">Aman</td></tr>';
-      renderOrders(); renderOnline(); renderStock(); renderCustomers(); renderFinance(); calcPrice(); syncResiPreview();
+      const lowItems = products.filter(p => typeof p.stock === 'number' && p.stock <= 10);
+      document.getElementById('dashStockBody').innerHTML = lowItems.map(p =>
+        `<tr><td>${p.name}</td><td class="mono">${p.sku}</td><td class="mono">${p.weight || 0} gr</td><td class="mono">${p.stock} ${p.unit || 'pcs'}</td></tr>`
+      ).join('') || '<tr><td colspan="4">Aman</td></tr>';
+      renderOrders(); renderOnline(); renderStock(); renderCustomers(); calcPrice(); syncResiPreview();
     }
 
     function renderOrders() {
@@ -1692,25 +1804,70 @@
       });
       switchView('resi');
     }
+
+    // Stok Barang (menampilkan seluruh barang katalog gambar 1 + berat + ubah stok/berat)
     function renderStock() {
-      document.getElementById('stockBody').innerHTML = panelState.stock.map((s, i) => `
-        <tr><td class="mono">${s.sku}</td><td>${s.name}</td><td>${s.unit}</td><td class="mono">${s.qty}</td><td class="mono">${s.min}</td>
-        <td><button class="btn btn-sm" onclick="panelState.stock[${i}].qty=Math.max(0,panelState.stock[${i}].qty-1);savePanelState();renderAll()">-1</button>
-        <button class="btn btn-sm" onclick="panelState.stock[${i}].qty++;savePanelState();renderAll()">+1</button></td></tr>
-      `).join('');
+      const q = (document.getElementById('stockSearchInput')?.value || '').toLowerCase();
+      const rows = products.filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q));
+      document.getElementById('stockBody').innerHTML = rows.map(p => {
+        const realIdx = products.findIndex(x => String(x.id) === String(p.id));
+        const isUnlimited = p.stock === null || p.stock === undefined;
+        return `
+          <tr>
+            <td class="mono">${p.sku}</td>
+            <td><strong>${p.name}</strong></td>
+            <td><span class="badge badge-dark">${p.category}</span></td>
+            <td class="mono">${fmtRp(p.price)}</td>
+            <td class="mono">
+              <input type="number" min="0" class="input mono" style="width:82px;padding:4px 6px;font-size:12px" value="${p.weight || 0}" onchange="updateStockWeight(${realIdx}, this.value)" /> gr
+            </td>
+            <td class="mono">${isUnlimited ? '<span class="badge badge-soft">Unlimited</span>' : `<strong>${p.stock}</strong> ${p.unit || 'pcs'}`}</td>
+            <td>
+              ${isUnlimited
+                ? `<button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">Set Stok</button>`
+                : `<button class="btn btn-xs" onclick="adjustProductStock(${realIdx},-1)">-1</button>
+                   <button class="btn btn-xs" onclick="adjustProductStock(${realIdx},1)">+1</button>
+                   <button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">∞</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    function updateStockWeight(idx, val) {
+      if (idx < 0) return;
+      products[idx].weight = Math.max(0, Number(val) || 0);
+      persistProducts();
+      showToast(`Berat ${products[idx].sku} diperbarui.`);
+    }
+    function adjustProductStock(idx, delta) {
+      if (idx < 0 || typeof products[idx].stock !== 'number') return;
+      products[idx].stock = Math.max(0, products[idx].stock + delta);
+      persistProducts(); renderAll();
+    }
+    function toggleUnlimitedStock(idx) {
+      if (idx < 0) return;
+      products[idx].stock = (products[idx].stock === null) ? 10 : null;
+      persistProducts(); renderAll();
     }
     function openStockModal() { document.getElementById('stockModal').classList.add('open'); }
     function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
     function saveStock() {
-      panelState.stock.push({
-        sku: document.getElementById('sSku').value.trim() || 'SKU',
-        name: document.getElementById('sName').value.trim() || 'Bahan',
+      const sku = document.getElementById('sSku').value.trim() || ('BRG-' + Date.now().toString().slice(-4));
+      const qtyRaw = document.getElementById('sQty').value;
+      products.push({
+        id: sku, sku,
+        category: document.getElementById('sCat').value.trim() || 'Umum',
+        name: document.getElementById('sName').value.trim() || 'Barang Baru',
+        price: Number(document.getElementById('sPrice').value || 0),
+        weight: Number(document.getElementById('sWeight').value || 0),
         unit: document.getElementById('sUnit').value.trim() || 'pcs',
-        qty: Number(document.getElementById('sQty').value || 0),
-        min: Number(document.getElementById('sMin').value || 1)
+        stock: qtyRaw === '' ? null : Math.max(0, Number(qtyRaw))
       });
-      savePanelState(); closeStockModal(); renderAll();
+      persistProducts(); closeStockModal(); renderAll();
+      showToast('Barang ditambahkan ke Stok Barang & katalog Kasir.');
     }
+
     function renderCustomers() {
       const map = {};
       panelState.orders.forEach(o => {
@@ -1720,16 +1877,6 @@
       document.getElementById('customersBody').innerHTML = Object.values(map).map(c =>
         `<tr><td>${c.name}</td><td class="mono">${c.wa}</td><td><span class="badge">${c.channel}</span></td><td class="mono">${c.count}</td></tr>`
       ).join('');
-    }
-    function renderFinance() {
-      const total = panelState.orders.reduce((a, b) => a + Number(b.total || 0), 0);
-      const dp = panelState.orders.reduce((a, b) => a + Number(b.dp || 0), 0);
-      document.getElementById('financeKpi').innerHTML = `
-        <div class="card"><div class="kpi-label">Total Tagihan</div><div class="kpi-val mono">${fmtRp(total)}</div></div>
-        <div class="card"><div class="kpi-label">Kas Masuk / DP</div><div class="kpi-val mono">${fmtRp(dp)}</div></div>
-        <div class="card"><div class="kpi-label">Piutang</div><div class="kpi-val mono">${fmtRp(total - dp)}</div></div>
-        <div class="card"><div class="kpi-label">Jumlah Nota</div><div class="kpi-val mono">${panelState.orders.length}</div></div>
-      `;
     }
     function calcPrice() {
       const el = document.getElementById('calcTotal');
@@ -1781,8 +1928,8 @@
       const wm = document.getElementById('resiWatermark').value || 'SOHAD STUDIO';
       doc.getPages().forEach(p => {
         const { width, height } = p.getSize();
-        p.drawRectangle({ x: 0, y: height - 28, width, height: 28, color: PDFLib.rgb(0.004, 0.004, 0.004) });
-        p.drawText(wm, { x: 14, y: height - 19, size: 11, font, color: PDFLib.rgb(0.996, 0.996, 0.996) });
+        p.drawRectangle({ x: 0, y: height - 28, width, height: 28, color: PDFLib.rgb(0.08, 0.08, 0.08) });
+        p.drawText(wm, { x: 14, y: height - 19, size: 11, font, color: PDFLib.rgb(1, 1, 1) });
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([await doc.save()], { type: 'application/pdf' }));
@@ -1810,8 +1957,10 @@
       a.download = 'sohad-studio-panel.csv'; a.click();
     }
     function resetDemo() {
-      if (!confirm('Reset data demo panel?')) return;
-      panelState = seedPanel(); savePanelState(); renderAll(); showToast('Data direset');
+      if (!confirm('Reset data demo panel & katalog barang?')) return;
+      panelState = seedPanel(); products = defaultProduk.slice();
+      savePanelState(); persistProducts(); renderAll(); updateStatistikDashboard();
+      showToast('Data direset');
     }
   </script>
 </body>

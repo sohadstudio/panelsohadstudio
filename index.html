@@ -871,6 +871,7 @@
     function normalizeProducts(list) {
       if (!Array.isArray(list) || !list.length) return defaultProduk.slice();
       return list.map((p, idx) => {
+        const rawCost = p.cost ?? p.hargaModal ?? p.harga_modal ?? p['Harga Modal'] ?? 0;
         const rawWeight = p.weight ?? p.berat ?? p['Berat (gr)'] ?? 0;
         const rawStock = p.stock ?? p.sisa_stok ?? p['Sisa Stok'] ?? null;
         const cleanStock = (rawStock === '' || rawStock === null || String(rawStock).toLowerCase() === 'unlimited')
@@ -881,6 +882,7 @@
           sku: String(p.sku || p.id || `ITEM-${idx + 1}`),
           name: p.name || p.namaProduk || p['Nama Produk'] || 'Item',
           category: p.category || p.kategori || p['Kategori'] || 'Umum',
+          cost: Number(rawCost) || 0,
           price: Number(p.price ?? p.hargaJual ?? p['Harga Jual'] ?? 0),
           weight: Number(rawWeight) || 0,
           unit: p.unit || 'pcs',

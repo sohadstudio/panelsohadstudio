@@ -1879,11 +1879,63 @@
       kirimProdukKeSheet(products[idx]);
       renderAll();
     }
-    function openStockModal() { document.getElementById('stockModal').classList.add('open'); }
+    function openStockModal() {
+      document.getElementById('stockModalTitle').textContent = 'Tambah Barang';
+      document.getElementById('sEditSku').value = '';
+      document.getElementById('sSku').value = '';
+      document.getElementById('sSku').disabled = false;
+      document.getElementById('sCat').value = 'Alat Tulis';
+      document.getElementById('sName').value = '';
+      document.getElementById('sPrice').value = '0';
+      document.getElementById('sWeight').value = '100';
+      document.getElementById('sQty').value = '';
+      document.getElementById('sUnit').value = 'pcs';
+      document.getElementById('stockModal').classList.add('open');
+    }
+
+    function openEditStockModal(idx) {
+      const p = products[idx];
+      if (!p) return;
+      document.getElementById('stockModalTitle').textContent = `Ubah Barang (${p.sku})`;
+      document.getElementById('sEditSku').value = String(p.id);
+      document.getElementById('sSku').value = p.sku || '';
+      document.getElementById('sSku').disabled = true;
+      document.getElementById('sCat').value = p.category || 'Umum';
+      document.getElementById('sName').value = p.name || '';
+      document.getElementById('sPrice').value = p.price || 0;
+      document.getElementById('sWeight').value = p.weight || 0;
+      document.getElementById('sQty').value = (p.stock === null || p.stock === undefined) ? '' : p.stock;
+      document.getElementById('sUnit').value = p.unit || 'pcs';
+      document.getElementById('stockModal').classList.add('open');
+    }
+
     function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
+
     function saveStock() {
-      const sku = document.getElementById('sSku').value.trim() || ('BRG-' + Date.now().toString().slice(-4));
+      const editKey = document.getElementById('sEditSku').value.trim();
       const qtyRaw = document.getElementById('sQty').value;
+      const stockVal = qtyRaw === '' ? null : Math.max(0, Number(qtyRaw));
+
+      if (editKey) {
+        const idx = products.findIndex(x => String(x.id) === editKey);
+        if (idx === -1) return;
+        products[idx] = {
+          ...products[idx],
+          category: document.getElementById('sCat').value.trim() || 'Umum',
+          name: document.getElementById('sName').value.trim() || products[idx].name,
+          price: Number(document.getElementById('sPrice').value || 0),
+          weight: Number(document.getElementById('sWeight').value || 0),
+          unit: document.getElementById('sUnit').value.trim() || 'pcs',
+          stock: stockVal
+        };
+        persistProducts();
+        kirimProdukKeSheet(products[idx]);
+        closeStockModal(); renderAll();
+        showToast(`Barang ${products[idx].sku} diperbarui.`);
+        return;
+      }
+
+      const sku = document.getElementById('sSku').value.trim() || ('BRG-' + Date.now().toString().slice(-4));
       const newProd = {
         id: sku, sku,
         category: document.getElementById('sCat').value.trim() || 'Umum',
@@ -1891,13 +1943,31 @@
         price: Number(document.getElementById('sPrice').value || 0),
         weight: Number(document.getElementById('sWeight').value || 0),
         unit: document.getElementById('sUnit').value.trim() || 'pcs',
-        stock: qtyRaw === '' ? null : Math.max(0, Number(qtyRaw))
+        stock: stockVal
       };
       products.push(newProd);
       persistProducts();
       kirimProdukKeSheet(newProd);
       closeStockModal(); renderAll();
       showToast('Barang ditambahkan ke Stok Barang, katalog Kasir & Sheet.');
+    }
+
+    function deleteStock(idx) {
+      const p = products[idx];
+      if (!p) return;
+      const yakin = confirm(`Hapus barang "${p.name}" (${p.sku})?\nTindakan ini akan menghapusnya dari panel.`);
+      if (!yakin) return;
+      products.splice(idx, 1);
+      persistProducts();
+      if (isApiConfigured()) {
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteProduk', sku: p.sku })
+        }).catch(console.error);
+      }
+      renderAll();
+      showToast(`Barang ${p.sku} dihapus.`);
     }
 
     function renderCustomers() {

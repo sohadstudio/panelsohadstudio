@@ -791,13 +791,14 @@
       </main>
     </div>
   </div>
-  <!-- MODAL: TAMBAH BARANG (STOK BARANG) -->
+  <!-- MODAL: TAMBAH / UBAH BARANG -->
   <div class="modal-backdrop" id="stockModal">
     <div class="modal">
       <div class="card-head">
-        <span class="card-title">Tambah Barang</span>
+        <span class="card-title" id="stockModalTitle">Tambah Barang</span>
         <button class="btn btn-sm" onclick="closeStockModal()"><i class="fa-solid fa-xmark"></i></button>
       </div>
+      <input type="hidden" id="sEditSku" />
       <div class="form-grid">
         <div><label>SKU</label><input class="input sku-code" id="sSku" placeholder="ATK-004" /></div>
         <div><label>Kategori</label><input class="input" id="sCat" placeholder="Alat Tulis / Print" value="Alat Tulis" /></div>
@@ -812,6 +813,7 @@
         <button class="btn btn-primary" onclick="saveStock()">Simpan</button>
       </div>
     </div>
+  </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1841,12 +1843,16 @@
             </td>
             <td>${isUnlimited ? '<span class="badge badge-soft">Unlimited</span>' : `<strong>${p.stock}</strong> ${p.unit || 'pcs'}`}</td>
             <td>
-              ${isUnlimited
-                ? `<button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">Set Stok</button>`
-                : `<button class="btn btn-xs" onclick="adjustProductStock(${realIdx},-1)">-1</button>
-                   <button class="btn btn-xs" onclick="adjustProductStock(${realIdx},1)">+1</button>
-                   <button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">∞</button>`
-              }
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+                ${isUnlimited
+                  ? `<button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">Set Stok</button>`
+                  : `<button class="btn btn-xs" onclick="adjustProductStock(${realIdx},-1)">-1</button>
+                     <button class="btn btn-xs" onclick="adjustProductStock(${realIdx},1)">+1</button>
+                     <button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">∞</button>`
+                }
+                <button class="btn btn-xs" onclick="openEditStockModal(${realIdx})"><i class="fa-solid fa-pen"></i> Ubah</button>
+                <button class="btn btn-xs" style="color:var(--danger);border-color:#fecaca" onclick="deleteStock(${realIdx})"><i class="fa-solid fa-trash"></i> Hapus</button>
+              </div>
             </td>
           </tr>
         `;

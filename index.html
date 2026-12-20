@@ -365,7 +365,7 @@
           </div>
         </section>
 
-        <!-- KASIR (TANPA TOMBOL RIWAYAT & TANPA TOMBOL SYNC DATA) -->
+        <!-- KASIR -->
         <section class="view" id="view-kasir">
           <div class="pos-toolbar">
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -571,7 +571,7 @@
           </div>
         </section>
 
-        <!-- RIWAYAT TRANSAKSI & ARSIP NOTA (DIPINDAHKAN KE MENU DI BAWAH ORDERAN ONLINE) -->
+        <!-- RIWAYAT TRANSAKSI & ARSIP NOTA -->
         <section class="view" id="view-riwayat">
           <div class="card" style="margin-bottom:14px">
             <div class="card-head" style="margin-bottom:10px">
@@ -604,7 +604,8 @@
             </div>
           </div>
         </section>
-        <!-- STOK BARANG (+ BERAT + SYNC DARI SHEET + SKU GEIST MONO) -->
+
+        <!-- STOK BARANG -->
         <section class="view" id="view-stock">
           <div class="toolbar" style="justify-content:space-between">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -709,7 +710,7 @@
           </div>
         </section>
 
-        <!-- KEUANGAN (+ STATISTIK & GRAFIK PENJUALAN) -->
+        <!-- KEUANGAN -->
         <section class="view" id="view-finance">
           <div class="card-head" style="margin-bottom:14px">
             <div>
@@ -790,7 +791,6 @@
       </main>
     </div>
   </div>
-
   <!-- MODAL: TAMBAH BARANG (STOK BARANG) -->
   <div class="modal-backdrop" id="stockModal">
     <div class="modal">
@@ -866,16 +866,23 @@
 
     function normalizeProducts(list) {
       if (!Array.isArray(list) || !list.length) return defaultProduk.slice();
-      return list.map((p, idx) => ({
-        id: String(p.id || p.sku || `ITEM-${idx + 1}`),
-        sku: String(p.sku || p.id || `ITEM-${idx + 1}`),
-        name: p.name || 'Item',
-        category: p.category || 'Umum',
-        price: Number(p.price || 0),
-        weight: p.weight !== undefined && p.weight !== null && p.weight !== '' ? Number(p.weight) : 0,
-        unit: p.unit || 'pcs',
-        stock: (p.stock === null || p.stock === undefined || p.stock === '' || p.stock === 'Unlimited') ? null : Number(p.stock)
-      }));
+      return list.map((p, idx) => {
+        const rawWeight = p.weight ?? p.berat ?? p['Berat (gr)'] ?? 0;
+        const rawStock = p.stock ?? p.sisa_stok ?? p['Sisa Stok'] ?? null;
+        const cleanStock = (rawStock === '' || rawStock === null || String(rawStock).toLowerCase() === 'unlimited')
+          ? null
+          : Number(rawStock);
+        return {
+          id: String(p.id || p.sku || `ITEM-${idx + 1}`),
+          sku: String(p.sku || p.id || `ITEM-${idx + 1}`),
+          name: p.name || p.namaProduk || p['Nama Produk'] || 'Item',
+          category: p.category || p.kategori || p['Kategori'] || 'Umum',
+          price: Number(p.price ?? p.hargaJual ?? p['Harga Jual'] ?? 0),
+          weight: Number(rawWeight) || 0,
+          unit: p.unit || 'pcs',
+          stock: Number.isNaN(cleanStock) ? null : cleanStock
+        };
+      });
     }
 
     function persistProducts() {
@@ -1050,15 +1057,15 @@
             const cleanStock = (rawStock === '' || rawStock === null || String(rawStock).toLowerCase() === 'unlimited')
               ? null
               : Number(rawStock);
-
- return {
-  ...item,
-  name: item.name || item.namaProduk || item['Nama Produk'] || oldMap[key]?.name || 'Item',
-  price: Number(item.price ?? item.hargaJual ?? item['Harga Jual'] ?? oldMap[key]?.price ?? 0),
-  weight: Number(rawWeight) || 0,
-  stock: Number.isNaN(cleanStock) ? null : cleanStock,
-  unit: item.unit || oldMap[key]?.unit || 'pcs'
-};
+            return {
+              ...item,
+              name: item.name || item.namaProduk || item['Nama Produk'] || oldMap[key]?.name || 'Item',
+              category: item.category || item.kategori || item['Kategori'] || oldMap[key]?.category || 'Umum',
+              price: Number(item.price ?? item.hargaJual ?? item['Harga Jual'] ?? oldMap[key]?.price ?? 0),
+              weight: Number(rawWeight) || 0,
+              stock: Number.isNaN(cleanStock) ? null : cleanStock,
+              unit: item.unit || oldMap[key]?.unit || 'pcs'
+            };
           }));
           persistProducts();
           renderCategoryTabs(); renderProducts(); renderStock();
@@ -1070,6 +1077,27 @@
         console.error(err);
         if (manualClick) showToast('Gagal mengambil produk dari Google Sheets.', 'error');
       }
+    }
+
+    function kirimProdukKeSheet(prod) {
+      if (!isApiConfigured() || !prod) return;
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveProduk',
+          data: {
+            sku: prod.sku,
+            name: prod.name,
+            category: prod.category,
+            price: Number(prod.price) || 0,
+            weight: Number(prod.weight) || 0,
+            stock: prod.stock === null ? 'Unlimited' : Number(prod.stock),
+            unit: prod.unit || 'pcs'
+          }
+        })
+      }).catch(console.error);
     }
 
     async function syncRiwayatDariSheet(manualClick = false) {
@@ -1136,7 +1164,6 @@
         body: JSON.stringify({ action: 'deleteRiwayat', id: invoiceId })
       }).then(() => setTimeout(() => ambilStokDariSheet(false), 1800)).catch(console.error);
     }
-
     function renderCategoryTabs() {
       const container = document.getElementById('categoryTabs');
       const dynamicCats = [...new Set(products.map(p => p.category).filter(Boolean))];
@@ -1829,24 +1856,29 @@
       if (idx < 0) return;
       products[idx].weight = Math.max(0, Number(val) || 0);
       persistProducts();
-      showToast(`Berat ${products[idx].sku} diperbarui.`);
+      kirimProdukKeSheet(products[idx]);
+      showToast(`Berat ${products[idx].sku} diperbarui & dikirim ke Sheet.`);
     }
     function adjustProductStock(idx, delta) {
       if (idx < 0 || typeof products[idx].stock !== 'number') return;
       products[idx].stock = Math.max(0, products[idx].stock + delta);
-      persistProducts(); renderAll();
+      persistProducts();
+      kirimProdukKeSheet(products[idx]);
+      renderAll();
     }
     function toggleUnlimitedStock(idx) {
       if (idx < 0) return;
       products[idx].stock = (products[idx].stock === null) ? 10 : null;
-      persistProducts(); renderAll();
+      persistProducts();
+      kirimProdukKeSheet(products[idx]);
+      renderAll();
     }
     function openStockModal() { document.getElementById('stockModal').classList.add('open'); }
     function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
     function saveStock() {
       const sku = document.getElementById('sSku').value.trim() || ('BRG-' + Date.now().toString().slice(-4));
       const qtyRaw = document.getElementById('sQty').value;
-      products.push({
+      const newProd = {
         id: sku, sku,
         category: document.getElementById('sCat').value.trim() || 'Umum',
         name: document.getElementById('sName').value.trim() || 'Barang Baru',
@@ -1854,9 +1886,12 @@
         weight: Number(document.getElementById('sWeight').value || 0),
         unit: document.getElementById('sUnit').value.trim() || 'pcs',
         stock: qtyRaw === '' ? null : Math.max(0, Number(qtyRaw))
-      });
-      persistProducts(); closeStockModal(); renderAll();
-      showToast('Barang ditambahkan ke Stok Barang & katalog Kasir.');
+      };
+      products.push(newProd);
+      persistProducts();
+      kirimProdukKeSheet(newProd);
+      closeStockModal(); renderAll();
+      showToast('Barang ditambahkan ke Stok Barang, katalog Kasir & Sheet.');
     }
 
     function renderCustomers() {

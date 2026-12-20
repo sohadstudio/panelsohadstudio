@@ -1055,22 +1055,24 @@
           const oldMap = {};
           products.forEach(p => { oldMap[String(p.sku || p.id)] = p; });
           products = normalizeProducts(json.data.map(item => {
-            const key = String(item.sku || item.id);
-            const rawWeight = item.weight ?? item.berat ?? item['Berat (gr)'] ?? oldMap[key]?.weight ?? 0;
-            const rawStock = item.stock ?? item.sisa_stok ?? item['Sisa Stok'] ?? oldMap[key]?.stock ?? null;
-            const cleanStock = (rawStock === '' || rawStock === null || String(rawStock).toLowerCase() === 'unlimited')
-              ? null
-              : Number(rawStock);
-            return {
-              ...item,
-              name: item.name || item.namaProduk || item['Nama Produk'] || oldMap[key]?.name || 'Item',
-              category: item.category || item.kategori || item['Kategori'] || oldMap[key]?.category || 'Umum',
-              price: Number(item.price ?? item.hargaJual ?? item['Harga Jual'] ?? oldMap[key]?.price ?? 0),
-              weight: Number(rawWeight) || 0,
-              stock: Number.isNaN(cleanStock) ? null : cleanStock,
-              unit: item.unit || oldMap[key]?.unit || 'pcs'
-            };
-          }));
+        const key = String(item.sku || item.id);
+        const rawCost = item.cost ?? item.hargaModal ?? item['Harga Modal'] ?? oldMap[key]?.cost ?? 0;
+        const rawWeight = item.weight ?? item.berat ?? item['Berat (gr)'] ?? oldMap[key]?.weight ?? 0;
+        const rawStock = item.stock ?? item.sisa_stok ?? item['Sisa Stok'] ?? oldMap[key]?.stock ?? null;
+        const cleanStock = (rawStock === '' || rawStock === null || String(rawStock).toLowerCase() === 'unlimited')
+          ? null
+          : Number(rawStock);
+        return {
+          ...item,
+          name: item.name || item.namaProduk || item['Nama Produk'] || oldMap[key]?.name || 'Item',
+          category: item.category || item.kategori || item['Kategori'] || oldMap[key]?.category || 'Umum',
+          cost: Number(rawCost) || 0,
+          price: Number(item.price ?? item.hargaJual ?? item['Harga Jual'] ?? oldMap[key]?.price ?? 0),
+          weight: Number(rawWeight) || 0,
+          stock: Number.isNaN(cleanStock) ? null : cleanStock,
+          unit: item.unit || oldMap[key]?.unit || 'pcs'
+        };
+      }));
           persistProducts();
           renderCategoryTabs(); renderProducts(); renderStock();
           if (manualClick) showToast(`Sinkronisasi stok berhasil! (${json.data.length} barang)`);

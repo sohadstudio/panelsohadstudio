@@ -967,8 +967,33 @@
       updateStatistikDashboard();
       ambilStokDariSheet(false);
       syncRiwayatDariSheet(false);
-    });
-
+      ambilOrderOnlineDariSheet(false);
+ });
+async function ambilOrderOnlineDariSheet(manualClick = false) {
+      if (!isApiConfigured()) return;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getOrderOnline`);
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.data)) {
+          panelState.onlineOrders = json.data.map(o => ({
+            channel: o.channel || 'Shopee',
+            resi: o.resi || '',
+            recipient: o.recipient || '',
+            sku: o.sku || '',
+            item: o.item || '',
+            qty: Number(o.qty || 1),
+            total: Number(o.total || 0),
+            modal: Number(o.modal || 0),
+            laba: Number(o.laba || 0)
+          }));
+          savePanelState();
+          renderOnline();
+          if (manualClick) showToast(`Order online tersinkron (${panelState.onlineOrders.length}).`);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
     function generateInvoiceId() {
       const dateInput = document.getElementById('inputDate') ? document.getElementById('inputDate').value.trim() : '';
       let yy = '', mm = '', dd = '';

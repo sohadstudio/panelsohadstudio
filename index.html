@@ -621,7 +621,8 @@
                   <th>SKU</th>
                   <th>Nama Barang</th>
                   <th>Kategori</th>
-                  <th>Harga</th>
+                  <th>Harga Modal</th>
+                  <th>Harga Jual</th>
                   <th>Berat (gr)</th>
                   <th>Stok</th>
                   <th>Aksi</th>
@@ -803,7 +804,8 @@
         <div><label>SKU</label><input class="input sku-code" id="sSku" placeholder="ATK-004" /></div>
         <div><label>Kategori</label><input class="input" id="sCat" placeholder="Alat Tulis / Print" value="Alat Tulis" /></div>
         <div class="full"><label>Nama Barang</label><input class="input" id="sName" placeholder="Kertas Foto Glossy A4" /></div>
-        <div><label>Harga (Rp)</label><input type="number" class="input" id="sPrice" value="0" /></div>
+        <div><label>Harga Modal (Rp)</label><input type="number" class="input" id="sCost" value="0" /></div>
+        <div><label>Harga Jual (Rp)</label><input type="number" class="input" id="sPrice" value="0" /></div>
         <div><label>Berat (gram)</label><input type="number" class="input" id="sWeight" value="100" /></div>
         <div><label>Stok (kosong = Unlimited)</label><input type="number" class="input" id="sQty" placeholder="10" /></div>
         <div><label>Satuan</label><input class="input" id="sUnit" value="pcs" /></div>
@@ -1837,19 +1839,12 @@
             <td class="sku-code">${p.sku}</td>
             <td><strong>${p.name}</strong></td>
             <td><span class="badge badge-dark">${p.category}</span></td>
-            <td>${fmtRp(p.price)}</td>
-            <td>
-              <input type="number" min="0" class="input" style="width:82px;padding:4px 6px;font-size:12px" value="${p.weight || 0}" onchange="updateStockWeight(${realIdx}, this.value)" /> gr
-            </td>
+            <td>${fmtRp(p.cost || 0)}</td>
+            <td>${fmtRp(p.price || 0)}</td>
+            <td>${p.weight || 0} gr</td>
             <td>${isUnlimited ? '<span class="badge badge-soft">Unlimited</span>' : `<strong>${p.stock}</strong> ${p.unit || 'pcs'}`}</td>
             <td>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
-                ${isUnlimited
-                  ? `<button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">Set Stok</button>`
-                  : `<button class="btn btn-xs" onclick="adjustProductStock(${realIdx},-1)">-1</button>
-                     <button class="btn btn-xs" onclick="adjustProductStock(${realIdx},1)">+1</button>
-                     <button class="btn btn-xs" onclick="toggleUnlimitedStock(${realIdx})">∞</button>`
-                }
+              <div style="display:flex;gap:6px;align-items:center">
                 <button class="btn btn-xs" onclick="openEditStockModal(${realIdx})"><i class="fa-solid fa-pen"></i> Ubah</button>
                 <button class="btn btn-xs" style="color:var(--danger);border-color:#fecaca" onclick="deleteStock(${realIdx})"><i class="fa-solid fa-trash"></i> Hapus</button>
               </div>
@@ -1858,12 +1853,82 @@
         `;
       }).join('');
     }
-    function updateStockWeight(idx, val) {
-      if (idx < 0) return;
-      products[idx].weight = Math.max(0, Number(val) || 0);
+
+    function openStockModal() {
+      document.getElementById('stockModalTitle').textContent = 'Tambah Barang';
+      document.getElementById('sEditSku').value = '';
+      document.getElementById('sSku').value = '';
+      document.getElementById('sSku').disabled = false;
+      document.getElementById('sCat').value = 'Alat Tulis';
+      document.getElementById('sName').value = '';
+      document.getElementById('sCost').value = '0';
+      document.getElementById('sPrice').value = '0';
+      document.getElementById('sWeight').value = '100';
+      document.getElementById('sQty').value = '';
+      document.getElementById('sUnit').value = 'pcs';
+      document.getElementById('stockModal').classList.add('open');
+    }
+
+    function openEditStockModal(idx) {
+      const p = products[idx];
+      if (!p) return;
+      document.getElementById('stockModalTitle').textContent = `Ubah Barang (${p.sku})`;
+      document.getElementById('sEditSku').value = String(p.id);
+      document.getElementById('sSku').value = p.sku || '';
+      document.getElementById('sSku').disabled = true;
+      document.getElementById('sCat').value = p.category || 'Umum';
+      document.getElementById('sName').value = p.name || '';
+      document.getElementById('sCost').value = p.cost || 0;
+      document.getElementById('sPrice').value = p.price || 0;
+      document.getElementById('sWeight').value = p.weight || 0;
+      document.getElementById('sQty').value = (p.stock === null || p.stock === undefined) ? '' : p.stock;
+      document.getElementById('sUnit').value = p.unit || 'pcs';
+      document.getElementById('stockModal').classList.add('open');
+    }
+
+    function closeStockModal() { document.getElementById('stockModal').classList.remove('open'); }
+
+    function saveStock() {
+      const editKey = document.getElementById('sEditSku').value.trim();
+      const qtyRaw = document.getElementById('sQty').value;
+      const stockVal = qtyRaw === '' ? null : Math.max(0, Number(qtyRaw));
+
+      if (editKey) {
+        const idx = products.findIndex(x => String(x.id) === editKey);
+        if (idx === -1) return;
+        products[idx] = {
+          ...products[idx],
+          category: document.getElementById('sCat').value.trim() || 'Umum',
+          name: document.getElementById('sName').value.trim() || products[idx].name,
+          cost: Number(document.getElementById('sCost').value || 0),
+          price: Number(document.getElementById('sPrice').value || 0),
+          weight: Number(document.getElementById('sWeight').value || 0),
+          unit: document.getElementById('sUnit').value.trim() || 'pcs',
+          stock: stockVal
+        };
+        persistProducts();
+        kirimProdukKeSheet(products[idx]);
+        closeStockModal(); renderAll();
+        showToast(`Barang ${products[idx].sku} diperbarui.`);
+        return;
+      }
+
+      const sku = document.getElementById('sSku').value.trim() || ('BRG-' + Date.now().toString().slice(-4));
+      const newProd = {
+        id: sku, sku,
+        category: document.getElementById('sCat').value.trim() || 'Umum',
+        name: document.getElementById('sName').value.trim() || 'Barang Baru',
+        cost: Number(document.getElementById('sCost').value || 0),
+        price: Number(document.getElementById('sPrice').value || 0),
+        weight: Number(document.getElementById('sWeight').value || 0),
+        unit: document.getElementById('sUnit').value.trim() || 'pcs',
+        stock: stockVal
+      };
+      products.push(newProd);
       persistProducts();
-      kirimProdukKeSheet(products[idx]);
-      showToast(`Berat ${products[idx].sku} diperbarui & dikirim ke Sheet.`);
+      kirimProdukKeSheet(newProd);
+      closeStockModal(); renderAll();
+      showToast('Barang ditambahkan ke Stok Barang, katalog Kasir & Sheet.');
     }
     function adjustProductStock(idx, delta) {
       if (idx < 0 || typeof products[idx].stock !== 'number') return;

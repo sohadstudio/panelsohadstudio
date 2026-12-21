@@ -710,19 +710,219 @@
           </div>
         </section>
 
-        <!-- CALCULATOR -->
+        <!-- CALCULATOR (TAB: M2 BANNER & DOKUMEN/TINTA) -->
         <section class="view" id="view-calc">
-          <div class="card" style="max-width:520px">
-            <div class="card-title" style="margin-bottom:12px"><i class="fa-solid fa-ruler-combined"></i> Kalkulator Harga Cetak</div>
-            <div class="form-grid">
-              <div><label>Panjang (m)</label><input type="number" step="0.1" class="input" id="calcP" value="2" oninput="calcPrice()" /></div>
-              <div><label>Lebar (m)</label><input type="number" step="0.1" class="input" id="calcL" value="1" oninput="calcPrice()" /></div>
-              <div><label>Harga / m²</label><input type="number" class="input" id="calcRate" value="25000" oninput="calcPrice()" /></div>
-              <div><label>Qty</label><input type="number" class="input" id="calcQty" value="1" oninput="calcPrice()" /></div>
+          <div class="toolbar" style="margin-bottom:14px">
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" id="tabCalcM2" onclick="switchCalcTab('m2')">
+                <i class="fa-solid fa-ruler-combined"></i> Cetak Banner / m²
+              </button>
+              <button type="button" class="seg-btn" id="tabCalcDoc" onclick="switchCalcTab('doc')">
+                <i class="fa-solid fa-file-lines"></i> Dokumen &amp; Tinta (PDF/JPG)
+              </button>
             </div>
-            <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2)">
-              <div style="font-size:12px;color:var(--muted)">Estimasi Total</div>
-              <div style="font-size:22px;font-weight:800" id="calcTotal">Rp 50.000</div>
+          </div>
+
+          <!-- TAB 1: KALKULATOR M2 (BAWAAN PANEL) -->
+          <div id="calcPanelM2">
+            <div class="card" style="max-width:520px">
+              <div class="card-title" style="margin-bottom:12px"><i class="fa-solid fa-ruler-combined"></i> Kalkulator Harga Cetak</div>
+              <div class="form-grid">
+                <div><label>Panjang (m)</label><input type="number" step="0.1" class="input" id="calcP" value="2" oninput="calcPrice()" /></div>
+                <div><label>Lebar (m)</label><input type="number" step="0.1" class="input" id="calcL" value="1" oninput="calcPrice()" /></div>
+                <div><label>Harga / m²</label><input type="number" class="input" id="calcRate" value="25000" oninput="calcPrice()" /></div>
+                <div><label>Qty</label><input type="number" class="input" id="calcQty" value="1" oninput="calcPrice()" /></div>
+              </div>
+              <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2)">
+                <div style="font-size:12px;color:var(--muted)">Estimasi Total</div>
+                <div style="font-size:22px;font-weight:800" id="calcTotal">Rp 50.000</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: KALKULATOR DOKUMEN & TINTA -->
+          <div id="calcPanelDoc" style="display:none">
+            <canvas id="docAnalysisCanvas" style="display:none"></canvas>
+
+            <div class="toolbar" style="justify-content:space-between;margin-bottom:14px">
+              <div style="font-size:12px;color:var(--muted)">
+                Analisis cakupan tinta CMY &amp; Black dari PDF/Gambar + HPP kertas &amp; markup
+              </div>
+              <button type="button" class="btn btn-primary" onclick="docCalculateAndShowModal()">
+                <i class="fa-solid fa-calculator"></i> Hitung Rincian
+              </button>
+            </div>
+
+            <div class="grid-2" style="align-items:start">
+              <!-- Kolom Kiri -->
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div class="card">
+                  <div class="card-head">
+                    <span class="card-title"><i class="fa-solid fa-file-circle-plus"></i> File &amp; Jumlah Halaman</span>
+                    <span class="font-code" style="font-size:11px;color:var(--muted)">PDF, JPG, PNG</span>
+                  </div>
+
+                  <div id="docDropZone" class="dropzone" onclick="if(!event.target.closest('#docBtnRemoveFile')) document.getElementById('docFileInput').click()">
+                    <input type="file" id="docFileInput" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none" onchange="docHandleFileInput(event)" />
+
+                    <div id="docUploadPlaceholder">
+                      <i class="fa-solid fa-cloud-arrow-up" style="font-size:22px;margin-bottom:6px"></i>
+                      <div style="font-weight:700">Unggah berkas PDF atau Gambar</div>
+                      <div style="font-size:11.5px;color:var(--muted)">Tarik &amp; lepas file di sini atau klik untuk memilih</div>
+                    </div>
+
+                    <div id="docUploadAnalyzing" style="display:none;padding:8px 0">
+                      <div style="font-weight:700" id="docAnalyzingText">Menganalisis cakupan tinta piksel...</div>
+                    </div>
+
+                    <div id="docUploadPreview" style="display:none;text-align:left" onclick="event.stopPropagation()">
+                      <div style="display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px">
+                        <img id="docPreviewThumb" src="" alt="Preview" style="width:44px;height:56px;object-fit:cover;border-radius:6px;display:none" />
+                        <i id="docPreviewPdfIcon" class="fa-solid fa-file-pdf" style="font-size:24px;width:44px;text-align:center"></i>
+                        <div style="flex:1;min-width:0">
+                          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+                            <strong id="docFileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">dokumen.pdf</strong>
+                            <button type="button" class="btn btn-xs" id="docBtnRemoveFile" onclick="docResetUploadedFile(event)"><i class="fa-solid fa-xmark"></i></button>
+                          </div>
+                          <div id="docFileMeta" style="font-size:11px;color:var(--muted)">1 halaman</div>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+                            <span class="badge badge-soft">CMY: <strong id="docBadgeCmyCov">0.0%</strong></span>
+                            <span class="badge badge-soft">Black: <strong id="docBadgeBlackCov">0.0%</strong></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="docDefaultCoverageNote" style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px">
+                    <span>Mode estimasi standar (tanpa file):</span>
+                    <span class="font-code">CMY 5.0% • Black 5.0%</span>
+                  </div>
+
+                  <div class="form-grid" style="margin-top:12px">
+                    <div><label>Jumlah Halaman</label><input type="number" class="input font-code" id="docInputPages" value="1" min="1" oninput="docPerformCalculation()" /></div>
+                    <div><label>Jumlah Cetak (Copy)</label><input type="number" class="input font-code" id="docInputCopies" value="1" min="1" oninput="docPerformCalculation()" /></div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head"><span class="card-title"><i class="fa-solid fa-sliders"></i> Pengaturan Cetak</span></div>
+                  <label>Pilih Printer</label>
+                  <div class="form-grid" id="docPrinterCards" style="margin-bottom:12px">
+                    <button type="button" class="btn" data-printer="canon-g1010" onclick="docSelectPrinter('canon-g1010')" style="justify-content:flex-start;flex-direction:column;align-items:flex-start;padding:10px;border-color:#010101">
+                      <strong>Canon G1010</strong>
+                      <span style="font-size:11px;color:var(--muted)">Tinta GI-790 • (B) Pigment (CMY) Dye</span>
+                    </button>
+                    <button type="button" class="btn" data-printer="epson-l121" onclick="docSelectPrinter('epson-l121')" style="justify-content:flex-start;flex-direction:column;align-items:flex-start;padding:10px">
+                      <strong>Epson L121</strong>
+                      <span style="font-size:11px;color:var(--muted)">Tinta 664 • Full Art Paper</span>
+                    </button>
+                    <button type="button" class="btn" data-printer="epson-l3110" onclick="docSelectPrinter('epson-l3110')" style="justify-content:flex-start;flex-direction:column;align-items:flex-start;padding:10px">
+                      <strong>Epson L3110</strong>
+                      <span style="font-size:11px;color:var(--muted)">Tinta 003 • Full Dye</span>
+                    </button>
+                    <button type="button" class="btn" data-printer="epson-l3210" onclick="docSelectPrinter('epson-l3210')" style="justify-content:flex-start;flex-direction:column;align-items:flex-start;padding:10px">
+                      <strong>Epson L3210</strong>
+                      <span style="font-size:11px;color:var(--muted)">Tinta 003 • Full Pigment</span>
+                    </button>
+                  </div>
+
+                  <div class="form-grid">
+                    <div>
+                      <label>Ukuran Kertas</label>
+                      <select class="select" id="docSelectPaperSize" onchange="docPerformCalculation()">
+                        <option value="A4" selected>A4 (21,0 x 29,7 cm)</option>
+                        <option value="F4">F4 / Folio (21,5 x 33,0 cm)</option>
+                        <option value="A3">A3 (29,7 x 42,0 cm)</option>
+                        <option value="A5">A5 (14,8 x 21,0 cm)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>Kualitas Cetak</label>
+                      <select class="select" id="docSelectQuality" onchange="docPerformCalculation()">
+                        <option value="draft">Draft / Cepat (Hemat Tinta)</option>
+                        <option value="standard" selected>Standard (Dokumen Teks &amp; Gambar)</option>
+                        <option value="high">High / Foto (Tinta Pekat)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>Sisi Cetak</label>
+                      <select class="select" id="docSelectDuplex" onchange="docPerformCalculation()">
+                        <option value="single" selected>Satu Muka (1 Sisi)</option>
+                        <option value="duplex">Bolak-Balik (2 Sisi / Duplex)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>Margin / Border</label>
+                      <select class="select" id="docSelectBorder" onchange="docPerformCalculation()">
+                        <option value="standard" selected>Standard (Ada Margin)</option>
+                        <option value="borderless">Borderless (Penuh Tanpa Tepi)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kolom Kanan -->
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div class="card">
+                  <div class="card-head">
+                    <span class="card-title"><i class="fa-solid fa-droplet"></i> Modal Tinta</span>
+                    <button type="button" class="btn btn-xs" onclick="docResetInkDefault()"><i class="fa-solid fa-rotate-left"></i> Reset Default</button>
+                  </div>
+                  <div class="form-grid">
+                    <div class="card" style="padding:12px">
+                      <div style="font-weight:700;margin-bottom:8px">Tinta CMY</div>
+                      <div style="margin-bottom:8px"><label>Harga 1 Botol (Rp)</label><input type="number" class="input font-code" id="docCmyPrice" value="17500" min="0" step="500" oninput="docPerformCalculation()" /></div>
+                      <div><label>Volume (ml)</label><input type="number" class="input font-code" id="docCmyVolume" value="70" min="1" oninput="docPerformCalculation()" /></div>
+                    </div>
+                    <div class="card" style="padding:12px">
+                      <div style="font-weight:700;margin-bottom:8px">Tinta Black</div>
+                      <div style="margin-bottom:8px"><label>Harga 1 Botol (Rp)</label><input type="number" class="input font-code" id="docBlackPrice" value="65000" min="0" step="500" oninput="docPerformCalculation()" /></div>
+                      <div><label>Volume (ml)</label><input type="number" class="input font-code" id="docBlackVolume" value="135" min="1" oninput="docPerformCalculation()" /></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                    <label style="display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--fg)">
+                      <input type="checkbox" id="docTogglePaperCost" onchange="docTogglePaperForm()" />
+                      <span><i class="fa-solid fa-layer-group"></i> Hitung Biaya Kertas</span>
+                    </label>
+                    <span class="badge badge-soft font-code" id="docPaperCostSummaryBadge" style="display:none">Rp 110 / lbr</span>
+                  </div>
+                  <div id="docPaperCostForm" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+                    <div style="margin-bottom:10px">
+                      <label>Jenis Kertas</label>
+                      <select class="select" id="docSelectPaperType" onchange="docApplyPaperPreset()">
+                        <option value="hvs70" data-price="48000" data-qty="500">HVS 70gsm (Standar Fotokopi/Dokumen)</option>
+                        <option value="hvs80" data-price="55000" data-qty="500" selected>HVS 80gsm (Dokumen Premium)</option>
+                        <option value="artpaper120" data-price="45000" data-qty="100">Art Paper 120gsm (Brosur/Flyer)</option>
+                        <option value="artcarton260" data-price="65000" data-qty="100">Art Carton 260gsm (Kartu Nama/Cover)</option>
+                        <option value="glossy" data-price="35000" data-qty="20">Glossy Photo Paper (Cetak Foto)</option>
+                      </select>
+                    </div>
+                    <div class="form-grid">
+                      <div><label>Harga 1 Rim / Pack (Rp)</label><input type="number" class="input font-code" id="docPaperPackPrice" value="55000" min="0" step="500" oninput="docPerformCalculation()" /></div>
+                      <div><label>Isi per Rim / Pack (lbr)</label><input type="number" class="input font-code" id="docPaperPackQty" value="500" min="1" oninput="docPerformCalculation()" /></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head"><span class="card-title"><i class="fa-solid fa-arrow-trend-up"></i> Margin Keuntungan &amp; Jasa</span></div>
+                  <div class="form-grid">
+                    <div><label>Markup Profit (%)</label><input type="number" class="input font-code" id="docInputMarkup" value="75" min="0" oninput="docPerformCalculation()" /></div>
+                    <div><label>Biaya Jasa</label><input type="number" class="input font-code" id="docInputServiceFee" value="0" min="0" step="500" oninput="docPerformCalculation()" /></div>
+                  </div>
+                </div>
+
+                <div class="card card-featured" style="text-align:center">
+                  <div class="kpi-label">Estimasi Total Harga Jual</div>
+                  <div class="kpi-val font-code" id="docLiveTotalDisplay" style="font-size:26px">Rp 150</div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -815,8 +1015,62 @@
       </div>
     </div>
   </div>
+<!-- MODAL: RINCIAN KALKULATOR DOKUMEN & TINTA -->
+  <div class="modal-backdrop" id="docResultModal" onclick="if(event.target.id==='docResultModal') docCloseModal()">
+    <div class="modal">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Rincian Biaya Cetak</div>
+          <div id="docModalSubtitle" style="font-size:11.5px;color:var(--muted)">Canon G1010 • A4 • Standard</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="docCloseModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
 
+      <div class="card" style="background:var(--surface-2);margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)">Analisis Cakupan &amp; Konsumsi Tinta</span>
+          <span class="badge badge-soft" id="docModalSourceTag">Estimasi Standar</span>
+        </div>
+        <div class="form-grid">
+          <div class="card" style="padding:10px">
+            <div style="font-size:11px;color:var(--muted);font-weight:700">Tinta CMY</div>
+            <div style="font-weight:800;margin-top:4px"><span id="docResCmyCov">5.0%</span> <span class="font-code" style="font-size:11px;color:var(--muted)">(<span id="docResCmyMl">0.015</span> ml)</span></div>
+          </div>
+          <div class="card" style="padding:10px">
+            <div style="font-size:11px;color:var(--muted);font-weight:700">Tinta Black</div>
+            <div style="font-weight:800;margin-top:4px"><span id="docResBlackCov">5.0%</span> <span class="font-code" style="font-size:11px;color:var(--muted)">(<span id="docResBlackMl">0.015</span> ml)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Modal Tinta CMY</span><strong class="font-code" id="docResCostCmy">Rp 0</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Modal Tinta Black</span><strong class="font-code" id="docResCostBlack">Rp 0</strong></div>
+        <div id="docResPaperRow" style="display:none;justify-content:space-between;padding:4px 0"><span id="docResPaperLabel">Biaya Kertas</span><strong class="font-code" id="docResCostPaper">Rp 0</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--border);margin-top:4px"><strong>Total Modal Produksi (HPP)</strong><strong class="font-code" id="docResTotalHpp">Rp 0</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Margin (<span id="docResMarkupPct">75</span>%)</span><strong class="font-code" id="docResProfitAmount">+ Rp 0</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Biaya Jasa</span><strong class="font-code" id="docResServiceFee">Rp 0</strong></div>
+      </div>
+
+      <div class="card card-featured" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span class="kpi-label">Total Harga Jual (<span id="docResTotalPages">1</span> hal)</span>
+          <span class="font-code" style="font-size:22px;font-weight:800" id="docResGrandTotal">Rp 0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#d1d5db;margin-top:6px;padding-top:6px;border-top:1px solid #262626">
+          <span>Harga Jual per Halaman</span>
+          <strong class="font-code" id="docResPricePerPage">Rp 0 / hal</strong>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:0;justify-content:flex-end">
+        <button type="button" class="btn" onclick="docCloseModal()">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="docSendToKasir()"><i class="fa-solid fa-cart-plus"></i> Kirim ke Kasir</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
+  
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzi8w6K_2EXkLIRUJ6kWxHM8YIW9l7ItazD5lQqM_hgTWlnBr_sd2E1-oVc2V43I0Ec5w/exec';
     const HISTORY_STORAGE_KEY = 'sohad_riwayat_penjualan';
@@ -2078,6 +2332,328 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       savePanelState(); persistProducts(); renderAll(); updateStatistikDashboard();
       showToast('Data direset');
     }
+<script>
+    const docCalcState = {
+      hasFile: false,
+      fileName: '',
+      cmyCoverage: 5.0,
+      blackCoverage: 5.0,
+      printer: 'canon-g1010',
+      lastCalculation: null
+    };
+
+    const docPrinterPresets = {
+      'canon-g1010': { name: 'Canon G1010', cmyPrice: 17500, cmyVolume: 70, blackPrice: 65000, blackVolume: 135 },
+      'epson-l121': { name: 'Epson L121', cmyPrice: 85000, cmyVolume: 70, blackPrice: 85000, blackVolume: 70 },
+      'epson-l3110': { name: 'Epson L3110', cmyPrice: 85000, cmyVolume: 65, blackPrice: 85000, blackVolume: 65 },
+      'epson-l3210': { name: 'Epson L3210', cmyPrice: 95000, cmyVolume: 65, blackPrice: 95000, blackVolume: 65 }
+    };
+
+    const docPaperAreaMultipliers = { A4: 1.0, F4: 1.14, A3: 2.0, A5: 0.5 };
+    const docQualityMultipliers = { draft: 0.65, standard: 1.0, high: 1.65 };
+
+    function switchCalcTab(tab) {
+      const isDoc = tab === 'doc';
+      document.getElementById('tabCalcM2').classList.toggle('active', !isDoc);
+      document.getElementById('tabCalcDoc').classList.toggle('active', isDoc);
+      document.getElementById('calcPanelM2').style.display = isDoc ? 'none' : 'block';
+      document.getElementById('calcPanelDoc').style.display = isDoc ? 'block' : 'none';
+      if (isDoc) docPerformCalculation();
+    }
+
+    function docSelectPrinter(printerKey) {
+      docCalcState.printer = printerKey;
+      document.querySelectorAll('#docPrinterCards button').forEach(btn => {
+        btn.style.borderColor = btn.dataset.printer === printerKey ? '#010101' : 'var(--border)';
+      });
+      const preset = docPrinterPresets[printerKey];
+      if (preset) {
+        document.getElementById('docCmyPrice').value = preset.cmyPrice;
+        document.getElementById('docCmyVolume').value = preset.cmyVolume;
+        document.getElementById('docBlackPrice').value = preset.blackPrice;
+        document.getElementById('docBlackVolume').value = preset.blackVolume;
+      }
+      docPerformCalculation();
+    }
+
+    function docResetInkDefault() {
+      const preset = docPrinterPresets[docCalcState.printer] || docPrinterPresets['canon-g1010'];
+      document.getElementById('docCmyPrice').value = preset.cmyPrice;
+      document.getElementById('docCmyVolume').value = preset.cmyVolume;
+      document.getElementById('docBlackPrice').value = preset.blackPrice;
+      document.getElementById('docBlackVolume').value = preset.blackVolume;
+      docPerformCalculation();
+      showToast('Modal tinta dikembalikan ke default ' + preset.name);
+    }
+
+    function docTogglePaperForm() {
+      const checked = document.getElementById('docTogglePaperCost').checked;
+      document.getElementById('docPaperCostForm').style.display = checked ? 'block' : 'none';
+      document.getElementById('docPaperCostSummaryBadge').style.display = checked ? 'inline-flex' : 'none';
+      docPerformCalculation();
+    }
+
+    function docApplyPaperPreset() {
+      const sel = document.getElementById('docSelectPaperType');
+      const opt = sel.options[sel.selectedIndex];
+      document.getElementById('docPaperPackPrice').value = opt.dataset.price || 55000;
+      document.getElementById('docPaperPackQty').value = opt.dataset.qty || 500;
+      docPerformCalculation();
+    }
+
+    function docAnalyzeCanvasPixels(canvas) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const totalPixels = canvas.width * canvas.height;
+      let totalC = 0, totalM = 0, totalY = 0, totalK = 0;
+
+      for (let i = 0; i < imgData.length; i += 4) {
+        const alpha = imgData[i + 3] / 255;
+        const r = (imgData[i] * alpha + 255 * (1 - alpha)) / 255;
+        const g = (imgData[i + 1] * alpha + 255 * (1 - alpha)) / 255;
+        const b = (imgData[i + 2] * alpha + 255 * (1 - alpha)) / 255;
+        const k = 1 - Math.max(r, g, b);
+        if (k < 0.999) {
+          totalC += Math.max(0, (1 - r - k) / (1 - k));
+          totalM += Math.max(0, (1 - g - k) / (1 - k));
+          totalY += Math.max(0, (1 - b - k) / (1 - k));
+        }
+        totalK += Math.max(0, k);
+      }
+      return {
+        cmy: Math.min(100, Math.max(0, ((totalC + totalM + totalY) / 3 / totalPixels) * 100)),
+        black: Math.min(100, Math.max(0, (totalK / totalPixels) * 100))
+      };
+    }
+
+    function docHandleFileInput(e) {
+      const file = e.target.files?.[0];
+      if (file) docProcessUploadedFile(file);
+    }
+
+    async function docProcessUploadedFile(file) {
+      if (!file) return;
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      const isImage = file.type.startsWith('image/');
+      if (!isPdf && !isImage) return showToast('Format file harus PDF, JPG, atau PNG.', 'error');
+
+      document.getElementById('docUploadPlaceholder').style.display = 'none';
+      document.getElementById('docUploadPreview').style.display = 'none';
+      document.getElementById('docUploadAnalyzing').style.display = 'block';
+
+      const canvas = document.getElementById('docAnalysisCanvas');
+      const ctx = canvas.getContext('2d');
+
+      try {
+        if (isImage) {
+          document.getElementById('docAnalyzingText').textContent = 'Menganalisis piksel gambar...';
+          const dataUrl = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = ev => res(ev.target.result);
+            r.onerror = rej;
+            r.readAsDataURL(file);
+          });
+          const img = await new Promise((res, rej) => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = rej;
+            im.src = dataUrl;
+          });
+          const scale = Math.min(1, 450 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.floor(img.width * scale));
+          canvas.height = Math.max(1, Math.floor(img.height * scale));
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const cov = docAnalyzeCanvasPixels(canvas);
+          docCalcState.hasFile = true;
+          docCalcState.fileName = file.name;
+          docCalcState.cmyCoverage = Number(cov.cmy.toFixed(2));
+          docCalcState.blackCoverage = Number(cov.black.toFixed(2));
+          document.getElementById('docInputPages').value = 1;
+          document.getElementById('docPreviewThumb').src = dataUrl;
+          document.getElementById('docPreviewThumb').style.display = 'block';
+          document.getElementById('docPreviewPdfIcon').style.display = 'none';
+          document.getElementById('docFileMeta').textContent = `Gambar (${img.width}x${img.height}px) • 1 halaman`;
+        } else {
+          document.getElementById('docAnalyzingText').textContent = 'Membaca halaman PDF...';
+          if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          }
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const pagesToAnalyze = Math.min(pdf.numPages, 10);
+          let sumCmy = 0, sumBlack = 0, thumbUrl = '';
+
+          for (let p = 1; p <= pagesToAnalyze; p++) {
+            document.getElementById('docAnalyzingText').textContent = `Menganalisis tinta halaman ${p}/${pagesToAnalyze}...`;
+            const page = await pdf.getPage(p);
+            const vp = page.getViewport({ scale: 0.6 });
+            canvas.width = Math.max(1, Math.floor(vp.width));
+            canvas.height = Math.max(1, Math.floor(vp.height));
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            if (p === 1) thumbUrl = canvas.toDataURL('image/jpeg', 0.75);
+            const cov = docAnalyzeCanvasPixels(canvas);
+            sumCmy += cov.cmy;
+            sumBlack += cov.black;
+          }
+          docCalcState.hasFile = true;
+          docCalcState.fileName = file.name;
+          docCalcState.cmyCoverage = Number((sumCmy / pagesToAnalyze).toFixed(2));
+          docCalcState.blackCoverage = Number((sumBlack / pagesToAnalyze).toFixed(2));
+          document.getElementById('docInputPages').value = pdf.numPages;
+          if (thumbUrl) {
+            document.getElementById('docPreviewThumb').src = thumbUrl;
+            document.getElementById('docPreviewThumb').style.display = 'block';
+            document.getElementById('docPreviewPdfIcon').style.display = 'none';
+          }
+          document.getElementById('docFileMeta').textContent = `PDF • ${pdf.numPages} halaman`;
+        }
+
+        document.getElementById('docFileName').textContent = file.name;
+        document.getElementById('docBadgeCmyCov').textContent = docCalcState.cmyCoverage.toFixed(1) + '%';
+        document.getElementById('docBadgeBlackCov').textContent = docCalcState.blackCoverage.toFixed(1) + '%';
+        document.getElementById('docUploadAnalyzing').style.display = 'none';
+        document.getElementById('docUploadPreview').style.display = 'block';
+        document.getElementById('docDefaultCoverageNote').style.display = 'none';
+        docPerformCalculation();
+        showToast('Analisis tinta berhasil!');
+      } catch (err) {
+        console.error(err);
+        docResetUploadedFile();
+        showToast('Gagal memproses file PDF/gambar.', 'error');
+      }
+    }
+
+    function docResetUploadedFile(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('docFileInput').value = '';
+      docCalcState.hasFile = false;
+      docCalcState.fileName = '';
+      docCalcState.cmyCoverage = 5.0;
+      docCalcState.blackCoverage = 5.0;
+      document.getElementById('docInputPages').value = 1;
+      document.getElementById('docUploadPreview').style.display = 'none';
+      document.getElementById('docUploadAnalyzing').style.display = 'none';
+      document.getElementById('docUploadPlaceholder').style.display = 'block';
+      document.getElementById('docDefaultCoverageNote').style.display = 'flex';
+      docPerformCalculation();
+    }
+
+    function docPerformCalculation() {
+      const liveEl = document.getElementById('docLiveTotalDisplay');
+      if (!liveEl) return null;
+
+      const pages = Math.max(1, parseInt(document.getElementById('docInputPages').value, 10) || 1);
+      const copies = Math.max(1, parseInt(document.getElementById('docInputCopies').value, 10) || 1);
+      const totalPrintedPages = pages * copies;
+
+      const paperSize = document.getElementById('docSelectPaperSize').value;
+      const quality = document.getElementById('docSelectQuality').value;
+      const duplex = document.getElementById('docSelectDuplex').value;
+      const border = document.getElementById('docSelectBorder').value;
+
+      const factor = (docPaperAreaMultipliers[paperSize] || 1) * (docQualityMultipliers[quality] || 1) * (border === 'borderless' ? 1.12 : 1);
+      const baseMl = 0.30;
+
+      const totalCmyMl = (docCalcState.cmyCoverage / 100) * baseMl * factor * totalPrintedPages;
+      const totalBlackMl = (docCalcState.blackCoverage / 100) * baseMl * factor * totalPrintedPages;
+
+      const cmyCostPerMl = (parseFloat(document.getElementById('docCmyPrice').value) || 0) / Math.max(1, parseFloat(document.getElementById('docCmyVolume').value) || 70);
+      const blackCostPerMl = (parseFloat(document.getElementById('docBlackPrice').value) || 0) / Math.max(1, parseFloat(document.getElementById('docBlackVolume').value) || 135);
+
+      const totalCmyCost = totalCmyMl * cmyCostPerMl;
+      const totalBlackCost = totalBlackMl * blackCostPerMl;
+
+      const includePaper = document.getElementById('docTogglePaperCost').checked;
+      let totalPaperCost = 0, physicalSheets = 0;
+      if (includePaper) {
+        const costPerSheet = (parseFloat(document.getElementById('docPaperPackPrice').value) || 0) / Math.max(1, parseFloat(document.getElementById('docPaperPackQty').value) || 500);
+        document.getElementById('docPaperCostSummaryBadge').textContent = `${fmtRp(costPerSheet)} / lbr`;
+        physicalSheets = (duplex === 'duplex' ? Math.ceil(pages / 2) : pages) * copies;
+        totalPaperCost = physicalSheets * costPerSheet;
+      }
+
+      const totalHpp = totalCmyCost + totalBlackCost + totalPaperCost;
+      const markupPct = Math.max(0, parseFloat(document.getElementById('docInputMarkup').value) || 0);
+      const serviceFee = Math.max(0, parseFloat(document.getElementById('docInputServiceFee').value) || 0);
+      const profitAmount = totalHpp * (markupPct / 100);
+      const grandTotal = totalHpp + profitAmount + serviceFee;
+      const pricePerPage = grandTotal / totalPrintedPages;
+
+      liveEl.textContent = fmtRp(grandTotal);
+      docCalcState.lastCalculation = {
+        printerName: docPrinterPresets[docCalcState.printer]?.name || 'Canon G1010',
+        paperSize,
+        qualityText: document.getElementById('docSelectQuality').selectedOptions[0].text.split(' (')[0],
+        duplexText: duplex === 'duplex' ? '2 Sisi' : '1 Sisi',
+        totalPrintedPages,
+        totalCmyMl, totalBlackMl, totalCmyCost, totalBlackCost,
+        includePaper, physicalSheets, totalPaperCost, totalHpp,
+        markupPct, profitAmount, serviceFee, grandTotal, pricePerPage
+      };
+      return docCalcState.lastCalculation;
+    }
+
+    function docCalculateAndShowModal() {
+      const res = docPerformCalculation();
+      if (!res) return;
+      document.getElementById('docModalSubtitle').textContent = `${res.printerName} • ${res.paperSize} • ${res.qualityText} • ${res.duplexText}`;
+      document.getElementById('docModalSourceTag').textContent = docCalcState.hasFile ? `File: ${docCalcState.fileName.slice(0, 22)}` : 'Estimasi Standar';
+      document.getElementById('docResCmyCov').textContent = docCalcState.cmyCoverage.toFixed(1) + '%';
+      document.getElementById('docResCmyMl').textContent = res.totalCmyMl.toFixed(3);
+      document.getElementById('docResBlackCov').textContent = docCalcState.blackCoverage.toFixed(1) + '%';
+      document.getElementById('docResBlackMl').textContent = res.totalBlackMl.toFixed(3);
+      document.getElementById('docResCostCmy').textContent = fmtRp(res.totalCmyCost);
+      document.getElementById('docResCostBlack').textContent = fmtRp(res.totalBlackCost);
+
+      const paperRow = document.getElementById('docResPaperRow');
+      if (res.includePaper) {
+        paperRow.style.display = 'flex';
+        document.getElementById('docResPaperLabel').textContent = `Biaya Kertas (${res.physicalSheets} lembar)`;
+        document.getElementById('docResCostPaper').textContent = fmtRp(res.totalPaperCost);
+      } else {
+        paperRow.style.display = 'none';
+      }
+
+      document.getElementById('docResTotalHpp').textContent = fmtRp(res.totalHpp);
+      document.getElementById('docResMarkupPct').textContent = res.markupPct;
+      document.getElementById('docResProfitAmount').textContent = '+ ' + fmtRp(res.profitAmount);
+      document.getElementById('docResServiceFee').textContent = fmtRp(res.serviceFee);
+      document.getElementById('docResTotalPages').textContent = res.totalPrintedPages;
+      document.getElementById('docResGrandTotal').textContent = fmtRp(res.grandTotal);
+      document.getElementById('docResPricePerPage').textContent = `${fmtRp(res.pricePerPage)} / hal`;
+      document.getElementById('docResultModal').classList.add('open');
+    }
+
+    function docCloseModal() {
+      document.getElementById('docResultModal').classList.remove('open');
+    }
+
+    function docSendToKasir() {
+      const res = docPerformCalculation();
+      if (!res) return;
+      const label = docCalcState.hasFile
+        ? `PRINT ${docCalcState.fileName.slice(0, 18)} (${res.paperSize})`
+        : `PRINT DOKUMEN ${res.paperSize} (${res.totalPrintedPages} HAL)`;
+      cart['CUSTOM-' + (++customItemCounter)] = {
+        sku: 'PRINT-CALC',
+        name: label.toUpperCase(),
+        price: Math.round(res.grandTotal),
+        qty: 1,
+        category: 'Print'
+      };
+      docCloseModal();
+      renderProducts();
+      renderReceipt();
+      switchView('kasir');
+      showToast('Estimasi cetak dikirim ke Kasir!');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => docPerformCalculation());
+    
   </script>
 </body>
 </html>

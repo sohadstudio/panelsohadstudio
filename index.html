@@ -2334,12 +2334,12 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     }
 
   </script>
-  <script>
+<script>
     const docCalcState = {
       hasFile: false,
       fileName: '',
-      cmyCoverage: 5.0,
-      blackCoverage: 5.0,
+      cmyCoverage: 0,
+      blackCoverage: 0,
       printer: 'canon-g1010',
       lastCalculation: null
     };
@@ -2353,6 +2353,10 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
 
     const docPaperAreaMultipliers = { A4: 1.0, F4: 1.14, A3: 2.0, A5: 0.5 };
     const docQualityMultipliers = { draft: 0.65, standard: 1.0, high: 1.65 };
+
+    function fmtRpDoc(n) {
+      return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+    }
 
     function switchCalcTab(tab) {
       const isDoc = tab === 'doc';
@@ -2534,8 +2538,9 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       document.getElementById('docFileInput').value = '';
       docCalcState.hasFile = false;
       docCalcState.fileName = '';
-      docCalcState.cmyCoverage = 5.0;
-      docCalcState.blackCoverage = 5.0;
+      docCalcState.cmyCoverage = 0;
+      docCalcState.blackCoverage = 0;
+      docCalcState.lastCalculation = null;
       document.getElementById('docInputPages').value = 1;
       document.getElementById('docUploadPreview').style.display = 'none';
       document.getElementById('docUploadAnalyzing').style.display = 'none';
@@ -2547,6 +2552,12 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     function docPerformCalculation() {
       const liveEl = document.getElementById('docLiveTotalDisplay');
       if (!liveEl) return null;
+
+      if (!docCalcState.hasFile) {
+        liveEl.textContent = 'Rp 0';
+        docCalcState.lastCalculation = null;
+        return null;
+      }
 
       const pages = Math.max(1, parseInt(document.getElementById('docInputPages').value, 10) || 1);
       const copies = Math.max(1, parseInt(document.getElementById('docInputCopies').value, 10) || 1);
@@ -2561,7 +2572,6 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         * (docQualityMultipliers[quality] || 1)
         * (border === 'borderless' ? 1.12 : 1);
 
-      // Samakan skala konsumsi ml dengan kalkulator lama
       const baseMl = 0.30;
       const cmyMlPerPage = (docCalcState.cmyCoverage / 100) * baseMl * factor;
       const blackMlPerPage = (docCalcState.blackCoverage / 100) * baseMl * factor;
@@ -2583,7 +2593,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         const packPrice = Math.max(0, parseFloat(document.getElementById('docPaperPackPrice').value) || 0);
         const packQty = Math.max(1, parseFloat(document.getElementById('docPaperPackQty').value) || 500);
         const costPerSheet = packPrice / packQty;
-        document.getElementById('docPaperCostSummaryBadge').textContent = `${fmtRp(costPerSheet)} / lbr`;
+        document.getElementById('docPaperCostSummaryBadge').textContent = `${fmtRpDoc(costPerSheet)} / lbr`;
         physicalSheets = (duplex === 'duplex' ? Math.ceil(pages / 2) : pages) * copies;
         totalPaperCost = physicalSheets * costPerSheet;
       }
@@ -2595,7 +2605,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       const grandTotal = totalHpp + profitAmount + serviceFee;
       const pricePerPage = grandTotal / totalPrintedPages;
 
-      liveEl.textContent = fmtRp(grandTotal);
+      liveEl.textContent = fmtRpDoc(grandTotal);
       docCalcState.lastCalculation = {
         printerName: docPrinterPresets[docCalcState.printer]?.name || 'Canon G1010',
         paperSize,
@@ -2610,33 +2620,37 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     }
 
     function docCalculateAndShowModal() {
+      if (!docCalcState.hasFile) {
+        showToast('Unggah berkas PDF atau gambar dulu.', 'error');
+        return;
+      }
       const res = docPerformCalculation();
       if (!res) return;
       document.getElementById('docModalSubtitle').textContent = `${res.printerName} • ${res.paperSize} • ${res.qualityText} • ${res.duplexText}`;
-      document.getElementById('docModalSourceTag').textContent = docCalcState.hasFile ? `File: ${docCalcState.fileName.slice(0, 22)}` : 'Estimasi Standar';
+      document.getElementById('docModalSourceTag').textContent = `File: ${docCalcState.fileName.slice(0, 22)}`;
       document.getElementById('docResCmyCov').textContent = docCalcState.cmyCoverage.toFixed(1) + '%';
       document.getElementById('docResCmyMl').textContent = res.totalCmyMl.toFixed(3);
       document.getElementById('docResBlackCov').textContent = docCalcState.blackCoverage.toFixed(1) + '%';
       document.getElementById('docResBlackMl').textContent = res.totalBlackMl.toFixed(3);
-      document.getElementById('docResCostCmy').textContent = fmtRp(res.totalCmyCost);
-      document.getElementById('docResCostBlack').textContent = fmtRp(res.totalBlackCost);
+      document.getElementById('docResCostCmy').textContent = fmtRpDoc(res.totalCmyCost);
+      document.getElementById('docResCostBlack').textContent = fmtRpDoc(res.totalBlackCost);
 
       const paperRow = document.getElementById('docResPaperRow');
       if (res.includePaper) {
         paperRow.style.display = 'flex';
         document.getElementById('docResPaperLabel').textContent = `Biaya Kertas (${res.physicalSheets} lembar)`;
-        document.getElementById('docResCostPaper').textContent = fmtRp(res.totalPaperCost);
+        document.getElementById('docResCostPaper').textContent = fmtRpDoc(res.totalPaperCost);
       } else {
         paperRow.style.display = 'none';
       }
 
-      document.getElementById('docResTotalHpp').textContent = fmtRp(res.totalHpp);
+      document.getElementById('docResTotalHpp').textContent = fmtRpDoc(res.totalHpp);
       document.getElementById('docResMarkupPct').textContent = res.markupPct;
-      document.getElementById('docResProfitAmount').textContent = '+ ' + fmtRp(res.profitAmount);
-      document.getElementById('docResServiceFee').textContent = fmtRp(res.serviceFee);
+      document.getElementById('docResProfitAmount').textContent = '+ ' + fmtRpDoc(res.profitAmount);
+      document.getElementById('docResServiceFee').textContent = fmtRpDoc(res.serviceFee);
       document.getElementById('docResTotalPages').textContent = res.totalPrintedPages;
-      document.getElementById('docResGrandTotal').textContent = fmtRp(res.grandTotal);
-      document.getElementById('docResPricePerPage').textContent = `${fmtRp(res.pricePerPage)} / hal`;
+      document.getElementById('docResGrandTotal').textContent = fmtRpDoc(res.grandTotal);
+      document.getElementById('docResPricePerPage').textContent = `${fmtRpDoc(res.pricePerPage)} / hal`;
       document.getElementById('docResultModal').classList.add('open');
     }
 
@@ -2645,11 +2659,13 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     }
 
     function docSendToKasir() {
+      if (!docCalcState.hasFile) {
+        showToast('Unggah berkas PDF atau gambar dulu.', 'error');
+        return;
+      }
       const res = docPerformCalculation();
       if (!res) return;
-      const label = docCalcState.hasFile
-        ? `PRINT ${docCalcState.fileName.slice(0, 18)} (${res.paperSize})`
-        : `PRINT DOKUMEN ${res.paperSize} (${res.totalPrintedPages} HAL)`;
+      const label = `PRINT ${docCalcState.fileName.slice(0, 18)} (${res.paperSize})`;
       cart['CUSTOM-' + (++customItemCounter)] = {
         sku: 'PRINT-CALC',
         name: label.toUpperCase(),
@@ -2665,7 +2681,6 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     }
 
     document.addEventListener('DOMContentLoaded', () => docPerformCalculation());
-    
   </script>
 </body>
 </html>

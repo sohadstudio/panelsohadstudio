@@ -294,6 +294,23 @@
       #notaA6 { position: fixed; left: 0; top: 0; border: 0 !important; width: 105mm !important; height: 148mm !important; padding: 6mm !important; margin: 0 !important; overflow: hidden !important; }
       .no-print-in-receipt { display: none !important; }
     }
+    .bk-wrap { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .bk-stack { display: flex; flex-direction: column; gap: 16px; }
+    .bk-drop { border: 2px dashed #cbd5e1; border-radius: 14px; padding: 20px; text-align: center; cursor: pointer; background: #fff; }
+    .bk-drop:hover, .bk-drop.drag { border-color: #010101; background: #f8fafc; }
+    .bk-info { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .bk-sheet { border: 1px solid var(--border); border-radius: 16px; background: #f8fafc; padding: 16px; margin-bottom: 14px; }
+    .bk-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .bk-side { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 12px; }
+    .bk-paper { display: flex; align-items: stretch; gap: 8px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; padding: 10px; margin-top: 8px; }
+    .bk-slot { flex: 1; height: 170px; border: 1px solid var(--border); border-radius: 8px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 6px; }
+    .bk-slot.blank { border-style: dashed; background: #f8fafc; color: #94a3b8; }
+    .bk-slot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .bk-fold { width: 18px; display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
+    .bk-fold::before { content: ""; position: absolute; inset: 0 50%; border-left: 2px dashed #cbd5e1; }
+    .bk-fold span { position: relative; z-index: 1; background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 4px 2px; font-size: 8px; font-weight: 800; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--muted); }
+    .bk-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    @media (max-width: 1080px) { .bk-wrap, .bk-sides { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -316,6 +333,7 @@
         <div class="nav-label">Produksi & Katalog</div>
         <button class="nav-btn" data-view="stock"><span class="nav-btn-left"><i class="fa-solid fa-boxes-stacked fa-fw"></i> Stok Barang</span></button>
         <div class="nav-label">Alat</div>
+        <button class="nav-btn" data-view="booklet"><span class="nav-btn-left"><i class="fa-solid fa-book-open fa-fw"></i> Booklet Converter</span></button>
         <button class="nav-btn" data-view="calc"><span class="nav-btn-left"><i class="fa-solid fa-calculator fa-fw"></i> Kalkulator Percetakan</span></button>
         <button class="nav-btn" data-view="resi"><span class="nav-btn-left"><i class="fa-solid fa-barcode fa-fw"></i> Resi Custom & PDF</span></button>
         <div class="nav-label">Relasi</div>
@@ -716,7 +734,97 @@
             </table>
           </div>
         </section>
+<!-- BOOKLET CONVERTER (TERGABUNG) -->
+        <section class="view" id="view-booklet">
+          <div class="bk-wrap">
+            <div class="bk-stack">
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title"><i class="fa-solid fa-file-pdf"></i> File PDF Sumber</span>
+                  <span class="badge badge-soft" id="bkFileBadge">Belum ada file</span>
+                </div>
+                <div class="bk-drop" id="bkDropZone" onclick="if(!event.target.closest('#bkBtnClear')) document.getElementById('bkPdfInput').click()">
+                  <input type="file" id="bkPdfInput" accept="application/pdf,.pdf" style="display:none" onchange="bkHandleFile(this.files?.[0])" />
+                  <i class="fa-solid fa-cloud-arrow-up" style="font-size:22px;margin-bottom:6px"></i>
+                  <div id="bkDropTitle" style="font-weight:700">Klik untuk upload atau drag &amp; drop PDF</div>
+                  <div id="bkDropSub" style="font-size:11.5px;color:var(--muted)">Rendering 100% Client-Side</div>
+                  <button type="button" class="btn btn-xs" id="bkBtnClear" style="display:none;margin-top:10px;color:var(--danger)" onclick="event.stopPropagation();bkClearFile()">Hapus File PDF</button>
+                </div>
+                <div style="margin-top:12px">
+                  <label>Atau Simulasikan Jumlah Halaman</label>
+                  <input type="number" class="input font-code" id="bkSimPages" min="1" max="400" value="12" oninput="bkSyncSimPages(this.value)" />
+                </div>
+                <div class="bk-info" id="bkImpositionInfo"></div>
+              </div>
 
+              <div class="card">
+                <div class="card-head"><span class="card-title"><i class="fa-solid fa-sliders"></i> Preset &amp; Ukuran Kertas</span></div>
+                <div style="margin-bottom:10px">
+                  <label>Format / Arah Jilid Buku</label>
+                  <select class="select" id="bkDirection" onchange="bkState.direction=this.value;bkRender()">
+                    <option value="LTR">Buku Standar / Barat (Kiri ke Kanan - LTR)</option>
+                    <option value="RTL">Buku Arab / Manga (Kanan ke Kiri - RTL)</option>
+                  </select>
+                </div>
+                <div style="margin-bottom:10px">
+                  <label>Preset Imposisi Booklet Target</label>
+                  <select class="select" id="bkPreset" onchange="bkState.preset=this.value;bkRender()">
+                    <option value="A4">A4 → Booklet A5 (2-up per lembar)</option>
+                    <option value="A3">A3 → Booklet A4 (2-up per lembar)</option>
+                    <option value="LETTER">Letter → Booklet Half-Letter (2-up per lembar)</option>
+                    <option value="F4">F4 / Folio → Booklet Half-Folio (2-up per lembar)</option>
+                  </select>
+                  <div id="bkPresetHint" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
+                </div>
+                <label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;color:var(--fg);margin-bottom:8px;cursor:pointer">
+                  <input type="checkbox" id="bkOptFold" checked onchange="bkState.foldMarks=this.checked" />
+                  <span>Tambahkan Garis Lipatan (Fold Mark)</span>
+                </label>
+                <label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;color:var(--fg);margin:0;cursor:pointer">
+                  <input type="checkbox" id="bkOptMargin" checked onchange="bkState.margins=this.checked" />
+                  <span>Tambahkan Nomor Halaman / Margin Cetak</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="bk-stack">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <span class="badge badge-soft" style="margin-bottom:6px">Client-Side PDF Engine</span>
+                    <div class="card-title" style="font-size:16px">Generate &amp; Download Booklet PDF</div>
+                    <div style="font-size:12px;color:var(--muted)">Hasilkan PDF baru yang tersusun siap cetak duplex.</div>
+                  </div>
+                  <button type="button" class="btn btn-primary" id="bkBtnFull" disabled onclick="bkGenerate('FULL')">
+                    <i class="fa-solid fa-download"></i> <span id="bkBtnFullText">Download Booklet (Full Duplex)</span>
+                  </button>
+                </div>
+                <div class="pos-meta-row">
+                  <span style="font-size:12px;color:var(--muted)">Manual Duplex (2-Pass):</span>
+                  <div class="toolbar" style="margin:0">
+                    <button type="button" class="btn btn-sm" id="bkBtnA" disabled onclick="bkGenerate('SIDE_A')">Side A (Depan)</button>
+                    <button type="button" class="btn btn-sm" id="bkBtnB" disabled onclick="bkGenerate('SIDE_B')">Side B (Belakang)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Visual Preview Imposisi Lembar</div>
+                    <div style="font-size:12px;color:var(--muted)">Susunan halaman per lembar untuk lipat tengah (Saddle Stitch)</div>
+                  </div>
+                  <div class="toolbar" style="margin:0">
+                    <span class="badge badge-soft" id="bkBadgeSheets">3 Lembar Kertas</span>
+                    <span class="badge badge-soft" id="bkBadgePages">12 Total Hal Imposisi</span>
+                  </div>
+                </div>
+                <div class="bk-pills" id="bkFilterPills" style="margin-bottom:12px"></div>
+                <div id="bkPreviewContainer"></div>
+              </div>
+            </div>
+          </div>
+        </section>
         <!-- CALCULATOR (TAB: M2 BANNER & DOKUMEN/TINTA) -->
         <section class="view" id="view-calc">
           <div class="toolbar" style="margin-bottom:14px">
@@ -1179,6 +1287,7 @@
       riwayat: 'Riwayat Pesanan',
       orders: 'Status Pesanan',
       stock: 'Stok Barang',
+      booklet: 'Booklet Converter',
       calc: 'Kalkulator Percetakan',
       resi: 'Resi Custom & PDF',
       customers: 'Pelanggan'
@@ -2691,6 +2800,215 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     }
 
     document.addEventListener('DOMContentLoaded', () => docPerformCalculation());
+  </script>
+  <script>
+    const BK_MM = 2.83464567;
+    const BK_PRESETS = {
+      A4: { widthPt: 297 * BK_MM, heightPt: 210 * BK_MM, hint: 'Master Landscape: 297 × 210 mm (2x A5)' },
+      A3: { widthPt: 420 * BK_MM, heightPt: 297 * BK_MM, hint: 'Master Landscape: 420 × 297 mm (2x A4)' },
+      LETTER: { widthPt: 792, heightPt: 612, hint: 'Master Landscape: 11 × 8.5 in (2x Half-Letter)' },
+      F4: { widthPt: 330 * BK_MM, heightPt: 215 * BK_MM, hint: 'Master Landscape: 330 × 215 mm (2x Half-Folio)' }
+    };
+    const bkState = {
+      pdfBytes: null, fileName: '', actualPages: 0, simPages: 12,
+      direction: 'LTR', preset: 'A4', foldMarks: true, margins: true,
+      filter: 'ALL', thumbs: {}, busy: false
+    };
+
+    function bkCalcImposition(sourcePages, direction) {
+      const n = Math.max(1, Math.floor(sourcePages || 1));
+      const totalImposed = Math.ceil(n / 4) * 4;
+      const totalSheets = totalImposed / 4;
+      const mapPage = p => (p <= n ? p : null);
+      const sheets = [];
+      for (let i = 0; i < totalSheets; i++) {
+        const oHigh = totalImposed - 2 * i, oLow = 1 + 2 * i;
+        const iLow = 2 + 2 * i, iHigh = totalImposed - 1 - 2 * i;
+        sheets.push({
+          sheet: i + 1,
+          front: direction === 'LTR' ? { left: mapPage(oHigh), right: mapPage(oLow) } : { left: mapPage(oLow), right: mapPage(oHigh) },
+          back:  direction === 'LTR' ? { left: mapPage(iLow),  right: mapPage(iHigh) } : { left: mapPage(iHigh), right: mapPage(iLow) }
+        });
+      }
+      return { sourcePages: n, totalImposed, blankAdded: totalImposed - n, totalSheets, sheets };
+    }
+
+    function bkSetButtons(enabled) {
+      ['bkBtnFull', 'bkBtnA', 'bkBtnB'].forEach(id => { document.getElementById(id).disabled = !enabled; });
+    }
+
+    function bkSyncSimPages(v) {
+      if (bkState.actualPages > 0) return;
+      bkState.simPages = Math.min(400, Math.max(1, parseInt(v, 10) || 1));
+      bkRender();
+    }
+
+    async function bkHandleFile(file) {
+      if (!file) return;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+        const count = doc.getPageCount();
+        bkState.pdfBytes = bytes; bkState.fileName = file.name; bkState.actualPages = count;
+        bkState.thumbs = {}; bkState.filter = 'ALL';
+        document.getElementById('bkSimPages').value = count;
+        document.getElementById('bkSimPages').disabled = true;
+        document.getElementById('bkFileBadge').textContent = `${count} Hal`;
+        document.getElementById('bkDropTitle').textContent = file.name;
+        document.getElementById('bkDropSub').textContent = `${count} Halaman • Siap diimposisi`;
+        document.getElementById('bkBtnClear').style.display = 'inline-flex';
+        bkSetButtons(true);
+        bkRender();
+        showToast(`PDF "${file.name}" dimuat (${count} hal).`);
+
+        if (window.pdfjsLib) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+          for (let p = 1; p <= pdf.numPages; p++) {
+            if (!bkState.pdfBytes) break;
+            const page = await pdf.getPage(p);
+            const vp = page.getViewport({ scale: 240 / page.getViewport({ scale: 1 }).width });
+            const cv = document.createElement('canvas');
+            cv.width = vp.width; cv.height = vp.height;
+            await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+            bkState.thumbs[p] = cv.toDataURL('image/jpeg', 0.8);
+            if (p <= 6 || p % 4 === 0 || p === pdf.numPages) bkRender();
+          }
+        }
+      } catch {
+        showToast('Gagal membaca file PDF.', 'error');
+      }
+    }
+
+    function bkClearFile() {
+      bkState.pdfBytes = null; bkState.fileName = ''; bkState.actualPages = 0; bkState.thumbs = {}; bkState.filter = 'ALL';
+      document.getElementById('bkPdfInput').value = '';
+      document.getElementById('bkSimPages').disabled = false;
+      document.getElementById('bkSimPages').value = bkState.simPages;
+      document.getElementById('bkFileBadge').textContent = 'Belum ada file';
+      document.getElementById('bkDropTitle').textContent = 'Klik untuk upload atau drag & drop PDF';
+      document.getElementById('bkDropSub').textContent = 'Rendering 100% Client-Side';
+      document.getElementById('bkBtnClear').style.display = 'none';
+      bkSetButtons(false);
+      bkRender();
+    }
+
+    function bkSlotHTML(pageNum) {
+      if (!pageNum) return `<div class="bk-slot blank"><span style="font-size:10px;font-weight:700">KOSONG</span></div>`;
+      if (bkState.pdfBytes && bkState.thumbs[pageNum]) {
+        return `<div class="bk-slot"><img src="${bkState.thumbs[pageNum]}" alt="Hal ${pageNum}" /><span class="badge badge-dark" style="position:absolute;bottom:6px;right:6px">Hal ${pageNum}</span></div>`;
+      }
+      return `<div class="bk-slot"><span style="font-size:10px;color:var(--muted)">Halaman</span><strong style="font-size:20px">${pageNum}</strong></div>`;
+    }
+
+    function bkRender() {
+      const activePages = bkState.actualPages > 0 ? bkState.actualPages : bkState.simPages;
+      const imp = bkCalcImposition(activePages, bkState.direction);
+      const preset = BK_PRESETS[bkState.preset] || BK_PRESETS.A4;
+      document.getElementById('bkPresetHint').textContent = preset.hint;
+      document.getElementById('bkImpositionInfo').innerHTML = `Dokumen: <strong>${imp.sourcePages} Hal</strong> → Imposisi <strong>${imp.totalImposed} Hal</strong> (Kosong: ${imp.blankAdded})`;
+      document.getElementById('bkBadgeSheets').textContent = `${imp.totalSheets} Lembar Kertas`;
+      document.getElementById('bkBadgePages').textContent = `${imp.totalImposed} Total Hal Imposisi`;
+
+      if (bkState.filter !== 'ALL' && Number(bkState.filter) > imp.totalSheets) bkState.filter = 'ALL';
+      const maxPills = Math.min(imp.totalSheets, 20);
+      let pills = `<button type="button" class="cat-pill ${bkState.filter==='ALL'?'active':''}" onclick="bkState.filter='ALL';bkRender()">Semua (${imp.totalSheets})</button>`;
+      for (let s = 1; s <= maxPills; s++) {
+        pills += `<button type="button" class="cat-pill ${Number(bkState.filter)===s?'active':''}" onclick="bkState.filter=${s};bkRender()">Lembar ${s}</button>`;
+      }
+      document.getElementById('bkFilterPills').innerHTML = pills;
+
+      const rows = bkState.filter === 'ALL' ? imp.sheets : imp.sheets.filter(x => x.sheet === Number(bkState.filter));
+      document.getElementById('bkPreviewContainer').innerHTML = rows.map(sh => `
+        <div class="bk-sheet">
+          <div class="card-head" style="margin-bottom:6px">
+            <strong>Lembar Cetak ke-${sh.sheet}</strong>
+            <span style="font-size:11.5px;color:var(--muted)">Bagian ${sh.sheet} / ${imp.totalSheets}</span>
+          </div>
+          <div class="bk-sides">
+            <div class="bk-side">
+              <div class="card-head" style="margin-bottom:0;font-size:11px"><strong>SISI DEPAN (FRONT)</strong><span style="color:var(--muted)">Pass 1</span></div>
+              <div class="bk-paper">${bkSlotHTML(sh.front.left)}<div class="bk-fold"><span>LIPATAN</span></div>${bkSlotHTML(sh.front.right)}</div>
+            </div>
+            <div class="bk-side">
+              <div class="card-head" style="margin-bottom:0;font-size:11px"><strong>SISI BELAKANG (BACK)</strong><span style="color:var(--muted)">Pass 2</span></div>
+              <div class="bk-paper">${bkSlotHTML(sh.back.left)}<div class="bk-fold"><span>LIPATAN</span></div>${bkSlotHTML(sh.back.right)}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function bkGenerate(mode) {
+      if (!bkState.pdfBytes || bkState.busy) return;
+      bkState.busy = true;
+      const orig = document.getElementById('bkBtnFullText').textContent;
+      document.getElementById('bkBtnFullText').textContent = 'Memproses...';
+      bkSetButtons(false);
+      try {
+        const { PDFDocument, rgb, StandardFonts } = PDFLib;
+        const src = await PDFDocument.load(bkState.pdfBytes, { ignoreEncryption: true });
+        const out = await PDFDocument.create();
+        const font = await out.embedFont(StandardFonts.Helvetica);
+        const emb = await out.embedPages(src.getPages());
+        const imp = bkCalcImposition(src.getPageCount(), bkState.direction);
+        const preset = BK_PRESETS[bkState.preset] || BK_PRESETS.A4;
+        const W = preset.widthPt, H = preset.heightPt, halfW = W / 2;
+        const margin = bkState.margins ? 6 * BK_MM : 0;
+
+        const drawSide = (leftP, rightP) => {
+          const page = out.addPage([W, H]);
+          [[leftP, 0], [rightP, 1]].forEach(([pNum, slot]) => {
+            if (!pNum || pNum > emb.length) return;
+            const ep = emb[pNum - 1];
+            const dims = ep.scale(1);
+            const scale = Math.min((halfW - margin * 2) / dims.width, (H - margin * 2) / dims.height);
+            const dw = dims.width * scale, dh = dims.height * scale;
+            const dx = slot * halfW + (halfW - dw) / 2, dy = (H - dh) / 2;
+            page.drawPage(ep, { x: dx, y: dy, width: dw, height: dh });
+            if (bkState.margins) {
+              const lbl = `Hal. ${pNum}`;
+              const tw = font.widthOfTextAtSize(lbl, 7);
+              page.drawText(lbl, { x: slot === 0 ? margin : W - margin - tw, y: 6, size: 7, font, color: rgb(0.45, 0.45, 0.45) });
+            }
+          });
+          if (bkState.foldMarks) {
+            page.drawLine({ start: { x: halfW, y: H }, end: { x: halfW, y: H - 10 }, thickness: 0.6, color: rgb(0.35, 0.35, 0.35) });
+            page.drawLine({ start: { x: halfW, y: 0 }, end: { x: halfW, y: 10 }, thickness: 0.6, color: rgb(0.35, 0.35, 0.35) });
+          }
+        };
+
+        for (const sh of imp.sheets) {
+          if (mode === 'FULL') { drawSide(sh.front.left, sh.front.right); drawSide(sh.back.left, sh.back.right); }
+          else if (mode === 'SIDE_A') drawSide(sh.front.left, sh.front.right);
+          else drawSide(sh.back.left, sh.back.right);
+        }
+
+        const url = URL.createObjectURL(new Blob([await out.save()], { type: 'application/pdf' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(bkState.fileName || 'dokumen').replace(/\.pdf$/i, '')}_Booklet_${bkState.preset}_${mode}.pdf`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('Booklet PDF berhasil diunduh!');
+      } catch {
+        showToast('Gagal membuat Booklet PDF.', 'error');
+      } finally {
+        bkState.busy = false;
+        document.getElementById('bkBtnFullText').textContent = orig;
+        bkSetButtons(Boolean(bkState.pdfBytes));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const dz = document.getElementById('bkDropZone');
+      if (dz) {
+        ['dragenter', 'dragover'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('drag'); }));
+        ['dragleave', 'drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove('drag'); }));
+        dz.addEventListener('drop', ev => { if (ev.dataTransfer?.files?.[0]) bkHandleFile(ev.dataTransfer.files[0]); });
+      }
+      bkRender();
+    });
   </script>
 </body>
 </html>

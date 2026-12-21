@@ -338,7 +338,7 @@
                                 <i class="fa-solid fa-store text-brand"></i> Sumber
                             </label>
                             <div id="orderSourceGroup" class="inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1 border border-gray-300">
-                                <button type="button" data-source="Langsung Datang di Toko" onclick="setOrderSource('Langsung Datang di Toko')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition">Langsung Datang</button>
+                                <button type="button" data-source="Kasir Toko" onclick="setOrderSource('Kasir Toko')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition">Langsung Datang</button>
                                 <button type="button" data-source="WhatsApp" onclick="setOrderSource('WhatsApp')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-700 hover:text-brand transition">WhatsApp</button>
                                 <button type="button" data-source="Website" onclick="setOrderSource('Website')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-700 hover:text-brand transition">Website</button>
                                 <button type="button" data-source="Shopee" onclick="setOrderSource('Shopee')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-700 hover:text-brand transition">Shopee</button>
@@ -574,7 +574,7 @@
                         <input type="text" id="searchRiwayatInput" oninput="renderRiwayatView()" placeholder="Cari No. Pesanan, Resi, Nama, Email, No. WA..." class="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
                         <select id="riwayatSourceFilter" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
                             <option value="ALL">Semua Sumber</option>
-                            <option value="Langsung Datang di Toko">Langsung Datang</option>
+                            <option value="Kasir Toko">Kasir</option>
                             <option value="WhatsApp">WhatsApp</option>
                             <option value="Website">Website</option>
                             <option value="Shopee">Shopee</option>
@@ -605,7 +605,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="statusSourceFilter" onchange="renderStatusBoard()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
                             <option value="ALL">Semua Sumber</option>
-                            <option value="Langsung Datang di Toko">Langsung Datang</option>
+                            <option value="Kasir Toko">Kasir Toko</option>
                             <option value="WhatsApp">WhatsApp</option>
                             <option value="Website">Website</option>
                             <option value="Shopee">Shopee</option>
@@ -828,7 +828,7 @@
         const COMPLETED_ORDER_STAGE = 'Terkirim / Selesai';
 
         const DELIVERY_OPTIONS_BY_SOURCE = {
-            'Langsung Datang di Toko': ['Ambil Ditempat'],
+            'Kasir Toko': ['Ambil Ditempat'],
             'WhatsApp': ['Ambil Ditempat', 'J&T Express'],
             'Website': ['Ambil Ditempat', 'J&T Express'],
             'Shopee': ['Shopee Express'],
@@ -867,7 +867,7 @@
         let lastWarnedDebtKey = '';
         let riwayatStatusFilter = 'ALL';
         let paymentStatusMode = 'LUNAS';
-        let currentOrderSource = 'Langsung Datang di Toko';
+        let currentOrderSource = 'Kasir Toko';
         let currentMainView = 'dashboard';
 
         let salesTrendChartInstance = null;
@@ -886,7 +886,7 @@
 
             currentDraftInvoiceId = generateInvoiceId();
 
-            setOrderSource('Langsung Datang di Toko');
+            setOrderSource('Kasir Toko');
             renderCategoryTabs();
             renderProducts();
             updateReceiptHeader();
@@ -972,7 +972,7 @@
         }
 
         function setOrderSource(source, preferredDelivery = null) {
-            currentOrderSource = source || 'Langsung Datang di Toko';
+            currentOrderSource = source || 'Kasir Toko';
 
             document.querySelectorAll('.source-btn').forEach(btn => {
                 if (btn.getAttribute('data-source') === currentOrderSource) {
@@ -1253,7 +1253,7 @@
                             paymentStatus: local.paymentStatus || sheetTx.paymentStatus,
                             paidAmount: local.paymentStatus === 'DP' ? local.paidAmount : sheetTx.total,
                             remainingAmount: local.paymentStatus === 'DP' ? Math.max(0, sheetTx.total - (local.paidAmount || 0)) : 0,
-                            source: local.source || sheetTx.source || 'Langsung Datang di Toko',
+                            source: local.source || sheetTx.source || 'Kasir Toko',
                             orderId: local.orderId || sheetTx.orderId || '',
                             deliveryMethod: local.deliveryMethod || sheetTx.deliveryMethod || 'Ambil Ditempat',
                             trackingNumber: local.trackingNumber || sheetTx.trackingNumber || '',
@@ -1494,7 +1494,7 @@
 
         function formatReceiptTextFromData(data) {
             const notaNo = getReceiptInvoiceDisplay(data.source, data.orderId, data.id);
-            let baris = ['*SOHAD STUDIO* - PESANAN', 'No. Pesanan : ' + notaNo, 'Sumber      : ' + (data.source || 'Langsung Datang di Toko')];
+            let baris = ['*SOHAD STUDIO* - PESANAN', 'No. Pesanan : ' + notaNo, 'Sumber      : ' + (data.source || 'Kasir Toko')];
             baris.push('----------------------------------------', 'a.n. : ' + (data.customerName || '-'), 'No. WA : ' + (data.customerPhone || '-'));
             if (data.customerEmail) baris.push('Email : ' + data.customerEmail);
             baris.push('Tanggal : ' + (data.dateStr || '-'), 'Status Order : ' + normalizeOrderStage(data.orderStage), 'Pengiriman : ' + (data.deliveryMethod || 'Ambil Ditempat'));
@@ -1544,7 +1544,7 @@
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
-            setOrderSource('Langsung Datang di Toko');
+            setOrderSource('Kasir Toko');
             setPaymentMode('LUNAS');
             searchQuery = ''; currentCategory = 'Semua';
             const today = new Date();
@@ -1738,7 +1738,7 @@
             const filtered = salesHistory.filter(tx => {
                 const statusTx = tx.paymentStatus || 'LUNAS';
                 const matchStatus = riwayatStatusFilter === 'ALL' || statusTx === riwayatStatusFilter;
-                const matchSource = sourceFilter === 'ALL' || (tx.source || 'Langsung Datang di Toko') === sourceFilter;
+                const matchSource = sourceFilter === 'ALL' || (tx.source || 'Kasir Toko') === sourceFilter;
                 const matchDate = !dateFilter || tx.isoDate === dateFilter;
                 const matchText = !keyword || tx.id.toLowerCase().includes(keyword) || (tx.orderId || '').toLowerCase().includes(keyword) || (tx.trackingNumber || '').toLowerCase().includes(keyword) || (tx.customerEmail || '').toLowerCase().includes(keyword) || tx.customerName.toLowerCase().includes(keyword) || tx.customerPhone.toLowerCase().includes(keyword);
                 return matchStatus && matchSource && matchDate && matchText;
@@ -1766,7 +1766,7 @@
                             <p class="text-xs text-gray-600 truncate"><span class="num-geist">${tx.customerPhone}</span>${tx.customerEmail ? ` • ${tx.customerEmail}` : ''}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                            <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded-full">${tx.source || 'Langsung Datang di Toko'}</span>
+                            <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded-full">${tx.source || 'Kasir Toko'}</span>
                             <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-2 py-0.5 rounded-full">${normalizeOrderStage(tx.orderStage)}</span>
                             ${isDP ? `<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded-full">DP</span>` : `<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2 py-0.5 rounded-full">LUNAS</span>`}
                         </div>
@@ -1798,7 +1798,7 @@
                     <div><b>Pelanggan:</b> ${tx.customerName}</div>
                     <div><b>No. WA:</b> <span class="num-geist">${tx.customerPhone}</span></div>
                     ${tx.customerEmail ? `<div><b>Email:</b> ${tx.customerEmail}</div>` : ''}
-                    <div><b>Sumber:</b> ${tx.source || 'Langsung Datang di Toko'}</div>
+                    <div><b>Sumber:</b> ${tx.source || 'Kasir Toko'}</div>
                     ${tx.trackingNumber ? `<div><b>No. Resi:</b> <span class="font-mono">${tx.trackingNumber}</span></div>` : ''}
                     ${tx.buyerNote ? `<div><b>Catatan Pembeli:</b> ${tx.buyerNote}</div>` : ''}
                     <div class="pt-1">
@@ -1841,7 +1841,7 @@
             const q = document.getElementById('statusSearchInput').value.trim().toLowerCase();
 
             const filtered = salesHistory.filter(tx => {
-                const matchSource = sourceFilter === 'ALL' || (tx.source || 'Langsung Datang di Toko') === sourceFilter;
+                const matchSource = sourceFilter === 'ALL' || (tx.source || 'Kasir Toko') === sourceFilter;
                 const matchQ = !q || tx.id.toLowerCase().includes(q) || (tx.orderId || '').toLowerCase().includes(q) || tx.customerName.toLowerCase().includes(q) || (tx.items || []).some(i => i.name.toLowerCase().includes(q));
                 return matchSource && matchQ;
             });
@@ -2052,7 +2052,7 @@
                 const email = (tx.customerEmail || '').trim();
                 const key = `${name.toLowerCase()}|${phone}|${email.toLowerCase()}`;
                 if (!map.has(key)) {
-                    map.set(key, { name, phone, email, totalOrder: 0, totalDebt: 0, lastSource: tx.source || 'Langsung Datang di Toko' });
+                    map.set(key, { name, phone, email, totalOrder: 0, totalDebt: 0, lastSource: tx.source || 'Kasir Toko' });
                 }
                 const entry = map.get(key);
                 entry.totalOrder += 1;
@@ -2089,7 +2089,7 @@
             const name = decodeURIComponent(nameEnc || '');
             const phone = decodeURIComponent(phoneEnc || '');
             const email = decodeURIComponent(emailEnc || '');
-            const source = decodeURIComponent(sourceEnc || 'Langsung Datang di Toko');
+            const source = decodeURIComponent(sourceEnc || 'Kasir Toko');
 
             clearFormWithoutConfirm();
             setOrderSource(source);
@@ -2116,7 +2116,7 @@
             document.getElementById('inputName').value = tx.customerName === 'Pelanggan Umum' ? '' : tx.customerName;
             document.getElementById('inputPhone').value = tx.customerPhone === '-' ? '' : tx.customerPhone;
             document.getElementById('inputDate').value = tx.dateStr;
-            const txSource = tx.source || 'Langsung Datang di Toko';
+            const txSource = tx.source || 'Kasir Toko';
             setOrderSource(txSource, tx.deliveryMethod || null);
             document.getElementById('inputEmail').value = requiresEmailField(txSource) ? (tx.customerEmail || '') : '';
             document.getElementById('inputBuyerNote').value = tx.buyerNote || '';

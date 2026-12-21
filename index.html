@@ -499,7 +499,16 @@
           <div class="pos-toolbar">
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <span class="badge badge-warn" style="display:none" id="badgeDPCount">0 DP</span>
-              <span style="font-size:12px;color:var(--muted)">Stok otomatis mengikuti menu <strong>Stok Barang</strong></span>
+              <label for="orderSourceSelect" style="display:inline-flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0;font-size:12px;font-weight:700;color:var(--fg)">
+                <i class="fa-solid fa-bag-shopping" style="color:var(--muted)"></i> Sumber:
+              </label>
+              <select class="select" id="orderSourceSelect" style="width:auto;padding:5px 10px;font-size:12px;font-weight:600" onchange="updateReceiptHeader()">
+                <option value="Kasir" selected>Kasir</option>
+                <option value="Website">Website</option>
+                <option value="Shopee">Shopee</option>
+                <option value="TikTok Shop">TikTok Shop</option>
+                <option value="Lazada">Lazada</option>
+              </select>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button class="btn btn-sm" onclick="copyTextNota()"><i class="fa-solid fa-copy"></i> Copy Teks</button>
@@ -1540,6 +1549,20 @@
       el.value = clean;
       updateReceiptHeader();
     }
+    function getOrderSource() {
+      const el = document.getElementById('orderSourceSelect');
+      return el && el.value ? el.value.trim() : 'Kasir';
+    }
+    function setOrderSource(val) {
+      const el = document.getElementById('orderSourceSelect');
+      if (!el) return;
+      const clean = (val || 'Kasir').trim();
+      if (!Array.from(el.options).some(o => o.value === clean)) {
+        const opt = document.createElement('option'); opt.value = clean; opt.textContent = clean; el.appendChild(opt);
+      }
+      el.value = clean;
+      updateReceiptHeader();
+    }
 
     function setPaymentMode(mode) {
       paymentStatusMode = mode;
@@ -1685,6 +1708,7 @@
         paymentStatus: txData.paymentStatus || (Number(txData.remainingAmount) > 0 ? 'BELUM LUNAS' : 'LUNAS'),
         paidAmount: Number(txData.paidAmount) || 0,
         remainingAmount: Number(txData.remainingAmount) || 0,
+        orderSource: txData.orderSource || getOrderSource(),
         deliveryMethod: txData.deliveryMethod || getDeliveryMethod()
       });
       fetch(APPS_SCRIPT_URL, {
@@ -1909,6 +1933,7 @@
         'a.n. : ' + (data.customerName || '-'),
         'No. WA : ' + (data.customerPhone || '-'),
         'Tanggal : ' + (data.dateStr || '-'),
+        'Sumber : ' + (data.orderSource || 'Kasir'),
         'Pengambilan : ' + (data.deliveryMethod || 'Ambil di Toko'),
         '----------------------------------------',
         'RINCIAN PESANAN:'
@@ -1934,6 +1959,7 @@
         customerName: document.getElementById('inputName').value.trim() || '-',
         customerPhone: document.getElementById('inputPhone').value.trim() || '-',
         dateStr: document.getElementById('inputDate').value.trim() || '-',
+        orderSource: getOrderSource(),
         deliveryMethod: getDeliveryMethod(),
         items: Object.values(cart),
         total: totalNow,
@@ -1950,7 +1976,7 @@
       cart = {}; activeLoadedInvoiceId = null; lastSavedSignature = '';
       document.getElementById('loadedInvoiceBanner').classList.remove('show');
       ['inputName', 'inputPhone', 'customItemName', 'customItemPrice', 'searchProduct', 'inputDPAmount'].forEach(id => { document.getElementById(id).value = ''; });
-      setPaymentMode('LUNAS'); setDeliveryMethod('Ambil di Toko');
+      setPaymentMode('LUNAS'); setDeliveryMethod('Ambil di Toko'); setOrderSource('Kasir');
       searchQuery = ''; currentCategory = 'Semua';
       const today = new Date();
       document.getElementById('inputDate').value = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()}`;
@@ -1969,15 +1995,16 @@
       const phone = document.getElementById('inputPhone').value.trim();
       const dateStr = document.getElementById('inputDate').value.trim();
       const pay = getPaymentSummary(hitungGrandTotal());
+      const source = getOrderSource();
       const items = Object.keys(cart).sort().map(k => `${cart[k].sku || k}:${cart[k].name}:${cart[k].qty}:${cart[k].price}`).join('|');
-      return `${name}__${phone}__${dateStr}__${pay.status}__${pay.paidAmount}__${items}`;
+      return `${name}__${phone}__${dateStr}__${source}__${pay.status}__${pay.paidAmount}__${items}`;
     }
 
     function syncRecordToPanelOrders(rec) {
       const itemSummary = rec.items.map(i => `${i.name} (${i.qty}x)`).join(', ');
       const idx = panelState.orders.findIndex(o => o.id === rec.id);
       const entry = {
-        id: rec.id, channel: 'Kasir', customer: rec.customerName, wa: rec.customerPhone,
+        id: rec.id, channel: rec.orderSource || 'Kasir', customer: rec.customerName, wa: rec.customerPhone,
         item: itemSummary, total: rec.total, dp: rec.paidAmount, resi: '',
         status: rec.paymentStatus === 'LUNAS' ? 'Selesai' : 'Antrian'
       };
@@ -2004,7 +2031,7 @@
       if (activeLoadedInvoiceId) {
         const idx = salesHistory.findIndex(tx => tx.id === activeLoadedInvoiceId);
         if (idx !== -1) {
-          salesHistory[idx] = { ...salesHistory[idx], customerName, customerPhone, dateStr, isoDate, items: itemsList, total, paymentStatus: pay.status, paidAmount: pay.paidAmount, remainingAmount: pay.remainingAmount, deliveryMethod: getDeliveryMethod(), updatedAt: new Date().toISOString() };
+          salesHistory[idx] = { ...salesHistory[idx], customerName, customerPhone, dateStr, isoDate, items: itemsList, total, paymentStatus: pay.status, paidAmount: pay.paidAmount, remainingAmount: pay.remainingAmount, orderSource: getOrderSource(), deliveryMethod: getDeliveryMethod(), updatedAt: new Date().toISOString() };
           persistSalesHistory(); kirimNotaKeSheet(salesHistory[idx]); syncRecordToPanelOrders(salesHistory[idx]);
           lastSavedSignature = sig;
           if (showFeedback) showToast(`Nota ${activeLoadedInvoiceId} diperbarui!`);
@@ -2019,6 +2046,7 @@
         id: getActiveInvoiceId(), customerName, customerPhone, dateStr, isoDate,
         createdAt: new Date().toISOString(), items: itemsList, total,
         paymentStatus: pay.status, paidAmount: pay.paidAmount, remainingAmount: pay.remainingAmount,
+        orderSource: getOrderSource(),
         deliveryMethod: getDeliveryMethod()
       };
       salesHistory.unshift(record);
@@ -2158,7 +2186,7 @@
       document.getElementById('inputDate').value = tx.dateStr;
       if (tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0) { document.getElementById('inputDPAmount').value = tx.paidAmount || 0; setPaymentMode('DP'); }
       else { document.getElementById('inputDPAmount').value = ''; setPaymentMode('LUNAS'); }
-      setDeliveryMethod(tx.deliveryMethod || 'Ambil di Toko');
+      setDeliveryMethod(tx.deliveryMethod || 'Ambil di Toko'); setOrderSource(tx.orderSource || 'Kasir');
       activeLoadedInvoiceId = tx.id; lastSavedSignature = buildCurrentCartSignature();
       document.getElementById('loadedInvoiceIdText').textContent = tx.id;
       document.getElementById('loadedInvoiceBanner').classList.add('show');
@@ -2186,9 +2214,9 @@
 
     function exportRiwayatCSV() {
       if (!salesHistory.length) return showToast('Belum ada data.', 'error');
-      const headers = ['No Invoice', 'Tanggal', 'Pelanggan', 'No WA', 'Status', 'Total', 'Dibayar', 'Sisa', 'Item'];
+      const headers = ['No Invoice', 'Tanggal', 'Sumber', 'Pelanggan', 'No WA', 'Status', 'Total', 'Dibayar', 'Sisa', 'Item'];
       const rows = salesHistory.map(tx => [
-        `"${tx.id}"`, `"${tx.dateStr}"`, `"${tx.customerName}"`, `"${tx.customerPhone}"`,
+        `"${tx.id}"`, `"${tx.dateStr}"`, `"${tx.orderSource || 'Kasir'}"`, `"${tx.customerName}"`, `"${tx.customerPhone}"`,
         `"${tx.paymentStatus || 'LUNAS'}"`, tx.total, tx.paidAmount ?? tx.total, tx.remainingAmount ?? 0,
         `"${tx.items.map(i => `${i.qty}x ${i.name}`).join('; ')}"`
       ].join(','));

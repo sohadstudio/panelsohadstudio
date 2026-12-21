@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lacak Pesanan (Demo) — Sohad Studio</title>
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/sohadstudio/aset/main/Favicon.png" />
+    <title>Lacak Status Pesanan — Sohad Studio</title>
+    <!-- Font Geist & Geist Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -24,6 +25,7 @@
             }
         }
     </script>
+    <!-- Font Awesome & PDF Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -38,6 +40,7 @@
         .font-mono { font-family: 'Geist Mono', monospace; }
         .num-geist { font-family: 'Geist', sans-serif; font-variant-numeric: tabular-nums; }
 
+        /* Styling Nota A6 selaras dengan Panel Kasir Sohad Studio */
         .nota-sohad {
             font-family: 'Geist', sans-serif;
             color: #010101;
@@ -49,32 +52,6 @@
             margin: 0 auto;
             position: relative;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
-        }
-        .nota-header-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1mm;
-        }
-        .nota-header-table td {
-            vertical-align: bottom;
-            padding: 1.2px 0;
-            font-size: 7.5pt;
-        }
-        .nota-meta-line {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 7.2pt;
-            margin-bottom: 1.2px;
-        }
-        .nota-meta-line td.lbl { width: 13mm; font-weight: 600; }
-        .nota-meta-line td.sep { width: 2.5mm; text-align: center; font-weight: 700; }
-        .nota-meta-line td.val {
-            border-bottom: 1px dotted #010101;
-            padding-bottom: 1px;
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
         .table-sohad {
             width: 100%;
@@ -114,6 +91,8 @@
             max-height: 148mm !important;
             overflow: hidden !important;
         }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         @page { size: 105mm 148mm; margin: 0; }
         @media print {
@@ -132,66 +111,95 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+    <!-- Header Publik -->
     <header class="bg-[#010101] text-white border-b border-gray-800">
         <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Sohad Studio" class="h-9 w-auto object-contain brightness-0 invert">
-                <div class="border-l border-gray-700 pl-3 min-w-0">
-                    <div class="text-sm font-extrabold tracking-tight truncate">Lacak Status Pesanan <span class="text-[10px] bg-amber-400 text-[#010101] px-1.5 py-0.5 rounded ml-1">DEMO</span></div>
-                    <div class="text-[11px] text-gray-400 truncate">Mode pratinjau lokal tanpa koneksi database</div>
+                <!-- Logo SVG internal agar aman di Web Preview -->
+                <div class="w-9 h-9 rounded-lg bg-white text-[#010101] flex items-center justify-center font-extrabold text-sm shrink-0">
+                    S
+                </div>
+                <div class="min-w-0">
+                    <div class="text-sm font-extrabold tracking-tight truncate">Sohad Studio</div>
+                    <div class="text-[11px] text-gray-400 truncate">Lacak Status Pesanan</div>
                 </div>
             </div>
-            <a href="https://wa.me/6285111311421" target="_blank" rel="noopener" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg shrink-0 transition">
-                <i class="fa-brands fa-whatsapp mr-1 text-emerald-400"></i> Bantuan
+            <a href="https://wa.me/6285111311421" target="_blank" rel="noopener" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg shrink-0 transition flex items-center gap-1.5">
+                <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                <span>Bantuan</span>
             </a>
         </div>
     </header>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6 space-y-5">
 
-        <section class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-3">
+        <!-- Kotak Pencarian + Tombol Lacak -->
+        <section class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-xs space-y-3">
             <label for="searchOrderInput" class="block text-xs font-extrabold uppercase tracking-wider text-gray-600">
-                Masukkan ID Transaksi, Nomor Pesanan, atau Nomor Resi (Demo)
+                Masukkan ID Transaksi, Nomor Pesanan, atau Nomor Resi
             </label>
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                <input
-                    type="text"
-                    id="searchOrderInput"
-                    placeholder="Contoh: SHD-261221-0001 lalu tekan Enter..."
-                    onkeydown="if (event.key === 'Enter') handleSearchOrder(this.value)"
-                    class="w-full bg-gray-50 border border-gray-300 rounded-xl pl-11 pr-4 py-3 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#010101] focus:bg-white"
-                >
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-                <span id="statusHint">Klik salah satu ID demo di bawah atau tekan <b>Enter</b>.</span>
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="quickLookup('SHD-261221-0001')" class="px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 font-mono font-bold text-[#010101]">SHD-261221-0001</button>
-                    <button type="button" onclick="quickLookup('SHD-261221-0002')" class="px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 font-mono font-bold text-[#010101]">SHD-261221-0002</button>
-                    <button type="button" onclick="quickLookup('SPXID0987654321')" class="px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 font-mono font-bold text-[#010101]">SPXID0987654321</button>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input
+                        type="text"
+                        id="searchOrderInput"
+                        placeholder="Contoh: SHD-261222-4036..."
+                        onkeydown="if (event.key === 'Enter') handleSearchOrder(this.value)"
+                        class="w-full bg-gray-50 border border-gray-300 rounded-xl pl-11 pr-4 py-3 text-sm font-mono font-semibold text-[#010101] focus:outline-none focus:ring-2 focus:ring-[#010101] focus:bg-white"
+                    >
                 </div>
+                <button
+                    type="button"
+                    id="btnSearchOrder"
+                    onclick="handleSearchOrder(document.getElementById('searchOrderInput').value)"
+                    class="w-full sm:w-auto bg-[#010101] hover:bg-gray-800 disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold text-sm px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0"
+                >
+                    <i id="btnSearchIcon" class="fa-solid fa-magnifying-glass"></i>
+                    <span id="btnSearchText">Lacak</span>
+                </button>
             </div>
+            <p id="statusHint" class="text-xs text-gray-500">Masukkan nomor pesanan atau resi lalu tekan tombol Lacak.</p>
         </section>
 
+        <!-- State Loading -->
+        <section id="loadingState" class="hidden bg-white rounded-2xl border border-gray-200 p-10 text-center space-y-3 shadow-xs">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 text-[#010101]">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+            </div>
+            <p class="text-sm font-extrabold text-[#010101]">Mencari status pesanan...</p>
+            <p class="text-xs text-gray-500">Mengambil data terbaru dari server Sohad Studio</p>
+        </section>
+
+        <!-- State Kosong / Tidak Ditemukan -->
         <section id="emptyState" class="bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center space-y-2">
             <i class="fa-solid fa-box-open text-3xl text-gray-400"></i>
-            <p id="emptyStateText" class="text-sm font-bold text-gray-700">Masukkan ID pesanan lalu tekan Enter untuk melihat progres demo.</p>
+            <p id="emptyStateText" class="text-sm font-bold text-gray-700">Masukkan Nomor Pesanan atau Resi lalu tekan Lacak untuk melihat progres.</p>
         </section>
 
-        <section id="resultSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Hasil Pelacakan + Preview Nota A6 -->
+        <section id="resultSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
+            <!-- Kolom Kiri: Info Pesanan, Stepper Horizontal & Timeline -->
             <div class="lg:col-span-7 space-y-4">
-                <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
+                <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-xs space-y-5">
+                    <!-- Header Kode Pesanan + Tombol Salin -->
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs font-bold uppercase text-gray-500">Nomor Pesanan</div>
-                            <div id="resOrderCode" class="text-xl font-mono font-extrabold text-[#010101]">-</div>
+                            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                <span id="resOrderCode" class="text-lg sm:text-xl font-mono font-extrabold text-[#010101] break-all">-</span>
+                                <button type="button" onclick="copyOrderCodeOnly()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border border-gray-300 hover:bg-gray-100 text-[#010101] transition">
+                                    Salin
+                                </button>
+                            </div>
                             <div id="resMeta" class="text-xs text-gray-600 mt-1">-</div>
                         </div>
-                        <span id="resPaymentBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">LUNAS</span>
+                        <span id="resPaymentBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shrink-0">LUNAS</span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <!-- Ringkasan Sumber, Pengiriman, Resi -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                         <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
                             <div class="text-gray-500 font-bold uppercase">Sumber</div>
                             <div id="resSource" class="font-extrabold text-sm text-[#010101] mt-0.5">-</div>
@@ -202,63 +210,54 @@
                         </div>
                         <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
                             <div class="text-gray-500 font-bold uppercase">No. Resi</div>
-                            <div id="resTracking" class="font-mono font-extrabold text-sm text-[#010101] mt-0.5">-</div>
+                            <div id="resTracking" class="font-mono font-extrabold text-sm text-[#010101] mt-0.5 break-all">-</div>
                         </div>
                     </div>
 
-                    <div class="pt-1">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-extrabold uppercase text-gray-600">Progres Pesanan</span>
-                            <button type="button" onclick="cycleDemoStage()" class="text-xs font-bold text-[#010101] bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-lg border border-gray-300 transition">
-                                <i class="fa-solid fa-forward-step mr-1"></i> Simulasi Tahap Berikutnya
-                            </button>
+                    <!-- Stepper Horizontal 5 Tahap -->
+                    <div>
+                        <div class="text-xs font-extrabold uppercase text-gray-600 mb-4">Progres Pesanan</div>
+                        <div class="overflow-x-auto no-scrollbar pb-1">
+                            <div id="stepperHorizontal" class="flex items-start justify-between min-w-[420px]"></div>
                         </div>
-                        <ol id="stepperList" class="space-y-2.5"></ol>
                     </div>
 
-                    <div class="flex flex-wrap gap-2.5 pt-2 border-t border-gray-100">
-                        <button type="button" onclick="copyOrderText()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-[#010101] font-bold text-sm py-2.5 px-4 rounded-xl border border-gray-300 transition flex items-center justify-center gap-2">
-                            <i class="fa-regular fa-copy"></i> Copy Teks WA
-                        </button>
-                        <button type="button" id="btnDownloadPdf" onclick="downloadReceiptPDF()" class="flex-1 bg-[#010101] hover:bg-gray-800 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-file-pdf"></i> Unduh PDF
-                        </button>
+                    <!-- Timeline Vertikal Riwayat Status -->
+                    <div class="bg-gray-50 rounded-xl border border-gray-200 p-4">
+                        <div id="timelineContainer" class="space-y-2"></div>
                     </div>
                 </div>
             </div>
 
+            <!-- Kolom Kanan: Preview Nota A6 -->
             <div class="lg:col-span-5 flex flex-col items-center">
-                <div class="bg-slate-200 rounded-2xl border border-gray-300 p-4 w-full flex justify-center overflow-x-auto">
+                <div class="bg-slate-200 rounded-2xl border border-gray-300 p-3 sm:p-4 w-full flex justify-center overflow-x-auto">
                     <div id="notaA6" class="nota-sohad">
-                        <table class="nota-header-table">
-                            <tr>
-                                <td style="width: 56%; padding-right: 6px;">
-                                    <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Logo Sohad Studio" crossorigin="anonymous" style="height: 34px; width: auto; display: block;">
-                                </td>
-                                <td style="width: 44%;">
-                                    <table class="nota-meta-line">
-                                        <tr><td class="lbl">a.n.</td><td class="sep">:</td><td id="notaName" class="val">-</td></tr>
-                                    </table>
-                                    <table class="nota-meta-line">
-                                        <tr><td class="lbl">Tanggal</td><td class="sep">:</td><td id="notaDate" class="val num-geist">-</td></tr>
-                                    </table>
-                                    <table class="nota-meta-line">
-                                        <tr><td class="lbl">Status</td><td class="sep">:</td><td id="notaStageShort" class="val">-</td></tr>
-                                    </table>
-                                </td>
-                            </tr>
-                        </table>
+                        <div class="flex justify-between items-start pb-1">
+                            <div class="w-7/12 flex items-center gap-2 pr-2">
+                                <div class="w-8 h-8 rounded bg-[#010101] text-white flex items-center justify-center font-extrabold text-sm shrink-0">S</div>
+                                <div class="leading-tight">
+                                    <div class="text-[11pt] font-extrabold text-[#010101] tracking-tight">Sohad Studio</div>
+                                    <div class="text-[6pt] font-semibold text-gray-600">Digital Printing and Stationery</div>
+                                </div>
+                            </div>
+                            <div class="w-5/12 text-[7.5pt] font-normal space-y-1">
+                                <div class="flex items-end leading-none"><span class="w-12">a.n.</span><span class="mr-1">:</span><span id="notaName" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block font-extrabold truncate">-</span></div>
+                                <div class="flex items-end leading-none"><span class="w-12">No. WA</span><span class="mr-1">:</span><span id="notaPhone" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate">-</span></div>
+                                <div class="flex items-end leading-none"><span class="w-12">Tanggal</span><span class="mr-1">:</span><span id="notaDate" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate">-</span></div>
+                            </div>
+                        </div>
 
-                        <div class="flex items-center justify-between border-t border-b border-[#010101] py-1 px-1.5 mt-2 text-[7.8pt] font-extrabold bg-gray-100">
+                        <div class="flex items-center justify-between border-t border-b border-[#010101] py-0.5 px-1.5 mt-1 text-[8pt] font-extrabold bg-gray-100">
                             <span>NO. PESANAN</span>
-                            <span id="notaCode" class="font-mono tracking-wider">-</span>
+                            <span id="notaCode" class="font-mono tracking-wider font-extrabold">-</span>
                         </div>
 
                         <table class="table-sohad">
                             <thead>
                                 <tr>
-                                    <th style="width:11%;">QTY</th>
-                                    <th style="width:49%;">KETERANGAN</th>
+                                    <th style="width:10%;">QTY</th>
+                                    <th style="width:50%;">KETERANGAN</th>
                                     <th style="width:20%;">HARGA</th>
                                     <th style="width:20%;">JUMLAH</th>
                                 </tr>
@@ -266,31 +265,35 @@
                             <tbody id="notaBody"></tbody>
                         </table>
 
-                        <div class="mt-2 space-y-1.5">
-                            <div class="flex justify-between items-center gap-2">
-                                <div id="notaPayBadge" class="border border-[#010101] rounded px-2 py-0.5 text-[7.2pt] font-extrabold uppercase bg-gray-100">STATUS: LUNAS</div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-extrabold text-[8.5pt]">TOTAL</span>
-                                    <div id="notaTotal" class="border border-[#010101] rounded px-2.5 py-0.5 text-[9pt] num-geist font-extrabold min-w-[23mm] text-right bg-gray-50">0</div>
+                        <div class="mt-1.5 space-y-1">
+                            <div class="flex justify-between items-center">
+                                <div id="notaPayBadge" class="border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100">STATUS: LUNAS</div>
+                                <div class="flex items-center">
+                                    <span class="font-extrabold text-[9pt] mr-2">TOTAL</span>
+                                    <div id="notaTotal" class="border border-[#010101] rounded px-2 py-0.5 text-[9.5pt] num-geist font-extrabold min-w-[90px] text-right bg-gray-50">0</div>
                                 </div>
                             </div>
-                            <div id="notaDpBox" class="hidden border border-[#010101] rounded px-2 py-1 bg-gray-50 text-[7.3pt] font-extrabold space-y-0.5">
+                            <div id="notaDpBox" class="hidden border border-[#010101] rounded px-2 py-1 bg-gray-50 text-[7.5pt] font-extrabold space-y-0.5">
                                 <div class="flex justify-between"><span>DP / DIBAYAR</span><span id="notaPaid" class="num-geist">0</span></div>
                                 <div class="flex justify-between border-t border-dotted border-[#010101] pt-0.5"><span>SISA / KURANG</span><span id="notaRemaining" class="num-geist">0</span></div>
                             </div>
                         </div>
 
-                        <div class="mt-3 space-y-1.5">
-                            <div class="bg-[#010101] text-white text-center py-1 px-2 text-[7pt] font-extrabold tracking-wide uppercase rounded-sm">
+                        <div class="mt-2 space-y-1.5">
+                            <div class="bg-[#010101] text-white text-center py-0.5 text-[7.2pt] font-extrabold tracking-wider uppercase rounded-sm">
                                 Pesanan yang sudah disetujui tidak dapat dikembalikan
                             </div>
-                            <div class="border border-[#010101] rounded-md py-1 px-2 flex items-center justify-between text-[7.2pt] font-extrabold">
+                            <div class="border border-[#010101] rounded-md py-0.5 px-2 flex items-center justify-between text-[7.5pt] font-extrabold">
                                 <span>LAYANAN ONLINE 24 JAM VIA WA</span>
-                                <span class="num-geist">0851 1131 1421</span>
+                                <div class="flex items-center gap-1 text-[9pt] num-geist">
+                                    <i class="fa-brands fa-whatsapp text-[11pt]"></i>
+                                    <span>0851 1131 1421</span>
+                                </div>
                             </div>
-                            <div class="flex justify-between items-center text-[6.8pt] font-bold pt-0.5 px-0.5">
-                                <span>sohadstudio@gmail.com</span>
-                                <span>sohadstudio.id</span>
+                            <div class="flex justify-between items-center text-[7pt] font-bold pt-0.5 px-0.5">
+                                <div class="flex items-center gap-1"><i class="fa-regular fa-envelope"></i><span>sohadstudio@gmail.com</span></div>
+                                <div class="flex items-center gap-1"><i class="fa-brands fa-instagram"></i><span>sohadstudio.id</span></div>
+                                <div class="flex items-center gap-1"><i class="fa-brands fa-tiktok"></i><span>sohadstudio.id</span></div>
                             </div>
                         </div>
                     </div>
@@ -299,9 +302,12 @@
         </section>
     </main>
 
+    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 bg-[#010101] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 translate-y-4 transition-all pointer-events-none"></div>
 
     <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzX4392-OiNXwAp8qB2hidjnO9piGI0yeOKtJcy2xN0RaZfHqy3MrBPjxuNzft6LRfI4w/exec';
+
         const ORDER_STAGES = [
             'Antri',
             'Diterima',
@@ -310,60 +316,21 @@
             'Terkirim / Selesai'
         ];
 
-        const DEMO_ORDERS = [
-            {
-                id: 'SHD-261221-0001',
-                orderId: '',
-                source: 'Langsung Datang di Toko',
-                dateStr: '21/12/2026',
-                customerName: 'Nadia Pratama',
-                deliveryMethod: 'Ambil Ditempat',
-                trackingNumber: '',
-                orderStage: 'Proses Desain / Cetak',
-                paymentStatus: 'LUNAS',
-                total: 143000,
-                paidAmount: 143000,
-                remainingAmount: 0,
-                items: [
-                    { name: 'Print HVS A4 Warna', qty: 50, price: 1500 },
-                    { name: 'Map Plastik Kancing', qty: 17, price: 4000 }
-                ]
-            },
-            {
-                id: 'SHD-261221-0002',
-                orderId: '',
-                source: 'WhatsApp',
-                dateStr: '21/12/2026',
-                customerName: 'Rizky Maulana',
-                deliveryMethod: 'J&T Express',
-                trackingNumber: 'JX1234567890',
-                orderStage: 'Diterima',
-                paymentStatus: 'DP',
-                total: 150000,
-                paidAmount: 75000,
-                remainingAmount: 75000,
-                items: [
-                    { name: 'Undangan Digital Custom', qty: 2, price: 75000 }
-                ]
-            },
-            {
-                id: 'SHD-261221-0003',
-                orderId: '261221ABCDE99',
-                source: 'Shopee',
-                dateStr: '22/12/2026',
-                customerName: 'Siti Rahma',
-                deliveryMethod: 'Shopee Express',
-                trackingNumber: 'SPXID0987654321',
-                orderStage: 'Siap Ambil / Kirim',
-                paymentStatus: 'LUNAS',
-                total: 55000,
-                paidAmount: 55000,
-                remainingAmount: 0,
-                items: [
-                    { name: 'Print HVS A4 Hitam Putih', qty: 110, price: 500 }
-                ]
-            }
+        const STAGE_ICONS = [
+            'fa-clock',
+            'fa-file-circle-check',
+            'fa-print',
+            'fa-box-open',
+            'fa-circle-check'
         ];
+
+        const STAGE_LOG_MESSAGES = {
+            'Antri': 'Pesanan masuk antrean & menunggu konfirmasi admin.',
+            'Diterima': 'Pesanan telah diterima & diverifikasi oleh tim Sohad Studio.',
+            'Proses Desain / Cetak': 'File sedang dalam tahap proses desain / cetak produksi.',
+            'Siap Ambil / Kirim': 'Pesanan selesai diproduksi & siap diambil / dikirim kurir.',
+            'Terkirim / Selesai': 'Pesanan telah diterima pelanggan. Terima kasih!'
+        };
 
         let activeOrder = null;
 
@@ -397,42 +364,73 @@
                     if (Array.isArray(parsed)) localHistory = parsed;
                 }
             } catch (_) {}
-            return [...localHistory, ...DEMO_ORDERS];
+            return localHistory;
         }
 
-        function quickLookup(code) {
-            document.getElementById('searchOrderInput').value = code;
-            handleSearchOrder(code);
+        async function fetchAllOrdersLive() {
+            const res = await fetch(`${APPS_SCRIPT_URL}?action=getRiwayat`, { cache: 'no-store' });
+            const json = await res.json();
+            if (json && json.status === 'ok' && Array.isArray(json.data)) {
+                return json.data;
+            }
+            return [];
         }
 
-        function handleSearchOrder(rawQuery) {
+        async function handleSearchOrder(rawQuery) {
             const query = (rawQuery || '').trim().toLowerCase();
-            if (!query) return;
+            if (!query) {
+                showToast('Masukkan ID pesanan terlebih dahulu.');
+                return;
+            }
 
-            const pool = getLocalOrders();
-            const found = pool.find(o =>
-                [o.id, o.orderId, o.trackingNumber].some(v => String(v || '').toLowerCase() === query)
-            );
+            const btn = document.getElementById('btnSearchOrder');
+            const btnIcon = document.getElementById('btnSearchIcon');
+            const btnText = document.getElementById('btnSearchText');
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            const resultSection = document.getElementById('resultSection');
+            const hint = document.getElementById('statusHint');
+
+            // Aktifkan efek loading
+            btn.disabled = true;
+            btnIcon.className = 'fa-solid fa-circle-notch fa-spin';
+            btnText.textContent = 'Mencari...';
+            hint.textContent = 'Mengambil status terbaru dari server...';
+            resultSection.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+
+            let found = null;
+            try {
+                const liveOrders = await fetchAllOrdersLive();
+                found = liveOrders.find(o =>
+                    [o.id, o.orderId, o.trackingNumber].some(v => String(v || '').toLowerCase() === query)
+                );
+            } catch (err) {
+                // Fallback ke localStorage jika koneksi ke Google Sheets sedang bermasalah
+                const localPool = getLocalOrders();
+                found = localPool.find(o =>
+                    [o.id, o.orderId, o.trackingNumber].some(v => String(v || '').toLowerCase() === query)
+                );
+            } finally {
+                // Matikan efek loading
+                loadingState.classList.add('hidden');
+                btn.disabled = false;
+                btnIcon.className = 'fa-solid fa-magnifying-glass';
+                btnText.textContent = 'Lacak';
+            }
 
             if (!found) {
                 activeOrder = null;
-                document.getElementById('resultSection').classList.add('hidden');
-                document.getElementById('emptyState').classList.remove('hidden');
-                document.getElementById('emptyStateText').textContent = `ID "${rawQuery}" tidak ada di data demo. Coba SHD-261221-0001, SHD-261221-0002, atau SPXID0987654321.`;
+                resultSection.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                document.getElementById('emptyStateText').textContent = `Pesanan "${rawQuery}" tidak ditemukan. Periksa kembali Nomor Pesanan atau Nomor Resi.`;
+                hint.textContent = 'Masukkan nomor pesanan atau resi lalu tekan tombol Lacak.';
                 return;
             }
 
             renderOrder(JSON.parse(JSON.stringify(found)));
-            document.getElementById('statusHint').textContent = 'Menampilkan data demo lokal (tanpa database).';
-        }
-
-        function cycleDemoStage() {
-            if (!activeOrder) return;
-            const currentIdx = ORDER_STAGES.indexOf(activeOrder.orderStage);
-            const nextIdx = (currentIdx + 1) % ORDER_STAGES.length;
-            activeOrder.orderStage = ORDER_STAGES[nextIdx];
-            renderOrder(activeOrder);
-            showToast(`Simulasi status: ${activeOrder.orderStage}`);
+            hint.textContent = 'Status tersinkronisasi langsung dengan panel Sohad Studio.';
         }
 
         function renderOrder(order) {
@@ -454,33 +452,120 @@
             const payBadge = document.getElementById('resPaymentBadge');
             payBadge.textContent = isDP ? `DP (Sisa ${formatRp(order.remainingAmount)})` : 'LUNAS';
             payBadge.className = isDP
-                ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800'
-                : 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+                ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#010101] text-white shrink-0'
+                : 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shrink-0';
 
-            const stepper = document.getElementById('stepperList');
-            stepper.innerHTML = ORDER_STAGES.map((label, idx) => {
-                const done = idx < stageIdx;
-                const current = idx === stageIdx;
-                const circleCls = current
-                    ? 'bg-[#010101] text-white border-[#010101]'
-                    : done
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : 'bg-white text-gray-400 border-gray-300';
-                const textCls = current ? 'font-extrabold text-[#010101]' : done ? 'font-semibold text-gray-700' : 'text-gray-400';
+            // 1. Render Stepper Horizontal 5 Lingkaran Ikon
+            const stepperHorizontal = document.getElementById('stepperHorizontal');
+            stepperHorizontal.innerHTML = ORDER_STAGES.map((label, idx) => {
+                const isReached = idx <= stageIdx;
+                const isLineFilled = idx < stageIdx;
+                const iconClass = STAGE_ICONS[idx] || 'fa-circle';
+                const circleCls = isReached
+                    ? 'bg-[#010101] text-white'
+                    : 'bg-gray-200 text-gray-400';
+                const labelCls = isReached
+                    ? 'text-[#010101] font-bold'
+                    : 'text-gray-400 font-medium';
+                const lineHtml = idx < ORDER_STAGES.length - 1
+                    ? `<div class="absolute top-6 left-1/2 w-full h-[2.5px] ${isLineFilled ? 'bg-[#010101]' : 'bg-gray-200'} z-0"></div>`
+                    : '';
+                const checkBadge = isReached
+                    ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center text-[8px] text-white shadow-xs"><i class="fa-solid fa-check"></i></span>`
+                    : '';
+
                 return `
-                    <li class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-extrabold shrink-0 ${circleCls}">
-                            ${done ? '<i class="fa-solid fa-check"></i>' : (idx + 1)}
-                        </span>
-                        <span class="text-sm ${textCls}">${label}</span>
-                        ${current ? '<span class="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded bg-gray-100 text-[#010101]">Saat ini</span>' : ''}
-                    </li>
+                    <div class="flex-1 flex flex-col items-center relative px-1">
+                        ${lineHtml}
+                        <div class="relative z-10 w-12 h-12 rounded-full flex items-center justify-center text-base transition-colors ${circleCls}">
+                            <i class="fa-solid ${iconClass}"></i>
+                            ${checkBadge}
+                        </div>
+                        <div class="mt-2 text-[11px] leading-tight text-center ${labelCls}">
+                            ${label}
+                        </div>
+                    </div>
                 `;
             }).join('');
 
+            // 2. Render Timeline Vertikal Riwayat Status
+            const timelineContainer = document.getElementById('timelineContainer');
+            const formatLogDate = (rawDate) => {
+                if (!rawDate) return '-';
+                const s = String(rawDate).trim();
+                if (/^[A-Za-z]+,\s*\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+                const d = new Date(s);
+                if (!isNaN(d.getTime())) {
+                    const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.getDay()];
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const yyyy = d.getFullYear();
+                    return `${hari}, ${dd}/${mm}/${yyyy}`;
+                }
+                return s;
+            };
+
+            const logs = Array.isArray(order.logs) && order.logs.length > 0
+                ? order.logs.map(entry => ({ ...entry, date: formatLogDate(entry.date) }))
+                : [{ date: formatLogDate(order.dateStr), time: '00:00 WIB', text: STAGE_LOG_MESSAGES[stage] || stage }];
+
+            const grouped = [];
+            logs.forEach(entry => {
+                const lastGroup = grouped[grouped.length - 1];
+                if (lastGroup && lastGroup.date === entry.date) {
+                    lastGroup.items.push(entry);
+                } else {
+                    grouped.push({ date: entry.date, items: [entry] });
+                }
+            });
+
+            let globalIdx = 0;
+            timelineContainer.innerHTML = grouped.map(group => {
+                const rowsHtml = group.items.map(item => {
+                    const isLatest = globalIdx === 0;
+                    const isLastItem = globalIdx === logs.length - 1;
+                    globalIdx++;
+
+                    const dotCls = isLatest
+                        ? 'bg-emerald-600 ring-4 ring-emerald-100'
+                        : 'bg-gray-300';
+                    const textCls = isLatest
+                        ? 'font-bold text-[#010101]'
+                        : 'font-normal text-gray-500';
+                    const timeCls = isLatest
+                        ? 'font-bold text-[#010101]'
+                        : 'font-medium text-gray-500';
+
+                    return `
+                        <div class="flex items-stretch gap-3">
+                            <div class="w-[72px] shrink-0 text-right text-xs num-geist pt-0.5 whitespace-nowrap ${timeCls}">
+                                ${item.time || '--:--'}
+                            </div>
+                            <div class="relative flex flex-col items-center w-4 shrink-0">
+                                <span class="w-2.5 h-2.5 rounded-full mt-1.5 z-10 ${dotCls}"></span>
+                                ${!isLastItem ? `<span class="w-[2px] flex-1 bg-gray-200 my-1"></span>` : ''}
+                            </div>
+                            <div class="flex-1 text-xs sm:text-[13px] leading-snug pb-4 ${textCls}">
+                                ${item.text || '-'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div>
+                        <div class="text-xs font-extrabold text-[#010101] mb-2.5 pl-[100px]">
+                            ${group.date}
+                        </div>
+                        <div>${rowsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Isi Nota A6
             document.getElementById('notaName').textContent = order.customerName || '-';
+            document.getElementById('notaPhone').textContent = order.customerPhone || '-';
             document.getElementById('notaDate').textContent = order.dateStr || '-';
-            document.getElementById('notaStageShort').textContent = stage;
             document.getElementById('notaCode').textContent = code;
 
             const tbody = document.getElementById('notaBody');
@@ -510,30 +595,37 @@
             const notaDpBox = document.getElementById('notaDpBox');
             if (isDP) {
                 notaPayBadge.textContent = 'BELUM LUNAS (DP)';
-                notaPayBadge.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.2pt] font-extrabold uppercase bg-[#010101] text-white';
+                notaPayBadge.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
                 notaDpBox.classList.remove('hidden');
                 document.getElementById('notaPaid').textContent = formatRp(paid);
                 document.getElementById('notaRemaining').textContent = formatRp(rem);
             } else {
                 notaPayBadge.textContent = 'STATUS: LUNAS';
-                notaPayBadge.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.2pt] font-extrabold uppercase bg-gray-100 text-[#010101]';
+                notaPayBadge.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100 text-[#010101]';
                 notaDpBox.classList.add('hidden');
             }
         }
 
-        function copyOrderText() {
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-99999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Nomor pesanan disalin!');
+            } catch (err) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyOrderCodeOnly() {
             if (!activeOrder) return;
-            const o = activeOrder;
-            const lines = [
-                '*SOHAD STUDIO* — STATUS PESANAN',
-                'No. Pesanan : ' + getDisplayCode(o),
-                'Tanggal     : ' + (o.dateStr || '-'),
-                'Status      : *' + (o.orderStage || 'Antri') + '*',
-                'Pengiriman  : ' + (o.deliveryMethod || 'Ambil Ditempat')
-            ];
-            if (o.trackingNumber) lines.push('No. Resi    : ' + o.trackingNumber);
-            lines.push('Total       : ' + formatRp(o.total));
-            navigator.clipboard?.writeText(lines.join('\n')).then(() => showToast('Teks status disalin!'));
+            fallbackCopyText(getDisplayCode(activeOrder));
         }
 
         async function downloadReceiptPDF() {
@@ -575,9 +667,14 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
-            const idFromUrl = params.get('id') || 'SHD-261221-0001';
-            document.getElementById('searchOrderInput').value = idFromUrl;
-            handleSearchOrder(idFromUrl);
+            const idFromUrl = params.get('id');
+            if (idFromUrl) {
+                document.getElementById('searchOrderInput').value = idFromUrl;
+                handleSearchOrder(idFromUrl);
+            } else {
+                document.getElementById('resultSection').classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
+            }
         });
     </script>
 </body>

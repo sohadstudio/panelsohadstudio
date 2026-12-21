@@ -311,6 +311,85 @@
     .bk-fold span { position: relative; z-index: 1; background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 4px 2px; font-size: 8px; font-weight: 800; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--muted); }
     .bk-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     @media (max-width: 1080px) { .bk-wrap, .bk-sides { grid-template-columns: 1fr; } }
+
+    /* Cetak Foto (Easy Layout) */
+#cf-root {
+  background: #f5f7fa;
+  color: #141414;
+  border: 1px solid #e5e9f0;
+  border-radius: 16px;
+  padding: 18px;
+}
+#cf-root *, #cf-root *::before, #cf-root *::after { box-sizing: border-box; }
+#cf-root .cf-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+#cf-root .cf-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
+  gap: 18px !important;
+  align-items: start !important;
+}
+#cf-root .cf-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#cf-root .cf-card {
+  background: #ffffff;
+  border: 1px solid #e5e9f0;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(20, 20, 20, 0.04);
+}
+#cf-root .cf-row-2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+#cf-root .cf-drop {
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  background: #fcfdfe;
+}
+#cf-root .cf-drop:hover { border-color: #141414; background: #f8fafc; }
+#cf-root .cf-preview-wrap {
+  background: #dde3ec;
+  border-radius: 12px;
+  padding: 20px;
+  overflow: auto;
+  min-height: 300px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+#cf-root .cf-sheet { position: relative; background: #ffffff; box-shadow: 0 10px 25px rgba(20, 20, 20, 0.12); flex-shrink: 0; }
+#cf-root .cf-slot { position: absolute; overflow: hidden; cursor: grab; user-select: none; }
+#cf-root .cf-slot:hover { z-index: 20; box-shadow: 0 0 0 2px #141414; }
+#cf-root .cf-slot:active { cursor: grabbing; }
+#cf-root .cf-slot img { position: absolute; top: 50%; left: 50%; transform-origin: center center; pointer-events: none; max-width: none; max-height: none; }
+#cf-root .cf-guide-dashed { outline: 1px dashed #64748b; }
+#cf-root .cf-guide-solid { outline: 1px solid #141414; }
+#cf-root .cf-cm { position: absolute; width: 8px; height: 8px; pointer-events: none; z-index: 15; }
+#cf-root .cf-cm-tl { top: -1px; left: -1px; border-top: 1.5px solid #141414; border-left: 1.5px solid #141414; }
+#cf-root .cf-cm-tr { top: -1px; right: -1px; border-top: 1.5px solid #141414; border-right: 1.5px solid #141414; }
+#cf-root .cf-cm-bl { bottom: -1px; left: -1px; border-bottom: 1.5px solid #141414; border-left: 1.5px solid #141414; }
+#cf-root .cf-cm-br { bottom: -1px; right: -1px; border-bottom: 1.5px solid #141414; border-right: 1.5px solid #141414; }
+.cf-toast { position: fixed; right: 18px; bottom: 64px; background: #141414; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; display: none; z-index: 120; }
+.cf-toast.show { display: block; }
+@media (max-width: 1024px) {
+  #cf-root .cf-grid { grid-template-columns: 1fr !important; }
+}
   </style>
 </head>
 <body>

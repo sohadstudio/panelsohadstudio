@@ -214,6 +214,42 @@
             
             <!-- Customer Details & Payment Status Card -->
             <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col gap-3">
+                
+                <!-- SUMBER PESANAN (Style sama dengan Status Pembayaran) -->
+                <div class="border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-gray-700 uppercase flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-store text-brand"></i> Sumber
+                    </label>
+                    <div id="orderSourceGroup" class="inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1 border border-gray-300">
+                        <button type="button" data-source="Langsung Datang di Toko" onclick="setOrderSource('Langsung Datang di Toko')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5">
+                            Langsung Datang
+                        </button>
+                        <button type="button" data-source="WhatsApp" onclick="setOrderSource('WhatsApp')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5">
+                            WhatsApp
+                        </button>
+                        <button type="button" data-source="Website" onclick="setOrderSource('Website')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5">
+                            Website
+                        </button>
+                        <button type="button" data-source="Shopee" onclick="setOrderSource('Shopee')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5">
+                            Shopee
+                        </button>
+                        <button type="button" data-source="TikTok Shop" onclick="setOrderSource('TikTok Shop')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5">
+                            TikTok Shop
+                        </button>
+                        <button type="button" data-source="Lazada" onclick="setOrderSource('Lazada')" class="source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5">
+                            Lazada
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input Nomor Pesanan / ID Pesanan (Khusus Shopee, TikTok Shop, Lazada) -->
+                <div id="marketplaceOrderIdContainer" class="hidden bg-blue-50/70 border border-blue-200 rounded-lg p-3">
+                    <label for="inputOrderId" class="block text-xs font-bold text-blue-900 uppercase mb-1">
+                        <i class="fa-solid fa-hashtag mr-1"></i> Nomor Pesanan / ID Pesanan (<span id="marketplaceLabel">Marketplace</span>)
+                    </label>
+                    <input type="text" id="inputOrderId" placeholder="Masukkan Nomor Pesanan / ID Pesanan..." oninput="updateReceiptHeader()" class="w-full bg-white border border-blue-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">a.n. Pelanggan</label>
@@ -264,7 +300,6 @@
                             </button>
                         </div>
                     </div>
-                    
 
                     <!-- Panel Input Nominal DP -->
                     <div id="panelInputDP" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -282,20 +317,26 @@
                             <span id="labelSisaKurang" class="text-sm font-extrabold text-red-600">Rp 0</span>
                         </div>
                     </div>
-                    <!-- Pilihan Pengambilan / Ekspedisi -->
-                <div class="border-t border-gray-200 pt-3 flex flex-wrap items-center justify-between gap-2">
-                    <label for="deliveryMethodSelect" class="text-xs font-bold text-gray-700 uppercase flex items-center gap-1.5">
-                        <i class="fa-solid fa-truck-fast text-brand"></i> Pengambilan / Ekspedisi
-                    </label>
-                    <select id="deliveryMethodSelect" onchange="updateReceiptHeader()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-xs font-extrabold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand">
-                        <option value="Ambil di Toko">Ambil di Toko</option>
-                        <option value="J&T">J&T</option>
-                        <option value="JNE">JNE</option>
-                        <option value="SiCepat">SiCepat</option>
-                        <option value="AnterAja">AnterAja</option>
-                        <option value="GoSend / GrabExpress">GoSend / GrabExpress</option>
-                    </select>
-                </div>
+
+                    <!-- Pilihan Pengambilan / Ekspedisi & Nomor Resi -->
+                    <div class="border-t border-gray-200 pt-3 flex flex-col gap-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="deliveryMethodSelect" class="text-xs font-bold text-gray-700 uppercase flex items-center gap-1.5">
+                                <i class="fa-solid fa-truck-fast text-brand"></i> Pengambilan / Ekspedisi
+                            </label>
+                            <select id="deliveryMethodSelect" onchange="handleDeliveryChange()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-xs font-extrabold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand">
+                                <option value="Ambil Ditempat">Ambil Ditempat</option>
+                            </select>
+                        </div>
+
+                        <!-- Form Nomor Resi (Muncul saat Shopee Express / J&T Express) -->
+                        <div id="trackingNumberContainer" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-3">
+                            <label for="inputTrackingNumber" class="block text-xs font-bold text-gray-700 uppercase mb-1">
+                                <i class="fa-solid fa-barcode mr-1 text-brand"></i> Nomor Resi (Diisi saat proses siap kirim)
+                            </label>
+                            <input type="text" id="inputTrackingNumber" placeholder="Contoh: SPXID012345678 / JP1234567890..." oninput="updateReceiptHeader()" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -363,7 +404,7 @@
                         </div>
                         <div class="hidden flex items-center justify-between border-b border-black py-0.5 px-1 text-[7pt] font-bold bg-gray-50">
                             <span>PENGAMBILAN</span>
-                            <span id="previewDeliveryMethod">Ambil di Toko</span>
+                            <span id="previewDeliveryMethod">Ambil Ditempat</span>
                         </div>
 
                         <table class="table-sohad">
@@ -466,7 +507,7 @@
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </span>
-                        <input type="text" id="searchRiwayatInput" oninput="renderRiwayatList()" placeholder="Cari No. Nota, Nama Pelanggan, No. WA, atau Nama Layanan..." class="w-full bg-white border border-gray-300 rounded-lg pl-9 pr-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand">
+                        <input type="text" id="searchRiwayatInput" oninput="renderRiwayatList()" placeholder="Cari No. Nota, No. Pesanan, Resi, Nama Pelanggan, No. WA..." class="w-full bg-white border border-gray-300 rounded-lg pl-9 pr-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand">
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="date" id="filterRiwayatDate" onchange="renderRiwayatList()" class="bg-white border border-gray-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand" title="Filter Tanggal">
@@ -670,6 +711,16 @@
             { id: 'DIG-001', sku: 'DIG-001', name: 'Undangan Digital Custom', category: 'Jasa Digital', price: 75000, stock: null }
         ];
 
+        const MARKETPLACE_SOURCES = ['Shopee', 'TikTok Shop', 'Lazada'];
+        const DELIVERY_OPTIONS_BY_SOURCE = {
+            'Langsung Datang di Toko': ['Ambil Ditempat'],
+            'WhatsApp': ['Ambil Ditempat', 'J&T Express'],
+            'Website': ['Ambil Ditempat', 'J&T Express'],
+            'Shopee': ['Shopee Express'],
+            'TikTok Shop': ['J&T Express'],
+            'Lazada': ['J&T Express']
+        };
+
         let products = JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY)) || defaultProduk;
         let salesHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY)) || [];
         let currentCategory = 'Semua';
@@ -683,6 +734,7 @@
         let selectedRiwayatId = null;
         let riwayatStatusFilter = 'ALL';
         let paymentStatusMode = 'LUNAS';
+        let currentOrderSource = 'Langsung Datang di Toko';
 
         let salesTrendChartInstance = null;
         let categoryDoughnutChartInstance = null;
@@ -699,7 +751,8 @@
             document.getElementById('inputDate').value = `${dd}/${mm}/${yyyy}`;
 
             currentDraftInvoiceId = generateInvoiceId();
-            
+
+            setOrderSource('Langsung Datang di Toko');
             renderCategoryTabs();
             renderProducts();
             updateReceiptHeader();
@@ -711,6 +764,79 @@
 
         function isApiConfigured() {
             return APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://');
+        }
+
+        function isMarketplaceSource(source) {
+            return MARKETPLACE_SOURCES.includes(source);
+        }
+
+        function setOrderSource(source, preferredDelivery = null) {
+            currentOrderSource = source || 'Langsung Datang di Toko';
+
+            document.querySelectorAll('.source-btn').forEach(btn => {
+                if (btn.getAttribute('data-source') === currentOrderSource) {
+                    btn.className = 'source-btn px-3 py-1.5 rounded-md text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5';
+                } else {
+                    btn.className = 'source-btn px-3 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5';
+                }
+            });
+
+            const orderIdContainer = document.getElementById('marketplaceOrderIdContainer');
+            const marketplaceLabel = document.getElementById('marketplaceLabel');
+            const btnDP = document.getElementById('btnStatusDP');
+
+            if (isMarketplaceSource(currentOrderSource)) {
+                orderIdContainer.classList.remove('hidden');
+                if (marketplaceLabel) marketplaceLabel.innerText = currentOrderSource;
+                setPaymentMode('LUNAS');
+                if (btnDP) {
+                    btnDP.classList.add('hidden');
+                    btnDP.disabled = true;
+                }
+            } else {
+                orderIdContainer.classList.add('hidden');
+                if (btnDP) {
+                    btnDP.classList.remove('hidden');
+                    btnDP.disabled = false;
+                }
+            }
+
+            const selectEl = document.getElementById('deliveryMethodSelect');
+            const allowedOptions = DELIVERY_OPTIONS_BY_SOURCE[currentOrderSource] || ['Ambil Ditempat'];
+            selectEl.innerHTML = allowedOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+
+            if (preferredDelivery && allowedOptions.includes(preferredDelivery)) {
+                selectEl.value = preferredDelivery;
+            } else {
+                selectEl.value = allowedOptions[0];
+            }
+
+            handleDeliveryChange();
+        }
+
+        function handleDeliveryChange() {
+            const method = getDeliveryMethod();
+            const trackingContainer = document.getElementById('trackingNumberContainer');
+            const needsTracking = method === 'Shopee Express' || method === 'J&T Express';
+
+            if (trackingContainer) {
+                if (needsTracking) trackingContainer.classList.remove('hidden');
+                else trackingContainer.classList.add('hidden');
+            }
+            updateReceiptHeader();
+        }
+
+        function getOrderId() {
+            if (!isMarketplaceSource(currentOrderSource)) return '';
+            const el = document.getElementById('inputOrderId');
+            return el ? el.value.trim() : '';
+        }
+
+        function getTrackingNumber() {
+            const method = getDeliveryMethod();
+            if (method !== 'Shopee Express' && method !== 'J&T Express') return '';
+            const el = document.getElementById('inputTrackingNumber');
+            return el ? el.value.trim() : '';
         }
 
         function generateInvoiceId() {
@@ -749,6 +875,8 @@
         }
 
         function setPaymentMode(mode) {
+            if (isMarketplaceSource(currentOrderSource)) mode = 'LUNAS';
+
             paymentStatusMode = mode;
             const btnLunas = document.getElementById('btnStatusLunas');
             const btnDP = document.getElementById('btnStatusDP');
@@ -756,7 +884,9 @@
 
             if (mode === 'LUNAS') {
                 btnLunas.className = 'px-3.5 py-1.5 rounded-md text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5';
-                btnDP.className = 'px-3.5 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5';
+                if (btnDP && !isMarketplaceSource(currentOrderSource)) {
+                    btnDP.className = 'px-3.5 py-1.5 rounded-md text-xs font-extrabold text-gray-600 hover:text-brand transition flex items-center gap-1.5';
+                }
                 panelDP.classList.add('hidden');
             } else {
                 btnDP.className = 'px-3.5 py-1.5 rounded-md text-xs font-extrabold bg-amber-500 text-white shadow-xs transition flex items-center gap-1.5';
@@ -777,7 +907,7 @@
         }
 
         function getPaymentSummary(grandTotal) {
-            if (paymentStatusMode === 'LUNAS') {
+            if (paymentStatusMode === 'LUNAS' || isMarketplaceSource(currentOrderSource)) {
                 return { status: 'LUNAS', paidAmount: grandTotal, remainingAmount: 0 };
             }
             let rawDP = parseFloat(document.getElementById('inputDPAmount').value) || 0;
@@ -791,15 +921,16 @@
                 remainingAmount: Math.max(0, grandTotal - rawDP)
             };
         }
+
         function getDeliveryMethod() {
             const el = document.getElementById('deliveryMethodSelect');
-            return el && el.value ? el.value.trim() : 'Ambil di Toko';
+            return el && el.value ? el.value.trim() : 'Ambil Ditempat';
         }
 
         function setDeliveryMethod(val) {
             const el = document.getElementById('deliveryMethodSelect');
             if (!el) return;
-            const clean = (val || 'Ambil di Toko').trim();
+            const clean = (val || 'Ambil Ditempat').trim();
             const exists = Array.from(el.options).some(opt => opt.value === clean);
             if (!exists && clean) {
                 const opt = document.createElement('option');
@@ -808,7 +939,7 @@
                 el.appendChild(opt);
             }
             el.value = clean;
-            updateReceiptHeader();
+            handleDeliveryChange();
         }
 
         async function imporKontakWA() {
@@ -883,7 +1014,11 @@
                                 customerPhone: local.customerPhone && local.customerPhone !== '-' ? local.customerPhone : sheetTx.customerPhone,
                                 paymentStatus: local.paymentStatus || sheetTx.paymentStatus,
                                 paidAmount: local.paymentStatus === 'DP' ? local.paidAmount : sheetTx.total,
-                                remainingAmount: local.paymentStatus === 'DP' ? Math.max(0, sheetTx.total - (local.paidAmount || 0)) : 0
+                                remainingAmount: local.paymentStatus === 'DP' ? Math.max(0, sheetTx.total - (local.paidAmount || 0)) : 0,
+                                source: local.source || sheetTx.source || 'Langsung Datang di Toko',
+                                orderId: local.orderId || sheetTx.orderId || '',
+                                deliveryMethod: local.deliveryMethod || sheetTx.deliveryMethod || 'Ambil Ditempat',
+                                trackingNumber: local.trackingNumber || sheetTx.trackingNumber || ''
                             };
                         }
                         return sheetTx;
@@ -909,22 +1044,25 @@
         }
 
         function kirimNotaKeSheet(txData) {
-    if (!isApiConfigured()) return;
-    const payloadData = Object.assign({}, txData, {
-        paymentStatus: txData.paymentStatus || (Number(txData.remainingAmount) > 0 ? 'BELUM LUNAS' : 'LUNAS'),
-        paidAmount: Number(txData.paidAmount) || 0,
-        remainingAmount: Number(txData.remainingAmount) || 0,
-        deliveryMethod: txData.deliveryMethod || getDeliveryMethod()
-    });
-    fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'saveRiwayat', data: payloadData })
-    }).then(() => {
-        setTimeout(() => { ambilStokDariSheet(false); }, 1800);
-    }).catch(err => console.error('Gagal simpan ke Sheet:', err));
-}
+            if (!isApiConfigured()) return;
+            const payloadData = Object.assign({}, txData, {
+                paymentStatus: txData.paymentStatus || (Number(txData.remainingAmount) > 0 ? 'BELUM LUNAS' : 'LUNAS'),
+                paidAmount: Number(txData.paidAmount) || 0,
+                remainingAmount: Number(txData.remainingAmount) || 0,
+                source: txData.source || currentOrderSource,
+                orderId: txData.orderId || getOrderId(),
+                deliveryMethod: txData.deliveryMethod || getDeliveryMethod(),
+                trackingNumber: txData.trackingNumber || getTrackingNumber()
+            });
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'saveRiwayat', data: payloadData })
+            }).then(() => {
+                setTimeout(() => { ambilStokDariSheet(false); }, 1800);
+            }).catch(err => console.error('Gagal simpan ke Sheet:', err));
+        }
 
         function hapusNotaDiSheet(invoiceId) {
             if (!isApiConfigured()) return;
@@ -1284,13 +1422,22 @@
             let barisTeks = [
                 '*SOHAD STUDIO* - NOTA TRANSAKSI',
                 'No. Invoice : ' + data.id,
+                'Sumber      : ' + (data.source || 'Langsung Datang di Toko')
+            ];
+
+            if (data.orderId) barisTeks.push('No. Pesanan : ' + data.orderId);
+
+            barisTeks.push(
                 '----------------------------------------',
                 'a.n. : ' + (data.customerName || '-'),
                 'No. WA : ' + (data.customerPhone || '-'),
                 'Tanggal : ' + (data.dateStr || '-'),
-                '----------------------------------------',
-                'RINCIAN PESANAN:'
-            ];
+                'Pengiriman : ' + (data.deliveryMethod || 'Ambil Ditempat')
+            );
+
+            if (data.trackingNumber) barisTeks.push('No. Resi : ' + data.trackingNumber);
+
+            barisTeks.push('----------------------------------------', 'RINCIAN PESANAN:');
 
             if (!data.items || data.items.length === 0) {
                 barisTeks.push('(Belum ada item dipilih)');
@@ -1301,10 +1448,7 @@
                 });
             }
 
-            barisTeks.push(
-                '----------------------------------------',
-                '*TOTAL : Rp ' + (data.total || 0).toLocaleString('id-ID') + '*'
-            );
+            barisTeks.push('----------------------------------------', '*TOTAL : Rp ' + (data.total || 0).toLocaleString('id-ID') + '*');
 
             if (data.paymentStatus === 'DP') {
                 barisTeks.push(
@@ -1334,6 +1478,10 @@
 
             const currentPayload = savedRecord || {
                 id: getActiveInvoiceId(),
+                source: currentOrderSource,
+                orderId: getOrderId(),
+                deliveryMethod: getDeliveryMethod(),
+                trackingNumber: getTrackingNumber(),
                 customerName: document.getElementById('inputName').value.trim() || '-',
                 customerPhone: document.getElementById('inputPhone').value.trim() || '-',
                 dateStr: document.getElementById('inputDate').value.trim() || '-',
@@ -1344,17 +1492,12 @@
                 remainingAmount: payNow.remainingAmount
             };
 
-            const teks = formatReceiptTextFromData(currentPayload);
-            copyToClipboard(teks, 'Berhasil menyalin teks nota! Siap ditempel di WhatsApp.');
+            copyToClipboard(formatReceiptTextFromData(currentPayload), 'Berhasil menyalin teks nota! Siap ditempel di WhatsApp.');
         }
 
         function copyToClipboard(teks, successMsg) {
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(teks).then(function() {
-                    showToast(successMsg);
-                }).catch(function() {
-                    fallbackCopyText(teks, successMsg);
-                });
+                navigator.clipboard.writeText(teks).then(() => showToast(successMsg)).catch(() => fallbackCopyText(teks, successMsg));
             } else {
                 fallbackCopyText(teks, successMsg);
             }
@@ -1385,12 +1528,14 @@
             document.getElementById('loadedInvoiceBanner').classList.add('hidden');
             document.getElementById('inputName').value = '';
             document.getElementById('inputPhone').value = '';
+            document.getElementById('inputOrderId').value = '';
+            document.getElementById('inputTrackingNumber').value = '';
             document.getElementById('customItemName').value = '';
             document.getElementById('customItemPrice').value = '';
             document.getElementById('searchProduct').value = '';
             document.getElementById('inputDPAmount').value = '';
+            setOrderSource('Langsung Datang di Toko');
             setPaymentMode('LUNAS');
-            setDeliveryMethod('Ambil di Toko');
             searchQuery = '';
             currentCategory = 'Semua';
 
@@ -1436,7 +1581,7 @@
             const total = hitungGrandTotal();
             const pay = getPaymentSummary(total);
             const itemsSummary = Object.keys(cart).sort().map(k => `${cart[k].sku || k}:${cart[k].name}:${cart[k].qty}:${cart[k].price}`).join('|');
-            return `${name}__${phone}__${dateStr}__${pay.status}__${pay.paidAmount}__${itemsSummary}`;
+            return `${currentOrderSource}__${getOrderId()}__${getDeliveryMethod()}__${getTrackingNumber()}__${name}__${phone}__${dateStr}__${pay.status}__${pay.paidAmount}__${itemsSummary}`;
         }
 
         function simpanTransaksiKeRiwayat(showFeedback = true) {
@@ -1474,6 +1619,8 @@
                 if (existingIdx !== -1) {
                     salesHistory[existingIdx] = {
                         ...salesHistory[existingIdx],
+                        source: currentOrderSource,
+                        orderId: getOrderId(),
                         customerName,
                         customerPhone,
                         dateStr,
@@ -1484,6 +1631,7 @@
                         paidAmount: paySummary.paidAmount,
                         remainingAmount: paySummary.remainingAmount,
                         deliveryMethod: getDeliveryMethod(),
+                        trackingNumber: getTrackingNumber(),
                         updatedAt: new Date().toISOString()
                     };
                     persistSalesHistory();
@@ -1502,6 +1650,8 @@
             const invoiceIdToSave = getActiveInvoiceId();
             const newRecord = {
                 id: invoiceIdToSave,
+                source: currentOrderSource,
+                orderId: getOrderId(),
                 customerName,
                 customerPhone,
                 dateStr,
@@ -1513,6 +1663,7 @@
                 paidAmount: paySummary.paidAmount,
                 remainingAmount: paySummary.remainingAmount,
                 deliveryMethod: getDeliveryMethod(),
+                trackingNumber: getTrackingNumber(),
             };
 
             salesHistory.unshift(newRecord);
@@ -1622,6 +1773,9 @@
                 const matchDate = !dateFilter || tx.isoDate === dateFilter;
                 const matchText = !keyword ||
                     tx.id.toLowerCase().includes(keyword) ||
+                    (tx.orderId || '').toLowerCase().includes(keyword) ||
+                    (tx.trackingNumber || '').toLowerCase().includes(keyword) ||
+                    (tx.source || '').toLowerCase().includes(keyword) ||
                     tx.customerName.toLowerCase().includes(keyword) ||
                     tx.customerPhone.toLowerCase().includes(keyword) ||
                     tx.dateStr.toLowerCase().includes(keyword) ||
@@ -1649,6 +1803,8 @@
                     ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full">BELUM LUNAS • Kurang Rp ${(tx.remainingAmount || 0).toLocaleString('id-ID')}</span>`
                     : `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">LUNAS</span>`;
 
+                const sourcePill = tx.source ? `<span class="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">${tx.source}</span>` : '';
+
                 return `
                     <div onclick="selectRiwayatDetail('${tx.id}')" class="p-3 rounded-xl border transition cursor-pointer ${isSelected ? 'border-brand bg-amber-50/60 shadow-xs' : 'border-gray-200 bg-white hover:border-gray-400'}">
                         <div class="flex items-start justify-between gap-2">
@@ -1656,10 +1812,11 @@
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-brand text-white">${tx.id}</span>
                                     <span class="text-xs font-bold text-gray-500">${tx.dateStr}</span>
+                                    ${sourcePill}
                                     ${statusPill}
                                 </div>
                                 <h4 class="font-extrabold text-sm text-gray-900 mt-1 truncate">${tx.customerName}</h4>
-                                <p class="text-xs text-gray-500 truncate"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>${tx.customerPhone}</p>
+                                <p class="text-xs text-gray-500 truncate"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>${tx.customerPhone}${tx.orderId ? ` • ID: ${tx.orderId}` : ''}</p>
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="text-sm font-extrabold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
@@ -1741,6 +1898,24 @@
                                 <span class="text-gray-400 block text-[10px] uppercase font-bold">No. WhatsApp</span>
                                 <span class="font-bold text-gray-800">${tx.customerPhone}</span>
                             </div>
+                            <div>
+                                <span class="text-gray-400 block text-[10px] uppercase font-bold">Sumber</span>
+                                <span class="font-bold text-gray-800">${tx.source || 'Langsung Datang di Toko'}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block text-[10px] uppercase font-bold">Pengiriman</span>
+                                <span class="font-bold text-gray-800">${tx.deliveryMethod || 'Ambil Ditempat'}</span>
+                            </div>
+                            ${tx.orderId ? `
+                            <div class="col-span-2">
+                                <span class="text-gray-400 block text-[10px] uppercase font-bold">No. Pesanan / ID Pesanan</span>
+                                <span class="font-extrabold text-blue-700">${tx.orderId}</span>
+                            </div>` : ''}
+                            ${tx.trackingNumber ? `
+                            <div class="col-span-2">
+                                <span class="text-gray-400 block text-[10px] uppercase font-bold">Nomor Resi</span>
+                                <span class="font-extrabold text-indigo-700">${tx.trackingNumber}</span>
+                            </div>` : ''}
                         </div>
                     </div>
 
@@ -1807,14 +1982,18 @@
             document.getElementById('inputPhone').value = tx.customerPhone === '-' ? '' : tx.customerPhone;
             document.getElementById('inputDate').value = tx.dateStr;
 
-            if (tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0) {
+            const txSource = tx.source || 'Langsung Datang di Toko';
+            setOrderSource(txSource, tx.deliveryMethod || null);
+            document.getElementById('inputOrderId').value = tx.orderId || '';
+            document.getElementById('inputTrackingNumber').value = tx.trackingNumber || '';
+
+            if (!isMarketplaceSource(txSource) && tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0) {
                 document.getElementById('inputDPAmount').value = tx.paidAmount || 0;
                 setPaymentMode('DP');
             } else {
                 document.getElementById('inputDPAmount').value = '';
                 setPaymentMode('LUNAS');
             }
-            setDeliveryMethod(tx.deliveryMethod || 'Ambil di Toko');
 
             activeLoadedInvoiceId = tx.id;
             lastSavedSignature = buildCurrentCartSignature();
@@ -1867,7 +2046,7 @@
                 showToast('Belum ada data riwayat untuk diekspor.', 'error');
                 return;
             }
-            const headers = ['No Invoice', 'Tanggal', 'Pelanggan', 'No WA', 'Status Pembayaran', 'Total Tagihan (Rp)', 'Sudah Dibayar / DP (Rp)', 'Sisa / Kurang (Rp)', 'Rincian Item'];
+            const headers = ['No Invoice', 'Tanggal', 'Sumber', 'No Pesanan', 'Ekspedisi', 'No Resi', 'Pelanggan', 'No WA', 'Status Pembayaran', 'Total Tagihan (Rp)', 'Sudah Dibayar / DP (Rp)', 'Sisa / Kurang (Rp)', 'Rincian Item'];
             const rows = salesHistory.map(tx => {
                 const status = tx.paymentStatus || 'LUNAS';
                 const paid = tx.paidAmount !== undefined ? tx.paidAmount : tx.total;
@@ -1876,6 +2055,10 @@
                 return [
                     `"${tx.id}"`,
                     `"${tx.dateStr}"`,
+                    `"${(tx.source || 'Langsung Datang di Toko').replace(/"/g, '""')}"`,
+                    `"${(tx.orderId || '').replace(/"/g, '""')}"`,
+                    `"${(tx.deliveryMethod || 'Ambil Ditempat').replace(/"/g, '""')}"`,
+                    `"${(tx.trackingNumber || '').replace(/"/g, '""')}"`,
                     `"${tx.customerName.replace(/"/g, '""')}"`,
                     `"${tx.customerPhone}"`,
                     `"${status}"`,

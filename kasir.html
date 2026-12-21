@@ -95,6 +95,25 @@
             }
             .no-print-in-receipt { display: none !important; }
         }
+        /* Samakan jarak header ke konten utama di semua view */
+body > div.flex-1 > main {
+    padding-top: 16px !important;
+}
+
+#viewDashboard,
+#viewKasir,
+#viewOnline,
+#viewRiwayat,
+#viewStatus {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Pastikan wrapper pertama di Kasir tidak menambah gap atas */
+#viewKasir > div {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen text-[#010101] flex">

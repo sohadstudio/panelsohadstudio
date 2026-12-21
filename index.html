@@ -3217,7 +3217,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       bkRender();
     });
   </script>
-  <script>
+<script>
   (function () {
     const CF_UNITS = { mm: 1, cm: 10, in: 25.4 };
     const CF_PAPERS = {
@@ -3327,7 +3327,12 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       cfState.gapYMm = cfToMm(document.getElementById('cf-gap-y').value);
       cfRenderPreview();
     };
-    window.cfTriggerUpload = function () { document.getElementById('cf-file-input').click(); };
+    window.cfTriggerUpload = function () {
+      const input = document.getElementById('cf-file-input');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    };
 
     window.cfHandleFiles = function (fileList) {
       const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
@@ -3360,7 +3365,6 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         };
         reader.readAsDataURL(file);
       });
-      document.getElementById('cf-file-input').value = '';
     };
 
     window.cfUpdatePreset = function (id, presetId) {
@@ -3497,21 +3501,23 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     }
 
     function cfImgStyle(layer, wMm, hMm, pxPerMm) {
-  const rot = (layer.rotation || 0) % 360;
-  const r90 = rot === 90 || rot === 270;
-  const boxW = wMm * pxPerMm, boxH = hMm * pxPerMm;
-  const natW = r90 ? layer.naturalHeight : layer.naturalWidth;
-  const natH = r90 ? layer.naturalWidth : layer.naturalHeight;
-  const aspect = natW / natH;
-  const bAspect = boxW / boxH;
+      const rot = (layer.rotation || 0) % 360;
+      const r90 = rot === 90 || rot === 270;
+      const boxW = wMm * pxPerMm, boxH = hMm * pxPerMm;
+      const natW = r90 ? layer.naturalHeight : layer.naturalWidth;
+      const natH = r90 ? layer.naturalWidth : layer.naturalHeight;
+      const aspect = natW / natH;
+      const bAspect = boxW / boxH;
 
-  let elW, elH;
-  if (!r90) {
-      if (aspect > bAspect) { elH = boxH; elW = boxH * aspect; }
-      else { elW = boxW; elH = boxW / aspect; }
-    } else {
-      if (aspect > bAspect) { elW = boxH; elH = boxH * aspect; }
-      else { elH = boxW; elW = Math.max(boxW, boxW / aspect); }
+      let elW, elH;
+      if (!r90) {
+        if (aspect > bAspect) { elH = boxH; elW = boxH * aspect; }
+        else { elW = boxW; elH = boxW / aspect; }
+      } else {
+        if (aspect > bAspect) { elW = boxH; elH = boxH * aspect; }
+        else { elH = boxW; elW = Math.max(boxW, boxW / aspect); }
+      }
+      return `width:${elW}px;height:${elH}px;transform:translate(calc(-50% + ${layer.panX}%),calc(-50% + ${layer.panY}%)) rotate(${rot}deg) scale(${layer.zoom});`;
     }
 
     window.cfRenderPreview = function () {
@@ -3526,7 +3532,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       empty.style.display = 'none'; area.style.display = 'flex';
       const scale = Math.min(Math.max(260, area.clientWidth - 48) / cfState.paperWidthMm, 3.2) * cfState.zoom;
 
-      area.innerHTML = pages.map((page, i) => `
+      area.innerHTML = pages.map(page => `
         <div class="cf-sheet" style="width:${cfState.paperWidthMm * scale}px;height:${cfState.paperHeightMm * scale}px">
           ${page.placements.map(slot => {
             const b = slot.borderMm, pw = slot.w - b * 2, ph = slot.h - b * 2;

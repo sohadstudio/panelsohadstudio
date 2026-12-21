@@ -90,8 +90,8 @@
                     <span class="text-sm font-extrabold tracking-tight">Sohad Studio</span>
                 </div>
             </div>
-            <a href="https://wa.me/6285111311421" target="_blank" rel="noopener" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-lg shrink-0 transition flex items-center gap-1.5">
-                <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
+            <a href="https://wa.me/6285111311421" target="_blank" rel="noopener" class="text-xs font-bold bg-white hover:bg-gray-100 text-[#010101] px-3.5 py-2 rounded-lg shrink-0 transition flex items-center gap-1.5 shadow-xs">
+                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
                 <span>Bantuan WA</span>
             </a>
         </div>
@@ -294,7 +294,7 @@
 
         const ORDER_STAGES = [
             { label: 'Antri', short: 'Antri', icon: 'fa-clock' },
-            { label: 'Diterima', short: 'Diterima', icon: 'fa-clipboard-check' },
+            { label: 'Diterima', short: 'Diterima', icon: 'fa-store' },
             { label: 'Proses Desain / Cetak', short: 'Proses Cetak', icon: 'fa-print' },
             { label: 'Siap Ambil / Kirim', short: 'Siap Kirim', icon: 'fa-box' },
             { label: 'Terkirim / Selesai', short: 'Selesai', icon: 'fa-circle-check' }
@@ -507,9 +507,8 @@
             timelineEl.innerHTML = logs.map((log, idx) => {
                 const isLatest = idx === 0;
                 const isLast = idx === logs.length - 1;
-                const isDoneStage = (log.stage || '') === 'Terkirim / Selesai';
                 const dotHtml = isLatest
-                    ? `<span class="w-3.5 h-3.5 rounded-full bg-[#010101] ring-4 ring-emerald-100 shrink-0 mt-0.5"></span>`
+                    ? `<span class="w-4 h-4 rounded-full bg-emerald-600 text-white ring-4 ring-emerald-100 shrink-0 mt-0.5 flex items-center justify-center text-[9px]"><i class="fa-solid fa-check"></i></span>`
                     : `<span class="w-3.5 h-3.5 rounded-full bg-white border-2 border-gray-300 shrink-0 mt-0.5"></span>`;
                 return `
                     <div class="flex gap-3 relative">
@@ -523,7 +522,6 @@
                             </div>
                             <div class="text-sm font-extrabold text-[#010101] mt-0.5 flex items-center gap-1.5 flex-wrap">
                                 <span>${log.stage || currentStage}</span>
-                                ${isDoneStage ? `<i class="fa-solid fa-circle-check text-emerald-600 text-xs"></i>` : ''}
                             </div>
                             <div class="text-xs text-gray-600 mt-0.5">${log.text || ''}</div>
                         </div>

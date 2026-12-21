@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lacak Pesanan — Sohad Studio</title>
+    <title>Lacak Pesanan (Demo) — Sohad Studio</title>
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/sohadstudio/aset/main/Favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@
             background: #fff;
             width: 105mm;
             min-height: 148mm;
-            padding: 6mm 6mm 6mm 6mm;
+            padding: 6mm;
             box-sizing: border-box;
             margin: 0 auto;
             position: relative;
@@ -132,14 +132,13 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Header Publik -->
     <header class="bg-[#010101] text-white border-b border-gray-800">
         <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Sohad Studio" class="h-9 w-auto object-contain brightness-0 invert">
                 <div class="border-l border-gray-700 pl-3 min-w-0">
-                    <div class="text-sm font-extrabold tracking-tight truncate">Lacak Status Pesanan</div>
-                    <div class="text-[11px] text-gray-400 truncate">Cek progres cetak &amp; nota tanpa perlu chat admin</div>
+                    <div class="text-sm font-extrabold tracking-tight truncate">Lacak Status Pesanan <span class="text-[10px] bg-amber-400 text-[#010101] px-1.5 py-0.5 rounded ml-1">DEMO</span></div>
+                    <div class="text-[11px] text-gray-400 truncate">Mode pratinjau lokal tanpa koneksi database</div>
                 </div>
             </div>
             <a href="https://wa.me/6285111311421" target="_blank" rel="noopener" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg shrink-0 transition">
@@ -150,10 +149,9 @@
 
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
 
-        <!-- Kotak Pencarian -->
         <section class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-3">
             <label for="searchOrderInput" class="block text-xs font-extrabold uppercase tracking-wider text-gray-600">
-                Masukkan ID Transaksi, Nomor Pesanan, atau Nomor Resi
+                Masukkan ID Transaksi, Nomor Pesanan, atau Nomor Resi (Demo)
             </label>
             <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
@@ -166,23 +164,22 @@
                 >
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-                <span id="statusHint">Tekan <b>Enter</b> untuk mengecek status terbaru dari database.</span>
+                <span id="statusHint">Klik salah satu ID demo di bawah atau tekan <b>Enter</b>.</span>
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="quickLookup('SHD-261221-0001')" class="px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 font-mono font-bold text-[#010101]">SHD-261221-0001</button>
+                    <button type="button" onclick="quickLookup('SHD-261221-0002')" class="px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 font-mono font-bold text-[#010101]">SHD-261221-0002</button>
+                    <button type="button" onclick="quickLookup('SPXID0987654321')" class="px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 font-mono font-bold text-[#010101]">SPXID0987654321</button>
                 </div>
             </div>
         </section>
 
-        <!-- Pesan Kosong / Error -->
         <section id="emptyState" class="bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center space-y-2">
             <i class="fa-solid fa-box-open text-3xl text-gray-400"></i>
-            <p id="emptyStateText" class="text-sm font-bold text-gray-700">Masukkan ID pesanan lalu tekan Enter untuk melihat progres pesanan.</p>
+            <p id="emptyStateText" class="text-sm font-bold text-gray-700">Masukkan ID pesanan lalu tekan Enter untuk melihat progres demo.</p>
         </section>
 
-        <!-- Hasil Pelacakan + Nota A6 -->
         <section id="resultSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Kiri: Ringkasan & Stepper 5 Tahap -->
             <div class="lg:col-span-7 space-y-4">
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
@@ -209,9 +206,13 @@
                         </div>
                     </div>
 
-                    <!-- Stepper 5 Tahap -->
                     <div class="pt-1">
-                        <div class="text-xs font-extrabold uppercase text-gray-600 mb-3">Progres Pesanan</div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase text-gray-600">Progres Pesanan</span>
+                            <button type="button" onclick="cycleDemoStage()" class="text-xs font-bold text-[#010101] bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-lg border border-gray-300 transition">
+                                <i class="fa-solid fa-forward-step mr-1"></i> Simulasi Tahap Berikutnya
+                            </button>
+                        </div>
                         <ol id="stepperList" class="space-y-2.5"></ol>
                     </div>
 
@@ -226,7 +227,6 @@
                 </div>
             </div>
 
-            <!-- Kanan: Preview Nota A6 -->
             <div class="lg:col-span-5 flex flex-col items-center">
                 <div class="bg-slate-200 rounded-2xl border border-gray-300 p-4 w-full flex justify-center overflow-x-auto">
                     <div id="notaA6" class="nota-sohad">
@@ -302,9 +302,6 @@
     <div id="toast" class="fixed bottom-5 right-5 z-50 bg-[#010101] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 translate-y-4 transition-all pointer-events-none"></div>
 
     <script>
-        // Ganti dengan Web App URL hasil deploy Apps Script Database Panel Sohad Studio
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTOF5QVt7_3KfgEgA56oJMj-bGGBg4ZNdkCuaZO2mK9935HSgUFmiFt1KVNKHnLMD3sA/exec';
-
         const ORDER_STAGES = [
             'Antri',
             'Diterima',
@@ -313,7 +310,7 @@
             'Terkirim / Selesai'
         ];
 
-        const FALLBACK_ORDERS = [
+        const DEMO_ORDERS = [
             {
                 id: 'SHD-261221-0001',
                 orderId: '',
@@ -324,19 +321,51 @@
                 trackingNumber: '',
                 orderStage: 'Proses Desain / Cetak',
                 paymentStatus: 'LUNAS',
-                total: 145000,
-                paidAmount: 145000,
+                total: 143000,
+                paidAmount: 143000,
                 remainingAmount: 0,
                 items: [
                     { name: 'Print HVS A4 Warna', qty: 50, price: 1500 },
                     { name: 'Map Plastik Kancing', qty: 17, price: 4000 }
                 ]
+            },
+            {
+                id: 'SHD-261221-0002',
+                orderId: '',
+                source: 'WhatsApp',
+                dateStr: '21/12/2026',
+                customerName: 'Rizky Maulana',
+                deliveryMethod: 'J&T Express',
+                trackingNumber: 'JX1234567890',
+                orderStage: 'Diterima',
+                paymentStatus: 'DP',
+                total: 150000,
+                paidAmount: 75000,
+                remainingAmount: 75000,
+                items: [
+                    { name: 'Undangan Digital Custom', qty: 2, price: 75000 }
+                ]
+            },
+            {
+                id: 'SHD-261221-0003',
+                orderId: '261221ABCDE99',
+                source: 'Shopee',
+                dateStr: '22/12/2026',
+                customerName: 'Siti Rahma',
+                deliveryMethod: 'Shopee Express',
+                trackingNumber: 'SPXID0987654321',
+                orderStage: 'Siap Ambil / Kirim',
+                paymentStatus: 'LUNAS',
+                total: 55000,
+                paidAmount: 55000,
+                remainingAmount: 0,
+                items: [
+                    { name: 'Print HVS A4 Hitam Putih', qty: 110, price: 500 }
+                ]
             }
         ];
 
-        const memoryCache = new Map();
         let activeOrder = null;
-        let lastSearchAt = 0;
 
         function showToast(msg) {
             const el = document.getElementById('toast');
@@ -346,7 +375,7 @@
             setTimeout(() => {
                 el.classList.remove('opacity-100', 'translate-y-0');
                 el.classList.add('opacity-0', 'translate-y-4');
-            }, 2500);
+            }, 2400);
         }
 
         function formatRp(n) {
@@ -359,59 +388,51 @@
             return order.id;
         }
 
+        function getLocalOrders() {
+            let localHistory = [];
+            try {
+                const raw = localStorage.getItem('sohad_riwayat_penjualan');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) localHistory = parsed;
+                }
+            } catch (_) {}
+            return [...localHistory, ...DEMO_ORDERS];
+        }
+
         function quickLookup(code) {
-            const input = document.getElementById('searchOrderInput');
-            input.value = code;
+            document.getElementById('searchOrderInput').value = code;
             handleSearchOrder(code);
         }
 
-        async function fetchOrderFromApi(query) {
-            const key = query.toLowerCase();
-            if (memoryCache.has(key)) return memoryCache.get(key);
-
-            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
-                return FALLBACK_ORDERS.find(o =>
-                    [o.id, o.orderId, o.trackingNumber].some(v => (v || '').toLowerCase() === key)
-                ) || null;
-            }
-
-            const url = `${APPS_SCRIPT_URL}?action=trackOrder&id=${encodeURIComponent(query)}`;
-            const res = await fetch(url, { cache: 'no-store' });
-            const json = await res.json();
-            if (json && json.status === 'ok' && json.data) {
-                memoryCache.set(key, json.data);
-                return json.data;
-            }
-            return null;
-        }
-
-        async function handleSearchOrder(rawQuery) {
-            const query = (rawQuery || '').trim();
+        function handleSearchOrder(rawQuery) {
+            const query = (rawQuery || '').trim().toLowerCase();
             if (!query) return;
 
-            const now = Date.now();
-            if (now - lastSearchAt < 900) return;
-            lastSearchAt = now;
+            const pool = getLocalOrders();
+            const found = pool.find(o =>
+                [o.id, o.orderId, o.trackingNumber].some(v => String(v || '').toLowerCase() === query)
+            );
 
-            const hint = document.getElementById('statusHint');
-            hint.textContent = 'Mencari status pesanan...';
-
-            try {
-                const order = await fetchOrderFromApi(query);
-                if (!order) {
-                    activeOrder = null;
-                    document.getElementById('resultSection').classList.add('hidden');
-                    document.getElementById('emptyState').classList.remove('hidden');
-                    document.getElementById('emptyStateText').textContent = `Pesanan "${query}" tidak ditemukan. Periksa kembali ID atau nomor resi.`;
-                    hint.textContent = 'Tekan Enter untuk mengecek status terbaru dari database.';
-                    return;
-                }
-                renderOrder(order);
-                hint.textContent = 'Status diperbarui langsung dari database.';
-            } catch (err) {
-                hint.textContent = 'Gagal terhubung ke server database. Coba beberapa saat lagi.';
-                showToast('Gagal memuat status pesanan.');
+            if (!found) {
+                activeOrder = null;
+                document.getElementById('resultSection').classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
+                document.getElementById('emptyStateText').textContent = `ID "${rawQuery}" tidak ada di data demo. Coba SHD-261221-0001, SHD-261221-0002, atau SPXID0987654321.`;
+                return;
             }
+
+            renderOrder(JSON.parse(JSON.stringify(found)));
+            document.getElementById('statusHint').textContent = 'Menampilkan data demo lokal (tanpa database).';
+        }
+
+        function cycleDemoStage() {
+            if (!activeOrder) return;
+            const currentIdx = ORDER_STAGES.indexOf(activeOrder.orderStage);
+            const nextIdx = (currentIdx + 1) % ORDER_STAGES.length;
+            activeOrder.orderStage = ORDER_STAGES[nextIdx];
+            renderOrder(activeOrder);
+            showToast(`Simulasi status: ${activeOrder.orderStage}`);
         }
 
         function renderOrder(order) {
@@ -457,7 +478,6 @@
                 `;
             }).join('');
 
-            // Isi Nota A6
             document.getElementById('notaName').textContent = order.customerName || '-';
             document.getElementById('notaDate').textContent = order.dateStr || '-';
             document.getElementById('notaStageShort').textContent = stage;
@@ -555,11 +575,9 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
-            const idFromUrl = params.get('id');
-            if (idFromUrl) {
-                document.getElementById('searchOrderInput').value = idFromUrl;
-                handleSearchOrder(idFromUrl);
-            }
+            const idFromUrl = params.get('id') || 'SHD-261221-0001';
+            document.getElementById('searchOrderInput').value = idFromUrl;
+            handleSearchOrder(idFromUrl);
         });
     </script>
 </body>

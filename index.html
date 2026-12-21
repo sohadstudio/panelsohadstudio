@@ -1522,7 +1522,72 @@
       </div>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+<!-- MODAL POPUP STRUK DETAIL PESANAN -->
+  <div class="receipt-modal-backdrop" id="orderReceiptModal" onclick="if(event.target.id==='orderReceiptModal') closeOrderReceiptModal()">
+    <div class="receipt-modal" onclick="event.stopPropagation()">
+      <div class="receipt-modal-head">
+        <span style="font-weight:700;font-size:13px"><i class="fa-solid fa-receipt"></i> Detail Struk Pesanan</span>
+        <button type="button" class="btn btn-sm" onclick="closeOrderReceiptModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="receipt-modal-body">
+        <div class="nota-sohad" id="modalNotaA6">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:6px;gap:6px">
+            <div style="width:58%">
+              <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Sohad Studio" style="height:36px;width:auto;max-width:100%;object-fit:contain;display:block" />
+            </div>
+            <div style="width:42%;font-size:7.2pt;line-height:1.45">
+              <div style="display:flex"><span style="width:40px">a.n.</span><span>: </span><span id="modalPrevAN" style="border-bottom:1px dotted #010101;flex:1;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+              <div style="display:flex"><span style="width:40px">No. WA</span><span>: </span><span id="modalPrevWA" style="border-bottom:1px dotted #010101;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+              <div style="display:flex"><span style="width:40px">Tanggal</span><span>: </span><span id="modalPrevTgl" style="border-bottom:1px dotted #010101;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #010101;border-bottom:1px solid #010101;padding:3px 4px;font-size:7.5pt;font-weight:700;background:#f5f5f5">
+            <span>NO. INVOICE / NOTA</span>
+            <span class="invoice-code" id="modalPrevInvoiceNo">-</span>
+          </div>
+          <table class="table-sohad">
+            <thead>
+              <tr>
+                <th style="width:10%">QTY</th>
+                <th style="width:50%">KETERANGAN</th>
+                <th style="width:20%">HARGA</th>
+                <th style="width:20%">JUMLAH</th>
+              </tr>
+            </thead>
+            <tbody id="modalNotaTableBody"></tbody>
+          </table>
+          <div style="margin-top:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div id="modalPrevStatusBadge" style="border:1px solid #010101;padding:2px 7px;font-size:7.5pt;font-weight:700;background:#f5f5f5">STATUS: LUNAS</div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="font-weight:700;font-size:9pt">TOTAL</span>
+                <div id="modalPrevTotal" class="font-code" style="border:1px solid #010101;padding:2px 8px;font-size:9.5pt;font-weight:700;min-width:90px;text-align:right;background:#f5f5f5">0</div>
+              </div>
+            </div>
+            <div id="modalPrevDPBox" style="display:none;border:1px solid #010101;padding:4px 7px;margin-top:4px;font-size:7.5pt;font-weight:700;background:#f5f5f5">
+              <div style="display:flex;justify-content:space-between"><span>DP / DIBAYAR</span><span id="modalPrevDPPaid" class="font-code">0</span></div>
+              <div style="display:flex;justify-content:space-between;border-top:1px dotted #010101;margin-top:2px;padding-top:2px"><span>SISA / KURANG</span><span id="modalPrevDPRemaining" class="font-code">0</span></div>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <div style="background:#010101;color:#fefefe;text-align:center;padding:3px;font-size:7pt;font-weight:700;text-transform:uppercase">
+              Pesanan yang sudah disetujui tidak dapat dikembalikan
+            </div>
+            <div style="border:1px solid #010101;padding:4px 7px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;font-weight:700">
+              <span>LAYANAN ONLINE 24 JAM VIA WA</span>
+              <span class="font-code" style="font-size:9pt"><i class="fa-brands fa-whatsapp"></i> 0851 1131 1421</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="receipt-modal-foot">
+        <button type="button" class="btn btn-sm" id="modalCopyBtn"><i class="fa-solid fa-copy"></i> Copy Teks</button>
+        <button type="button" class="btn btn-sm btn-primary" id="modalPrintBtn"><i class="fa-solid fa-print"></i> Cetak Struk</button>
+        <button type="button" class="btn btn-sm" onclick="closeOrderReceiptModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+    <div class="toast" id="toast"></div>
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzi8w6K_2EXkLIRUJ6kWxHM8YIW9l7ItazD5lQqM_hgTWlnBr_sd2E1-oVc2V43I0Ec5w/exec';
     const HISTORY_STORAGE_KEY = 'sohad_riwayat_penjualan';
@@ -1541,9 +1606,11 @@
       { id: 'FNS-001', sku: 'FNS-001', name: 'Jilid Stepler', category: 'Finishing', cost: 2000, price: 4000, weight: 10, unit: 'buku', stock: null }
     ];
 
+    let orderSourceMode = 'Offline';
+
     const seedPanel = () => ({
       orders: [
-        { id: 'SHD-261220-1001', channel: orderSourceMode || 'Kasir', customer: 'Budi Santoso', wa: '08123456789', item: 'Print HVS A4 Hitam Putih (20x)', total: 10000, dp: 10000, resi: '', status: 'Selesai' }
+        { id: 'SHD-261220-1001', channel: 'Kasir', customer: 'Budi Santoso', wa: '08123456789', item: 'Print HVS A4 Hitam Putih (20x)', total: 10000, dp: 10000, resi: '', status: 'Selesai' }
       ],
       onlineOrders: [
         { channel: 'Shopee', resi: 'SPXID0991122', recipient: 'Rina Wijaya', sku: 'PRT-002', item: 'Print HVS A4 Warna', qty: 10, total: 10000 }
@@ -1565,7 +1632,6 @@
     let selectedRiwayatId = null;
     let riwayatStatusFilter = 'ALL';
     let paymentStatusMode = 'LUNAS';
-    let orderSourceMode = 'Offline';
 
     let salesTrendChartInstance = null;
     let categoryDoughnutChartInstance = null;
@@ -3471,73 +3537,7 @@
         const frame = document.createElement('iframe'); frame.id = 'cf-print-frame'; frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(frame);
         const doc = frame.contentWindow.document;
         doc.write(`<!DOCTYPE html><html><head><style>@page{size:${cfState.paperWidthMm}mm ${cfState.paperHeightMm}mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact}.sheet{position:relative;width:${cfState.paperWidthMm}mm;height:${cfState.paperHeightMm}mm;page-break-after:always;overflow:hidden}.slot{position:absolute}.inner{position:absolute;overflow:hidden}.inner img{position:absolute;top:50%;left:50%;transform-origin:center;max-width:none;max-height:none}.cm{position:absolute;width:2.2mm;height:2.2mm}.tl{top:0;left:0;border-top:.4mm solid #141414;border-left:.4mm solid #141414}.tr{top:0;right:0;border-top:.4mm solid #141414;border-right:.4mm solid #141414}.bl{bottom:0;left:0;border-bottom:.4mm solid #141414;border-left:.4mm solid #141414}.br{bottom:0;right:0;border-bottom:.4mm solid #141414;border-right:.4mm solid #141414}</style></head><body>${sheets}
-  <!-- MODAL POPUP STRUK DETAIL PESANAN -->
-  <div class="receipt-modal-backdrop" id="orderReceiptModal" onclick="if(event.target.id==='orderReceiptModal') closeOrderReceiptModal()">
-    <div class="receipt-modal" onclick="event.stopPropagation()">
-      <div class="receipt-modal-head">
-        <span style="font-weight:700;font-size:13px"><i class="fa-solid fa-receipt"></i> Detail Struk Pesanan</span>
-        <button type="button" class="btn btn-sm" onclick="closeOrderReceiptModal()"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="receipt-modal-body">
-        <div class="nota-sohad" id="modalNotaA6">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:6px;gap:6px">
-            <div style="width:58%">
-              <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Sohad Studio" style="height:36px;width:auto;max-width:100%;object-fit:contain;display:block" />
-            </div>
-            <div style="width:42%;font-size:7.2pt;line-height:1.45">
-              <div style="display:flex"><span style="width:40px">a.n.</span><span>: </span><span id="modalPrevAN" style="border-bottom:1px dotted #010101;flex:1;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
-              <div style="display:flex"><span style="width:40px">No. WA</span><span>: </span><span id="modalPrevWA" style="border-bottom:1px dotted #010101;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
-              <div style="display:flex"><span style="width:40px">Tanggal</span><span>: </span><span id="modalPrevTgl" style="border-bottom:1px dotted #010101;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;border-top:1px solid #010101;border-bottom:1px solid #010101;padding:3px 4px;font-size:7.5pt;font-weight:700;background:#f5f5f5">
-            <span>NO. INVOICE / NOTA</span>
-            <span class="invoice-code" id="modalPrevInvoiceNo">-</span>
-          </div>
-          <table class="table-sohad">
-            <thead>
-              <tr>
-                <th style="width:10%">QTY</th>
-                <th style="width:50%">KETERANGAN</th>
-                <th style="width:20%">HARGA</th>
-                <th style="width:20%">JUMLAH</th>
-              </tr>
-            </thead>
-            <tbody id="modalNotaTableBody"></tbody>
-          </table>
-          <div style="margin-top:6px">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <div id="modalPrevStatusBadge" style="border:1px solid #010101;padding:2px 7px;font-size:7.5pt;font-weight:700;background:#f5f5f5">STATUS: LUNAS</div>
-              <div style="display:flex;align-items:center;gap:6px">
-                <span style="font-weight:700;font-size:9pt">TOTAL</span>
-                <div id="modalPrevTotal" class="font-code" style="border:1px solid #010101;padding:2px 8px;font-size:9.5pt;font-weight:700;min-width:90px;text-align:right;background:#f5f5f5">0</div>
-              </div>
-            </div>
-            <div id="modalPrevDPBox" style="display:none;border:1px solid #010101;padding:4px 7px;margin-top:4px;font-size:7.5pt;font-weight:700;background:#f5f5f5">
-              <div style="display:flex;justify-content:space-between"><span>DP / DIBAYAR</span><span id="modalPrevDPPaid" class="font-code">0</span></div>
-              <div style="display:flex;justify-content:space-between;border-top:1px dotted #010101;margin-top:2px;padding-top:2px"><span>SISA / KURANG</span><span id="modalPrevDPRemaining" class="font-code">0</span></div>
-            </div>
-          </div>
-          <div style="margin-top:8px">
-            <div style="background:#010101;color:#fefefe;text-align:center;padding:3px;font-size:7pt;font-weight:700;text-transform:uppercase">
-              Pesanan yang sudah disetujui tidak dapat dikembalikan
-            </div>
-            <div style="border:1px solid #010101;padding:4px 7px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;font-weight:700">
-              <span>LAYANAN ONLINE 24 JAM VIA WA</span>
-              <span class="font-code" style="font-size:9pt"><i class="fa-brands fa-whatsapp"></i> 0851 1131 1421</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="receipt-modal-foot">
-        <button type="button" class="btn btn-sm" id="modalCopyBtn"><i class="fa-solid fa-copy"></i> Copy Teks</button>
-        <button type="button" class="btn btn-sm btn-primary" id="modalPrintBtn"><i class="fa-solid fa-print"></i> Cetak Struk</button>
-        <button type="button" class="btn btn-sm" onclick="closeOrderReceiptModal()">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-</body></html>`);
+</body></html>");
         doc.close(); setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
       };
       function cfRenderAll() { cfRenderLayers(); cfRenderPreview(); }

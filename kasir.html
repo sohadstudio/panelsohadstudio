@@ -29,7 +29,7 @@
     <style>
         html, body {
             font-family: 'Geist', sans-serif;
-            font-size: 15px;
+            font-size: 16px;
             background-color: #f3f4f6;
             color: #010101;
             margin: 0;
@@ -37,6 +37,10 @@
         }
         .font-mono, .mono-code {
             font-family: 'Geist Mono', monospace;
+        }
+        .num-geist {
+            font-family: 'Geist', sans-serif;
+            font-variant-numeric: tabular-nums;
         }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
@@ -110,9 +114,9 @@
                 </button>
             </div>
 
-            <nav class="p-3 space-y-5 text-[13px] font-semibold">
+            <nav class="p-3 space-y-5 text-sm font-semibold">
                 <div>
-                    <div class="px-2.5 mb-1.5 text-[11px] font-extrabold tracking-wider uppercase text-gray-400">Utama</div>
+                    <div class="px-2.5 mb-1.5 text-xs font-extrabold tracking-wider uppercase text-gray-400">Utama</div>
                     <div class="space-y-1">
                         <button type="button" data-view="dashboard" onclick="switchMainView('dashboard')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-white text-[#010101] font-extrabold transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-table-cells-large w-4 text-center"></i> Dashboard</span>
@@ -122,22 +126,20 @@
                         </button>
                         <button type="button" data-view="online" onclick="switchMainView('online')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-globe w-4 text-center"></i> Pesanan Online</span>
-                            <span id="badgeOnlineCount" class="bg-blue-600 text-white text-[11px] font-mono font-extrabold px-2 py-0.5 rounded-full">0</span>
                         </button>
                         <button type="button" data-view="riwayat" onclick="switchMainView('riwayat')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-clock-rotate-left w-4 text-center"></i> Riwayat Pesanan</span>
-                            <span id="badgeNavRiwayatCount" class="bg-emerald-500 text-[#010101] text-[11px] font-mono font-extrabold px-2 py-0.5 rounded-full">0</span>
                         </button>
                         <button type="button" data-view="status" onclick="switchMainView('status')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-diagram-project w-4 text-center"></i> Status Pesanan</span>
-                            <span id="badgeAntriCount" class="bg-red-600 text-white text-[11px] font-mono font-extrabold px-2 py-0.5 rounded-full">0</span>
+                            <span id="badgeAntriCount" class="bg-red-600 text-white text-xs num-geist font-extrabold px-2 py-0.5 rounded-full">0</span>
                         </button>
                     </div>
                 </div>
             </nav>
         </div>
 
-        <div class="px-4 py-3 border-t border-gray-800 text-[11px] text-gray-400">
+        <div class="px-4 py-3 border-t border-gray-800 text-xs text-gray-400">
             <div>Full-Screen UI • Geist + Geist Mono</div>
             <div>Sync: Sheets + localStorage</div>
         </div>
@@ -153,33 +155,33 @@
                 <h1 id="pageTitle" class="text-lg sm:text-xl font-extrabold text-[#010101]">Dashboard</h1>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="ambilStokDariSheet(true); syncRiwayatDariSheet(true);" class="bg-gray-100 hover:bg-gray-200 text-[#010101] font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-gray-300 transition flex items-center gap-1.5">
+                <button onclick="ambilStokDariSheet(true); syncRiwayatDariSheet(true);" class="bg-gray-100 hover:bg-gray-200 text-[#010101] font-semibold text-sm px-3.5 py-2 rounded-lg border border-gray-300 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-rotate"></i>
                     <span>Sync Data</span>
                 </button>
             </div>
         </header>
 
-        <main class="flex-1 w-full p-4 lg:p-6 space-y-6">
+        <main class="flex-1 w-full p-4 lg:p-6 space-y-5">
 
             <!-- VIEW 0: DASHBOARD -->
             <section id="viewDashboard" class="space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div class="bg-[#010101] text-white p-5 rounded-2xl shadow-sm">
                         <div class="text-xs font-bold uppercase tracking-wider text-gray-300">Total Order</div>
-                        <div id="dashTotalOrder" class="text-3xl font-mono font-extrabold mt-2">0</div>
+                        <div id="dashTotalOrder" class="text-3xl num-geist font-extrabold mt-2">0</div>
                     </div>
                     <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs">
                         <div class="text-xs font-bold uppercase tracking-wider text-gray-600">Pesanan Online</div>
-                        <div id="dashOnlineOrder" class="text-3xl font-mono font-extrabold text-[#010101] mt-2">0</div>
+                        <div id="dashOnlineOrder" class="text-3xl num-geist font-extrabold text-[#010101] mt-2">0</div>
                     </div>
                     <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs">
                         <div class="text-xs font-bold uppercase tracking-wider text-gray-600">Omzet</div>
-                        <div id="dashOmzet" class="text-3xl font-mono font-extrabold text-[#010101] mt-2">Rp 0</div>
+                        <div id="dashOmzet" class="text-3xl num-geist font-extrabold text-[#010101] mt-2">Rp 0</div>
                     </div>
                     <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs">
                         <div class="text-xs font-bold uppercase tracking-wider text-gray-600">Stok Menipis</div>
-                        <div id="dashLowStock" class="text-3xl font-mono font-extrabold text-[#010101] mt-2">0</div>
+                        <div id="dashLowStock" class="text-3xl num-geist font-extrabold text-[#010101] mt-2">0</div>
                     </div>
                 </div>
 
@@ -187,9 +189,9 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Ringkasan Keuangan & Statistik Penjualan</h2>
-                            <p class="text-xs sm:text-sm text-gray-600">Uang masuk, piutang DP, tren harian, dan layanan terlaris Sohad Studio</p>
+                            <p class="text-sm text-gray-600">Uang masuk, piutang DP, tren harian, dan layanan terlaris Sohad Studio</p>
                         </div>
-                        <select id="statRangeSelect" onchange="updateDashboardStats()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-[#010101]">
+                        <select id="statRangeSelect" onchange="updateDashboardStats()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold text-[#010101]">
                             <option value="7">7 Hari Terakhir</option>
                             <option value="30" selected>30 Hari Terakhir</option>
                             <option value="today">Hari Ini</option>
@@ -200,35 +202,35 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
                         <div class="bg-[#010101] text-white p-4 rounded-xl">
                             <div class="text-xs font-bold uppercase text-gray-300">Uang Masuk (Kas)</div>
-                            <div id="statKasRiil" class="text-xl font-mono font-extrabold mt-1">Rp 0</div>
-                            <div id="statTodayRevenue" class="text-xs text-gray-300 mt-1">Hari ini: Rp 0</div>
+                            <div id="statKasRiil" class="text-xl num-geist font-extrabold mt-1">Rp 0</div>
+                            <div id="statTodayRevenue" class="text-xs num-geist text-gray-300 mt-1">Hari ini: Rp 0</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl border border-gray-200">
                             <div class="text-xs font-bold uppercase text-gray-600">Total Piutang (DP)</div>
-                            <div id="statTotalPiutang" class="text-xl font-mono font-extrabold text-red-600 mt-1">Rp 0</div>
-                            <div id="statPiutangCount" class="text-xs text-gray-600 mt-1">0 nota belum lunas</div>
+                            <div id="statTotalPiutang" class="text-xl num-geist font-extrabold text-red-600 mt-1">Rp 0</div>
+                            <div id="statPiutangCount" class="text-xs num-geist text-gray-600 mt-1">0 nota belum lunas</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl border border-gray-200">
                             <div class="text-xs font-bold uppercase text-gray-600">Nilai Order</div>
-                            <div id="statPeriodRevenue" class="text-xl font-mono font-extrabold text-[#010101] mt-1">Rp 0</div>
-                            <div id="statMonthRevenue" class="text-xs text-gray-600 mt-1">Bulan ini: Rp 0</div>
+                            <div id="statPeriodRevenue" class="text-xl num-geist font-extrabold text-[#010101] mt-1">Rp 0</div>
+                            <div id="statMonthRevenue" class="text-xs num-geist text-gray-600 mt-1">Bulan ini: Rp 0</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl border border-gray-200">
                             <div class="text-xs font-bold uppercase text-gray-600">Transaksi</div>
-                            <div id="statTxCount" class="text-xl font-mono font-extrabold text-[#010101] mt-1">0 Nota</div>
-                            <div id="statAvgBasket" class="text-xs text-gray-600 mt-1">Rata-rata: Rp 0 / nota</div>
+                            <div id="statTxCount" class="text-xl num-geist font-extrabold text-[#010101] mt-1">0 Nota</div>
+                            <div id="statAvgBasket" class="text-xs num-geist text-gray-600 mt-1">Rata-rata: Rp 0 / nota</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl border border-gray-200">
                             <div class="text-xs font-bold uppercase text-gray-600">Layanan Terlaris</div>
                             <div id="statTopProduct" class="text-sm font-extrabold text-[#010101] mt-1 truncate">-</div>
-                            <div id="statTopProductQty" class="text-xs text-gray-600 mt-1">0 item • Rp 0</div>
+                            <div id="statTopProductQty" class="text-xs num-geist text-gray-600 mt-1">0 item • Rp 0</div>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                         <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-gray-200">
                             <div class="flex items-center justify-between mb-3">
-                                <h3 class="text-sm sm:text-base font-extrabold text-[#010101]">Uang Masuk vs Piutang</h3>
+                                <h3 class="text-base font-extrabold text-[#010101]">Uang Masuk vs Piutang</h3>
                                 <div class="inline-flex bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-xs">
                                     <button type="button" onclick="switchTrendChartType('bar')" id="btnChartBar" class="px-3 py-1 rounded-md font-bold bg-[#010101] text-white">Batang</button>
                                     <button type="button" onclick="switchTrendChartType('line')" id="btnChartLine" class="px-3 py-1 rounded-md font-semibold text-gray-700">Garis</button>
@@ -237,7 +239,7 @@
                             <div class="relative h-64 w-full"><canvas id="salesTrendChart"></canvas></div>
                         </div>
                         <div class="lg:col-span-5 bg-white p-4 rounded-xl border border-gray-200">
-                            <h3 class="text-sm sm:text-base font-extrabold text-[#010101] mb-3">Omzet per Kategori</h3>
+                            <h3 class="text-base font-extrabold text-[#010101] mb-3">Omzet per Kategori</h3>
                             <div class="relative h-64 w-full flex items-center justify-center"><canvas id="categoryDoughnutChart"></canvas></div>
                         </div>
                     </div>
@@ -245,7 +247,7 @@
                     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                         <div class="px-4 py-3 border-b border-gray-200 text-sm font-extrabold text-[#010101]">Peringkat Layanan / Produk Terlaris</div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs sm:text-sm">
+                            <table class="w-full text-left text-sm">
                                 <thead class="bg-gray-50 text-gray-600 font-bold uppercase border-b border-gray-200">
                                     <tr>
                                         <th class="px-4 py-2.5 w-12 text-center">#</th>
@@ -262,9 +264,9 @@
                 </div>
             </section>
             <!-- VIEW 1: KASIR -->
-            <section id="viewKasir" class="hidden flex flex-col lg:flex-row gap-6 items-start">
-                <div class="w-full lg:flex-1 min-w-0 flex flex-col space-y-4 sm:space-y-5">
-                    <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col gap-3">
+            <section id="viewKasir" class="hidden flex flex-col lg:flex-row gap-5 items-stretch">
+                <div class="w-full lg:flex-1 min-w-0 flex flex-col space-y-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col gap-3">
                         <div class="border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2">
                             <label class="text-xs font-bold text-[#010101] uppercase flex items-center gap-1.5 shrink-0">
                                 <i class="fa-solid fa-store text-brand"></i> Sumber
@@ -302,7 +304,7 @@
                                 <label class="block text-xs font-bold text-[#010101] uppercase mb-1">No. WhatsApp</label>
                                 <div class="flex gap-1.5">
                                     <div class="relative flex-1 flex items-center">
-                                        <input type="tel" id="inputPhone" placeholder="08xx..." oninput="this.value = this.value.replace(/[^0-9]/g, ''); updateReceiptHeader();" class="w-full bg-gray-50 border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
+                                        <input type="tel" id="inputPhone" placeholder="08xx..." oninput="this.value = this.value.replace(/[^0-9]/g, ''); updateReceiptHeader();" class="w-full bg-gray-50 border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm num-geist focus:outline-none focus:ring-2 focus:ring-brand">
                                         <span class="absolute right-2.5 text-sm"><i class="fa-brands fa-whatsapp text-emerald-600"></i></span>
                                     </div>
                                     <button type="button" onclick="imporKontakWA()" title="Pilih dari Kontak HP" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-[#010101] border border-gray-300 rounded-lg text-sm font-bold transition flex items-center justify-center shrink-0 shadow-xs">
@@ -312,7 +314,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-[#010101] uppercase mb-1">Tanggal</label>
-                                <input type="text" id="inputDate" oninput="handleDateInputChange()" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
+                                <input type="text" id="inputDate" oninput="handleDateInputChange()" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm num-geist focus:outline-none focus:ring-2 focus:ring-brand">
                             </div>
                         </div>
 
@@ -320,7 +322,7 @@
                             <label class="block text-xs font-bold text-[#010101] uppercase mb-1">Item Lainnya / Custom</label>
                             <div class="flex flex-col sm:flex-row gap-3">
                                 <input type="text" id="customItemName" placeholder="Nama Layanan / Barang..." class="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
-                                <input type="number" id="customItemPrice" placeholder="Harga (Rp)" class="w-full sm:w-36 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
+                                <input type="number" id="customItemPrice" placeholder="Harga (Rp)" class="w-full sm:w-36 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm num-geist focus:outline-none focus:ring-2 focus:ring-brand">
                                 <button onclick="addCustomItem()" class="bg-brand hover:bg-gray-800 text-white font-bold px-4 py-2 rounded-lg text-sm transition flex items-center justify-center shadow-sm">Tambahkan</button>
                             </div>
                         </div>
@@ -346,11 +348,11 @@
                                         <label class="text-xs font-extrabold text-amber-900 uppercase">Nominal DP / Dibayar (Rp)</label>
                                         <button type="button" onclick="isiDPSetengah()" class="text-xs font-bold text-amber-800 bg-amber-200/80 hover:bg-amber-300 px-2 py-0.5 rounded transition">Isi 50%</button>
                                     </div>
-                                    <input type="number" id="inputDPAmount" min="0" placeholder="0" oninput="renderReceipt()" class="w-full bg-white border border-amber-300 rounded-lg px-3 py-1.5 text-sm font-mono font-bold text-[#010101] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <input type="number" id="inputDPAmount" min="0" placeholder="0" oninput="renderReceipt()" class="w-full bg-white border border-amber-300 rounded-lg px-3 py-1.5 text-sm num-geist font-bold text-[#010101] focus:outline-none focus:ring-2 focus:ring-amber-500">
                                 </div>
                                 <div class="sm:text-right bg-white px-3.5 py-2 rounded-lg border border-amber-200 shrink-0 flex sm:flex-col justify-between items-center sm:items-end">
                                     <span class="text-xs font-bold text-gray-600 uppercase">Sisa / Kurang</span>
-                                    <span id="labelSisaKurang" class="text-sm font-mono font-extrabold text-red-600">Rp 0</span>
+                                    <span id="labelSisaKurang" class="text-sm num-geist font-extrabold text-red-600">Rp 0</span>
                                 </div>
                             </div>
 
@@ -380,7 +382,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col space-y-3">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col space-y-3">
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500"><i class="fa-solid fa-magnifying-glass"></i></span>
                             <input type="text" id="searchProduct" oninput="filterProducts()" placeholder="Cari layanan atau kode SKU (contoh: Print, PRN-001)..." class="w-full bg-gray-50 border border-gray-300 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
@@ -388,13 +390,13 @@
                         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="categoryTabs"></div>
                     </div>
 
-                    <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
+                    <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
                 </div>
 
                 <!-- Preview Struk A6 -->
-                <div class="w-full lg:w-fit lg:shrink-0 flex flex-col lg:sticky lg:top-20">
+                <div class="w-full lg:w-fit lg:shrink-0 flex flex-col lg:sticky lg:top-[66px] self-start">
                     <div class="bg-slate-200 rounded-xl shadow-lg border border-gray-300 overflow-hidden flex flex-col">
-                        <div class="bg-brand text-white px-4 py-2.5 flex justify-between items-center text-xs sm:text-sm font-semibold gap-2">
+                        <div class="bg-brand text-white px-4 py-2.5 flex justify-between items-center text-sm font-semibold gap-2">
                             <span class="flex items-center"><i class="fa-solid fa-receipt mr-2"></i> Preview Struk / Nota</span>
                             <button onclick="simpanTransaksiKeRiwayat(true)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-md text-xs transition flex items-center gap-1 shadow-xs">
                                 <i class="fa-solid fa-floppy-disk"></i> Simpan Nota
@@ -414,8 +416,8 @@
                                     </div>
                                     <div style="margin-top: -5px !important;" class="w-5/12 text-[7.5pt] font-normal space-y-1">
                                         <div class="flex items-end leading-none"><span class="w-12">a.n.</span><span class="mr-1">:</span><span id="previewAN" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block font-extrabold truncate"></span></div>
-                                        <div class="flex items-end leading-none"><span class="w-12">No. WA</span><span class="mr-1">:</span><span id="previewWA" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block font-mono truncate"></span></div>
-                                        <div class="flex items-end leading-none"><span class="w-12">Tanggal</span><span class="mr-1">:</span><span id="previewTgl" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block font-mono truncate"></span></div>
+                                        <div class="flex items-end leading-none"><span class="w-12">No. WA</span><span class="mr-1">:</span><span id="previewWA" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate"></span></div>
+                                        <div class="flex items-end leading-none"><span class="w-12">Tanggal</span><span class="mr-1">:</span><span id="previewTgl" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate"></span></div>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between border-t border-b border-[#010101] py-0.5 px-1.5 mt-1 text-[8pt] font-extrabold bg-gray-100">
@@ -431,18 +433,18 @@
                                 <div class="mt-1.5 space-y-1">
                                     <div class="flex justify-between items-center">
                                         <div id="previewStatusBadge" class="border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100">STATUS: LUNAS</div>
-                                        <div class="flex items-center"><span class="font-extrabold text-[9pt] mr-2">TOTAL</span><div class="border border-[#010101] rounded px-2 py-0.5 text-[9.5pt] font-mono font-extrabold min-w-[90px] text-right bg-gray-50" id="previewTotal">0</div></div>
+                                        <div class="flex items-center"><span class="font-extrabold text-[9pt] mr-2">TOTAL</span><div class="border border-[#010101] rounded px-2 py-0.5 text-[9.5pt] num-geist font-extrabold min-w-[90px] text-right bg-gray-50" id="previewTotal">0</div></div>
                                     </div>
                                     <div id="previewDPBox" class="hidden border border-[#010101] rounded px-2 py-1 bg-gray-50 text-[7.5pt] font-extrabold space-y-0.5">
-                                        <div class="flex justify-between"><span>DP / DIBAYAR</span><span id="previewDPPaid" class="font-mono">0</span></div>
-                                        <div class="flex justify-between border-t border-dotted border-[#010101] pt-0.5"><span>SISA / KURANG</span><span id="previewDPRemaining" class="font-mono">0</span></div>
+                                        <div class="flex justify-between"><span>DP / DIBAYAR</span><span id="previewDPPaid" class="num-geist">0</span></div>
+                                        <div class="flex justify-between border-t border-dotted border-[#010101] pt-0.5"><span>SISA / KURANG</span><span id="previewDPRemaining" class="num-geist">0</span></div>
                                     </div>
                                 </div>
                                 <div class="mt-2 space-y-1.5">
                                     <div class="bg-[#010101] text-white text-center py-0.5 text-[7.35pt] font-extrabold tracking-wider uppercase rounded-sm">Pesanan yang sudah disetujui tidak dapat dikembalikan</div>
                                     <div class="border border-[#010101] rounded-md py-0.5 px-2 flex items-center justify-between text-[7.5pt] font-extrabold">
                                         <span>LAYANAN ONLINE 24 JAM VIA WA</span>
-                                        <div class="flex items-center gap-1 text-[9pt] font-mono"><i class="fa-brands fa-whatsapp text-[11pt]"></i><span>0851 1131 1421</span></div>
+                                        <div class="flex items-center gap-1 text-[9pt] num-geist"><i class="fa-brands fa-whatsapp text-[11pt]"></i><span>0851 1131 1421</span></div>
                                     </div>
                                     <div class="flex justify-between items-center text-[7pt] font-bold pt-0.5 px-0.5">
                                         <div class="flex items-center gap-1"><i class="fa-regular fa-envelope"></i><span>sohadstudio@gmail.com</span></div>
@@ -453,7 +455,7 @@
                             </div>
                         </div>
 
-                        <div class="bg-slate-300/70 px-4 py-2.5 border-t border-gray-300 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                        <div class="bg-slate-300/70 px-4 py-2.5 border-t border-gray-300 flex items-center justify-between gap-2 text-sm">
                             <button onclick="simpanDanBaru()" class="flex-1 bg-brand hover:bg-gray-800 text-white font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs">
                                 <i class="fa-solid fa-check-double text-emerald-400"></i> Simpan & Transaksi Baru
                             </button>
@@ -469,26 +471,26 @@
                 <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Pesanan Online</h2>
-                        <p class="text-xs sm:text-sm text-gray-600">Website, WhatsApp, Shopee, TikTok Shop, dan Lazada.</p>
+                        <p class="text-sm text-gray-600">Website, WhatsApp, Shopee, TikTok Shop, dan Lazada.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="onlineChannelFilter" onchange="renderOnlineView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold">
-                            <option value="ALL">Semua Channel Online</option>
+                        <select id="onlineChannelFilter" onchange="renderOnlineView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
+                            <option value="ALL">Semua Sumber Online</option>
                             <option value="Website">Website</option>
                             <option value="WhatsApp">WhatsApp</option>
                             <option value="Shopee">Shopee</option>
                             <option value="TikTok Shop">TikTok Shop</option>
                             <option value="Lazada">Lazada</option>
                         </select>
-                        <input type="text" id="onlineSearchInput" oninput="renderOnlineView()" placeholder="Cari nomor pesanan, resi, nama..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
+                        <input type="text" id="onlineSearchInput" oninput="renderOnlineView()" placeholder="Cari nomor pesanan, resi, nama..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     </div>
                 </div>
                 <div id="onlineSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
                 <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-x-auto">
-                    <table class="w-full text-left text-xs sm:text-sm">
+                    <table class="w-full text-left text-sm">
                         <thead class="bg-gray-50 text-gray-600 font-bold uppercase border-b border-gray-200">
                             <tr>
-                                <th class="px-4 py-3">Channel</th><th class="px-4 py-3">No. Pesanan</th><th class="px-4 py-3">No. Resi</th>
+                                <th class="px-4 py-3">Sumber</th><th class="px-4 py-3">No. Pesanan</th><th class="px-4 py-3">No. Resi</th>
                                 <th class="px-4 py-3">Penerima & Email</th><th class="px-4 py-3">Progress</th><th class="px-4 py-3 text-right">Total</th><th class="px-4 py-3 text-center">Aksi</th>
                             </tr>
                         </thead>
@@ -503,16 +505,16 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Riwayat Pesanan</h2>
-                            <p class="text-xs sm:text-sm text-gray-600">Klik kartu pesanan untuk membuka popup rincian pesanan.</p>
+                            <p class="text-sm text-gray-600">Klik kartu pesanan untuk membuka popup rincian pesanan.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="exportRiwayatCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm">Export CSV</button>
-                            <button onclick="backupRiwayatJSON()" class="bg-[#010101] hover:bg-gray-800 text-white font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm">Backup JSON</button>
+                            <button onclick="exportRiwayatCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-lg text-sm">Export CSV</button>
+                            <button onclick="backupRiwayatJSON()" class="bg-[#010101] hover:bg-gray-800 text-white font-semibold px-3.5 py-2 rounded-lg text-sm">Backup JSON</button>
                         </div>
                     </div>
                     <div class="flex flex-col md:flex-row gap-2">
-                        <input type="text" id="searchRiwayatInput" oninput="renderRiwayatView()" placeholder="Cari No. Pesanan, Resi, Nama, Email, No. WA..." class="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
-                        <select id="riwayatSourceFilter" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold">
+                        <input type="text" id="searchRiwayatInput" oninput="renderRiwayatView()" placeholder="Cari No. Pesanan, Resi, Nama, Email, No. WA..." class="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <select id="riwayatSourceFilter" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
                             <option value="ALL">Semua Sumber</option>
                             <option value="Langsung Datang di Toko">Langsung Datang</option>
                             <option value="WhatsApp">WhatsApp</option>
@@ -521,14 +523,14 @@
                             <option value="TikTok Shop">TikTok Shop</option>
                             <option value="Lazada">Lazada</option>
                         </select>
-                        <input type="date" id="filterRiwayatDate" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono">
-                        <button onclick="resetFilterRiwayat()" class="bg-gray-200 hover:bg-gray-300 text-[#010101] font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm">Reset</button>
+                        <input type="date" id="filterRiwayatDate" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm num-geist">
+                        <button onclick="resetFilterRiwayat()" class="bg-gray-200 hover:bg-gray-300 text-[#010101] font-semibold px-3.5 py-2 rounded-lg text-sm">Reset</button>
                     </div>
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                        <button type="button" onclick="setRiwayatStatusFilter('ALL', this)" class="riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm">Semua Nota</button>
-                        <button type="button" onclick="setRiwayatStatusFilter('LUNAS', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm">Lunas</button>
-                        <button type="button" onclick="setRiwayatStatusFilter('DP', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-1.5">
-                            Belum Lunas (DP) <span id="tabDPCountBadge" class="bg-red-600 text-white text-xs font-mono px-1.5 rounded-full">0</span>
+                        <button type="button" onclick="setRiwayatStatusFilter('ALL', this)" class="riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-sm">Semua Nota</button>
+                        <button type="button" onclick="setRiwayatStatusFilter('LUNAS', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-sm">Lunas</button>
+                        <button type="button" onclick="setRiwayatStatusFilter('DP', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5">
+                            Belum Lunas (DP) <span id="tabDPCountBadge" class="bg-red-600 text-white text-xs num-geist px-1.5 rounded-full">0</span>
                         </button>
                     </div>
                 </div>
@@ -540,10 +542,10 @@
                 <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Status Pesanan</h2>
-                        <p class="text-xs sm:text-sm text-gray-600">Antri → Diterima → Proses Desain / Cetak → Siap Ambil / Kirim</p>
+                        <p class="text-sm text-gray-600">Antri → Diterima → Proses Desain / Cetak → Siap Ambil / Kirim</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="statusSourceFilter" onchange="renderStatusBoard()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold">
+                        <select id="statusSourceFilter" onchange="renderStatusBoard()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
                             <option value="ALL">Semua Sumber</option>
                             <option value="Langsung Datang di Toko">Langsung Datang</option>
                             <option value="WhatsApp">WhatsApp</option>
@@ -552,7 +554,7 @@
                             <option value="TikTok Shop">TikTok Shop</option>
                             <option value="Lazada">Lazada</option>
                         </select>
-                        <input type="text" id="statusSearchInput" oninput="renderStatusBoard()" placeholder="Cari nomor pesanan, nama, layanan..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
+                        <input type="text" id="statusSearchInput" oninput="renderStatusBoard()" placeholder="Cari nomor pesanan, nama, layanan..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     </div>
                 </div>
 
@@ -564,9 +566,9 @@
                     <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                            <h3 class="text-sm sm:text-base font-extrabold text-[#010101]">5. Terkirim / Selesai</h3>
+                            <h3 class="text-base font-extrabold text-[#010101]">5. Terkirim / Selesai</h3>
                         </div>
-                        <span id="completedCountBadge" class="bg-emerald-100 text-emerald-800 text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+                        <span id="completedCountBadge" class="bg-emerald-100 text-emerald-800 text-xs num-geist font-extrabold px-2.5 py-0.5 rounded-full">0</span>
                     </div>
                     <div id="completedOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
                 </div>
@@ -581,7 +583,7 @@
             <div class="px-5 py-3.5 bg-[#010101] text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-receipt text-emerald-400"></i>
-                    <span class="font-extrabold text-sm sm:text-base">Rincian Pesanan</span>
+                    <span class="font-extrabold text-base">Rincian Pesanan</span>
                 </div>
                 <button type="button" onclick="closeRiwayatModal()" class="text-gray-300 hover:text-white p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -1073,23 +1075,23 @@
                 const sisaStok = hasStockInfo ? product.stock : null;
                 const isOutOfStock = hasStockInfo && sisaStok <= 0;
                 const isMaxReached = hasStockInfo && qty >= sisaStok;
-                let stockBadgeHtml = isJasa ? `<span class="bg-indigo-50 text-indigo-700 border border-indigo-200 font-extrabold text-[11px] px-2 py-0.5 rounded">Unlimited</span>`
-                    : hasStockInfo ? (sisaStok <= 0 ? `<span class="bg-red-100 text-red-700 font-extrabold text-[11px] px-2 py-0.5 rounded">Habis (0)</span>`
-                    : `<span class="bg-emerald-50 text-emerald-700 font-bold text-[11px] px-2 py-0.5 rounded">Stok: ${sisaStok}</span>`) : '';
+                let stockBadgeHtml = isJasa ? `<span class="bg-indigo-50 text-indigo-700 border border-indigo-200 font-extrabold text-xs px-2 py-0.5 rounded">Unlimited</span>`
+                    : hasStockInfo ? (sisaStok <= 0 ? `<span class="bg-red-100 text-red-700 font-extrabold text-xs px-2 py-0.5 rounded">Habis (0)</span>`
+                    : `<span class="bg-emerald-50 text-emerald-700 num-geist font-bold text-xs px-2 py-0.5 rounded">Stok: ${sisaStok}</span>`) : '';
                 const card = document.createElement('div');
                 card.className = `bg-white rounded-xl shadow-sm border p-3.5 flex flex-col justify-between transition select-none ${isOutOfStock ? 'opacity-60 border-red-200 cursor-not-allowed' : 'hover:shadow-md cursor-pointer'} ${qty > 0 ? 'border-brand bg-slate-50' : 'border-gray-200'}`;
                 card.onclick = () => { if (!isOutOfStock) changeQty(prodKey, 1); };
                 const safeIdArg = `'${prodKey.replace(/'/g, "\\'")}'`;
                 card.innerHTML = `
                     <div>
-                        <div class="flex items-center justify-between gap-1 mb-1.5 flex-wrap"><span class="inline-block bg-[#010101] text-white font-bold text-[10px] px-2 py-0.5 rounded uppercase">${product.category}</span>${stockBadgeHtml}</div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5 flex-wrap"><span class="inline-block bg-[#010101] text-white font-bold text-[11px] px-2 py-0.5 rounded uppercase">${product.category}</span>${stockBadgeHtml}</div>
                         <div class="text-xs font-mono font-bold text-gray-500 mb-0.5">${skuLabel}</div>
                         <h4 class="font-bold text-sm text-[#010101] mb-1 leading-snug">${product.name}</h4>
-                        <p class="text-[#010101] font-mono font-extrabold text-sm">${product.price > 0 ? 'Rp ' + product.price.toLocaleString('id-ID') : 'Harga Custom'}</p>
+                        <p class="text-[#010101] num-geist font-extrabold text-sm">${product.price > 0 ? 'Rp ' + product.price.toLocaleString('id-ID') : 'Harga Custom'}</p>
                     </div>
                     <div class="mt-3 flex items-center justify-between bg-gray-50 p-1 rounded-lg border border-gray-200 gap-1" onclick="event.stopPropagation()">
                         <button onmousedown="startHoldQty(${safeIdArg}, -1, event)" onmouseup="stopHoldQty()" onmouseleave="stopHoldQty()" ontouchstart="startHoldQty(${safeIdArg}, -1, event)" ontouchend="stopHoldQty()" class="w-7 h-7 shrink-0 bg-white hover:bg-gray-200 border border-gray-300 rounded-md font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-minus"></i></button>
-                        <input type="number" min="0" value="${qty}" ${isOutOfStock ? 'disabled' : ''} onfocus="this.select()" onchange="setExactQty(${safeIdArg}, this.value)" onkeydown="if(event.key==='Enter'){ this.blur(); }" class="w-full min-w-0 text-center font-mono font-extrabold text-sm bg-transparent border-0 focus:outline-none focus:bg-white rounded py-0.5" />
+                        <input type="number" min="0" value="${qty}" ${isOutOfStock ? 'disabled' : ''} onfocus="this.select()" onchange="setExactQty(${safeIdArg}, this.value)" onkeydown="if(event.key==='Enter'){ this.blur(); }" class="w-full min-w-0 text-center num-geist font-extrabold text-sm bg-transparent border-0 focus:outline-none focus:bg-white rounded py-0.5" />
                         <button onmousedown="if(!this.disabled) startHoldQty(${safeIdArg}, 1, event)" onmouseup="stopHoldQty()" onmouseleave="stopHoldQty()" ontouchstart="if(!this.disabled) startHoldQty(${safeIdArg}, 1, event)" ontouchend="stopHoldQty()" ${isMaxReached ? 'disabled' : ''} class="w-7 h-7 shrink-0 ${isMaxReached ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-brand text-white hover:bg-gray-800'} rounded-md font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-plus"></i></button>
                     </div>`;
                 grid.appendChild(card);
@@ -1154,7 +1156,7 @@
                 grandTotal += jumlah;
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 group';
-                tr.innerHTML = `<td class="text-center font-mono">${item.qty}</td><td><div class="flex justify-between items-center"><span>${item.name}</span><button onclick="removeCartItem('${key}')" class="no-print-in-receipt text-red-500 text-[9px] hidden group-hover:inline-block ml-1"><i class="fa-solid fa-xmark"></i></button></div></td><td class="text-right font-mono">${item.price > 0 ? item.price.toLocaleString('id-ID') : ''}</td><td class="text-right font-mono">${jumlah > 0 ? jumlah.toLocaleString('id-ID') : ''}</td>`;
+                tr.innerHTML = `<td class="text-center num-geist">${item.qty}</td><td><div class="flex justify-between items-center"><span>${item.name}</span><button onclick="removeCartItem('${key}')" class="no-print-in-receipt text-red-500 text-[9px] hidden group-hover:inline-block ml-1"><i class="fa-solid fa-xmark"></i></button></div></td><td class="text-right num-geist">${item.price > 0 ? item.price.toLocaleString('id-ID') : ''}</td><td class="text-right num-geist">${jumlah > 0 ? jumlah.toLocaleString('id-ID') : ''}</td>`;
                 tbody.appendChild(tr);
             }
             const paySummary = getPaymentSummary(grandTotal);
@@ -1337,17 +1339,11 @@
         }
 
         function updateNavBadges() {
-            const totalCount = salesHistory.length;
-            const onlineCount = salesHistory.filter(tx => isOnlineSource(tx.source)).length;
             const antriCount = salesHistory.filter(tx => normalizeOrderStage(tx.orderStage) === 'Antri').length;
             const dpCount = salesHistory.filter(tx => tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0).length;
 
-            const navR = document.getElementById('badgeNavRiwayatCount');
-            const navO = document.getElementById('badgeOnlineCount');
             const navA = document.getElementById('badgeAntriCount');
             const tabDP = document.getElementById('tabDPCountBadge');
-            if (navR) navR.innerText = totalCount;
-            if (navO) navO.innerText = onlineCount;
             if (navA) navA.innerText = antriCount;
             if (tabDP) tabDP.innerText = dpCount;
         }
@@ -1377,8 +1373,8 @@
             const channels = ['Website', 'WhatsApp', 'Shopee', 'TikTok Shop', 'Lazada'];
             summaryCards.innerHTML = channels.map(ch => {
                 const cnt = onlineList.filter(tx => tx.source === ch).length;
-                return `<div class="bg-white p-3.5 rounded-xl border border-gray-200"><div class="text-xs font-bold text-gray-600 uppercase">${ch}</div><div class="text-2xl font-mono font-extrabold text-[#010101] mt-1">${cnt}</div></div>`;
-            }).join('') + `<div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200"><div class="text-xs font-bold text-blue-700 uppercase">Total Online</div><div class="text-2xl font-mono font-extrabold text-blue-900 mt-1">${onlineList.length}</div></div>`;
+                return `<div class="bg-white p-3.5 rounded-xl border border-gray-200"><div class="text-xs font-bold text-gray-600 uppercase">${ch}</div><div class="text-2xl num-geist font-extrabold text-[#010101] mt-1">${cnt}</div></div>`;
+            }).join('') + `<div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200"><div class="text-xs font-bold text-blue-700 uppercase">Total Online</div><div class="text-2xl num-geist font-extrabold text-blue-900 mt-1">${onlineList.length}</div></div>`;
 
             const filtered = onlineList.filter(tx => {
                 const matchCh = channelFilter === 'ALL' || tx.source === channelFilter;
@@ -1402,7 +1398,7 @@
                             ${ORDER_STAGES.map(st => `<option value="${st}" ${normalizeOrderStage(tx.orderStage) === st ? 'selected' : ''}>${st}</option>`).join('')}
                         </select>
                     </td>
-                    <td class="px-4 py-3 text-right font-mono font-extrabold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</td>
+                    <td class="px-4 py-3 text-right num-geist font-extrabold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</td>
                     <td class="px-4 py-3 text-center"><button onclick="muatNotaKeKasir('${tx.id}', false)" class="bg-brand text-white px-3 py-1 rounded text-xs font-bold">Buka</button></td>
                 </tr>
             `).join('');
@@ -1410,8 +1406,8 @@
 
         function setRiwayatStatusFilter(status, btnEl) {
             riwayatStatusFilter = status;
-            document.querySelectorAll('.riwayat-status-tab').forEach(btn => btn.className = 'riwayat-status-tab bg-white border border-gray-300 text-[#010101] hover:bg-gray-100 font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-1.5');
-            btnEl.className = 'riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-1.5';
+            document.querySelectorAll('.riwayat-status-tab').forEach(btn => btn.className = 'riwayat-status-tab bg-white border border-gray-300 text-[#010101] hover:bg-gray-100 font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5');
+            btnEl.className = 'riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5';
             renderRiwayatView();
         }
 
@@ -1450,13 +1446,13 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-[#010101] text-white">${tx.id}</span>
-                                <span class="text-xs font-mono text-gray-600">${tx.dateStr}</span>
+                                <span class="text-xs num-geist text-gray-600">${tx.dateStr}</span>
                             </div>
-                            <div class="text-sm font-mono font-extrabold text-emerald-700 shrink-0">Rp ${tx.total.toLocaleString('id-ID')}</div>
+                            <div class="text-sm num-geist font-extrabold text-emerald-700 shrink-0">Rp ${tx.total.toLocaleString('id-ID')}</div>
                         </div>
                         <div>
                             <h4 class="font-extrabold text-sm text-[#010101] truncate">${tx.customerName}</h4>
-                            <p class="text-xs text-gray-600 truncate">${tx.customerPhone}${tx.customerEmail ? ` • ${tx.customerEmail}` : ''}</p>
+                            <p class="text-xs text-gray-600 truncate"><span class="num-geist">${tx.customerPhone}</span>${tx.customerEmail ? ` • ${tx.customerEmail}` : ''}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 pt-1">
                             <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded-full">${tx.source || 'Langsung Datang di Toko'}</span>
@@ -1473,22 +1469,22 @@
             const tx = salesHistory.find(item => item.id === id);
             if (!tx) return;
             const rowsHtml = tx.items.map(item => `
-                <tr class="border-b border-gray-200 text-xs sm:text-sm">
-                    <td class="py-2 text-center font-mono font-bold">${item.qty}</td>
+                <tr class="border-b border-gray-200 text-sm">
+                    <td class="py-2 text-center num-geist font-bold">${item.qty}</td>
                     <td class="py-2 font-semibold">${item.name}</td>
-                    <td class="py-2 text-right font-mono">${item.price.toLocaleString('id-ID')}</td>
-                    <td class="py-2 text-right font-mono font-bold">${(item.qty * item.price).toLocaleString('id-ID')}</td>
+                    <td class="py-2 text-right num-geist">${item.price.toLocaleString('id-ID')}</td>
+                    <td class="py-2 text-right num-geist font-bold">${(item.qty * item.price).toLocaleString('id-ID')}</td>
                 </tr>
             `).join('');
 
             document.getElementById('riwayatModalBody').innerHTML = `
-                <div class="bg-white p-4 rounded-xl border border-gray-200 text-xs sm:text-sm space-y-2">
+                <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-2">
                     <div class="flex justify-between font-extrabold">
                         <span class="font-mono text-[#010101]">${tx.id}</span>
-                        <span class="font-mono text-gray-600">${tx.dateStr}</span>
+                        <span class="num-geist text-gray-600">${tx.dateStr}</span>
                     </div>
                     <div><b>Pelanggan:</b> ${tx.customerName}</div>
-                    <div><b>No. WA:</b> <span class="font-mono">${tx.customerPhone}</span></div>
+                    <div><b>No. WA:</b> <span class="num-geist">${tx.customerPhone}</span></div>
                     ${tx.customerEmail ? `<div><b>Email:</b> ${tx.customerEmail}</div>` : ''}
                     <div><b>Sumber:</b> ${tx.source || 'Langsung Datang di Toko'}</div>
                     ${tx.orderId ? `<div><b>No. Pesanan:</b> <span class="font-mono">${tx.orderId}</span></div>` : ''}
@@ -1496,7 +1492,7 @@
                     ${tx.buyerNote ? `<div><b>Catatan Pembeli:</b> ${tx.buyerNote}</div>` : ''}
                     <div class="pt-1">
                         <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Progress Status Pesanan</label>
-                        <select onchange="updateOrderStage('${tx.id}', this.value)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold bg-gray-50">
+                        <select onchange="updateOrderStage('${tx.id}', this.value)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold bg-gray-50">
                             ${ORDER_STAGES.map(st => `<option value="${st}" ${normalizeOrderStage(tx.orderStage) === st ? 'selected' : ''}>${st}</option>`).join('')}
                         </select>
                     </div>
@@ -1506,14 +1502,14 @@
                         <thead><tr class="text-xs uppercase text-gray-600 border-b"><th class="py-1.5">Qty</th><th class="py-1.5 text-left">Item</th><th class="py-1.5 text-right">Harga</th><th class="py-1.5 text-right">Jumlah</th></tr></thead>
                         <tbody>${rowsHtml}</tbody>
                     </table>
-                    <div class="mt-3 pt-2.5 border-t flex justify-between font-extrabold text-sm sm:text-base text-emerald-700">
-                        <span>TOTAL</span><span class="font-mono">Rp ${tx.total.toLocaleString('id-ID')}</span>
+                    <div class="mt-3 pt-2.5 border-t flex justify-between font-extrabold text-base text-emerald-700">
+                        <span>TOTAL</span><span class="num-geist">Rp ${tx.total.toLocaleString('id-ID')}</span>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button onclick="closeRiwayatModal(); muatNotaKeKasir('${tx.id}', true)" class="col-span-2 bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-lg text-xs sm:text-sm">Muat & Cetak Ulang</button>
-                    <button onclick="copyRiwayatText('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-xs sm:text-sm">Copy Teks WA</button>
-                    <button onclick="hapusRiwayatNota('${tx.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2.5 rounded-lg text-xs sm:text-sm">Hapus</button>
+                    <button onclick="closeRiwayatModal(); muatNotaKeKasir('${tx.id}', true)" class="col-span-2 bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-lg text-sm">Muat & Cetak Ulang</button>
+                    <button onclick="copyRiwayatText('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm">Copy Teks WA</button>
+                    <button onclick="hapusRiwayatNota('${tx.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2.5 rounded-lg text-sm">Hapus</button>
                 </div>
             `;
             const modal = document.getElementById('riwayatModal');
@@ -1545,18 +1541,18 @@
                 return `
                     <div class="bg-white rounded-xl border border-gray-200 p-3.5 flex flex-col gap-2.5 min-h-[380px] shadow-2xs">
                         <div class="flex items-center justify-between border-b border-gray-100 pb-2">
-                            <span class="text-xs sm:text-sm font-extrabold text-[#010101]">${sIdx + 1}. ${stage}</span>
-                            <span class="bg-gray-100 text-[#010101] text-xs font-mono font-extrabold px-2 py-0.5 rounded-full">${cards.length}</span>
+                            <span class="text-sm font-extrabold text-[#010101]">${sIdx + 1}. ${stage}</span>
+                            <span class="bg-gray-100 text-[#010101] text-xs num-geist font-extrabold px-2 py-0.5 rounded-full">${cards.length}</span>
                         </div>
                         <div class="space-y-2.5 flex-1">
                             ${cards.length === 0 ? `<div class="text-xs text-gray-400 text-center py-10">Tidak ada pesanan</div>` : cards.map(tx => `
                                 <div class="border border-gray-200 rounded-lg p-3 bg-slate-50/70 space-y-1.5">
                                     <div class="flex items-center justify-between gap-1">
                                         <span class="text-xs font-mono font-bold text-gray-700">${tx.id}</span>
-                                        <span class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">${tx.source || 'Kasir'}</span>
+                                        <span class="text-xs font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">${tx.source || 'Kasir'}</span>
                                     </div>
                                     <div class="text-sm font-extrabold text-[#010101] truncate">${tx.customerName}</div>
-                                    <div class="text-xs font-mono font-bold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
+                                    <div class="text-sm num-geist font-bold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
                                     <div class="flex items-center gap-1.5 pt-1">
                                         <select onchange="updateOrderStage('${tx.id}', this.value)" class="flex-1 text-xs border border-gray-300 rounded px-2 py-1 bg-white font-semibold">
                                             ${ORDER_STAGES.map(st => `<option value="${st}" ${st === stage ? 'selected' : ''}>${st}</option>`).join('')}
@@ -1580,10 +1576,10 @@
                     <div class="border border-emerald-200 rounded-lg p-3 bg-emerald-50/40 space-y-1.5">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-xs font-mono font-bold text-gray-800">${tx.id}</span>
-                            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">${tx.source || 'Kasir'}</span>
+                            <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">${tx.source || 'Kasir'}</span>
                         </div>
                         <div class="text-sm font-extrabold text-[#010101] truncate">${tx.customerName}</div>
-                        <div class="text-xs font-mono font-bold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
+                        <div class="text-sm num-geist font-bold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
                         <div class="pt-1">
                             <select onchange="updateOrderStage('${tx.id}', this.value)" class="w-full text-xs border border-gray-300 rounded px-2 py-1 bg-white font-semibold">
                                 ${ORDER_STAGES.map(st => `<option value="${st}" ${st === COMPLETED_ORDER_STAGE ? 'selected' : ''}>${st}</option>`).join('')}
@@ -1718,7 +1714,7 @@
             document.getElementById('statTopProductQty').innerText = sorted[0] ? `${sorted[0].qty} item • Rp ${sorted[0].revenue.toLocaleString('id-ID')}` : '0 item • Rp 0';
 
             document.getElementById('topProductsTableBody').innerHTML = sorted.length
-                ? sorted.slice(0, 10).map((p, idx) => `<tr><td class="px-4 py-2.5 text-center font-mono font-bold">${idx+1}</td><td class="px-4 py-2.5 font-bold">${p.name}</td><td class="px-4 py-2.5"><span class="bg-gray-100 text-[#010101] px-2 py-0.5 rounded font-semibold">${p.category}</span></td><td class="px-4 py-2.5 text-center font-mono">${p.qty}</td><td class="px-4 py-2.5 text-right font-mono font-extrabold text-[#010101]">Rp ${p.revenue.toLocaleString('id-ID')}</td></tr>`).join('')
+                ? sorted.slice(0, 10).map((p, idx) => `<tr><td class="px-4 py-2.5 text-center num-geist font-bold">${idx+1}</td><td class="px-4 py-2.5 font-bold">${p.name}</td><td class="px-4 py-2.5"><span class="bg-gray-100 text-[#010101] px-2 py-0.5 rounded font-semibold">${p.category}</span></td><td class="px-4 py-2.5 text-center num-geist">${p.qty}</td><td class="px-4 py-2.5 text-right num-geist font-extrabold text-[#010101]">Rp ${p.revenue.toLocaleString('id-ID')}</td></tr>`).join('')
                 : `<tr><td colspan="5" class="px-4 py-6 text-center text-gray-400">Belum ada data</td></tr>`;
 
             const paidMap = {}, remMap = {};

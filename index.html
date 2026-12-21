@@ -369,6 +369,15 @@
     .riwayat-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
     .riwayat-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px; cursor: pointer; background: var(--surface); box-shadow: var(--shadow-sm); }
     .riwayat-card:hover, .riwayat-card.active { border-color: #141517; background: var(--surface-2); }
+
+    /* Popup Struk Detail Pesanan */
+    .receipt-modal-backdrop { position: fixed; inset: 0; background: rgba(17, 19, 21, 0.65); backdrop-filter: blur(3px); display: none; place-items: center; padding: 16px; z-index: 80; }
+    .receipt-modal-backdrop.open { display: grid; }
+    .receipt-modal { width: 100%; max-width: 440px; max-height: 94vh; overflow-y: auto; background: #141517; color: #ffffff; border: 1px solid #2b2e35; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+    .receipt-modal-head { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #262930; }
+    .receipt-modal-body { background: #e5e7eb; padding: 14px; display: flex; justify-content: center; overflow-x: auto; }
+    .receipt-modal-foot { padding: 12px 16px; background: var(--surface); display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
     .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 19, 21, 0.55); backdrop-filter: blur(2px); display: none; place-items: center; padding: 14px; z-index: 60; }
     .modal-backdrop.open { display: grid; }
     .modal { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-md); }
@@ -2462,6 +2471,102 @@
       showToast(`Status ${orderId} → ${KANBAN_STAGES[nextIdx].key}`);
     }
 
+
+    function parseOrderItemSummary(summary, fallbackTotal) {
+      if (!summary) return [{ qty: 1, name: 'Pesanan', price: Number(fallbackTotal || 0), subtotal: Number(fallbackTotal || 0) }];
+      const parts = String(summary).split(',').map(s => s.trim()).filter(Boolean);
+      return parts.map(part => {
+        const m = part.match(/^(.*?)\s*\((\d+)x\)$/i);
+        const name = m ? m[1].trim() : part;
+        const qty = m ? Math.max(1, parseInt(m[2], 10)) : 1;
+        return { qty, name, price: 0, subtotal: 0 };
+      });
+    }
+
+    function openOrderReceiptModal(orderId) {
+      const order = panelState.orders.find(o => o.id === orderId);
+      const hist = salesHistory.find(h => h.id === orderId);
+      if (!order && !hist) return showToast('Data nota tidak ditemukan.', 'error');
+
+      const total = Number(hist?.total ?? order?.total ?? 0);
+      const paid = Number(hist?.paidAmount ?? order?.dp ?? total);
+      const rem = Math.max(0, total - paid);
+      const isDP = (hist?.paymentStatus === 'DP' || rem > 0);
+      const items = Array.isArray(hist?.items) && hist.items.length
+        ? hist.items
+        : parseOrderItemSummary(order?.item, total);
+
+      document.getElementById('modalPrevAN').textContent = hist?.customerName || order?.customer || 'Pelanggan';
+      document.getElementById('modalPrevWA').textContent = hist?.customerPhone || order?.wa || '-';
+      document.getElementById('modalPrevTgl').textContent = hist?.dateStr || document.getElementById('inputDate')?.value || '-';
+      document.getElementById('modalPrevInvoiceNo').textContent = orderId;
+
+      const tbody = document.getElementById('modalNotaTableBody');
+      tbody.innerHTML = '';
+      items.forEach(it => {
+        const qty = Number(it.qty || 1);
+        const price = Number(it.price || 0);
+        const sub = Number(it.subtotal ?? (price * qty));
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align:center">${qty}</td>
+          <td>${it.name || '-'}</td>
+          <td style="text-align:right">${price > 0 ? price.toLocaleString('id-ID') : '-'}</td>
+          <td style="text-align:right">${sub > 0 ? sub.toLocaleString('id-ID') : (total === items.length ? total.toLocaleString('id-ID') : '-')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      const minRows = isDP ? 8 : 10;
+      while (tbody.children.length < minRows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td></td><td></td><td></td><td></td>';
+        tbody.appendChild(tr);
+      }
+
+      const badge = document.getElementById('modalPrevStatusBadge');
+      const dpBox = document.getElementById('modalPrevDPBox');
+      if (isDP) {
+        badge.textContent = 'BELUM LUNAS (DP)';
+        badge.style.background = '#010101'; badge.style.color = '#fefefe';
+        dpBox.style.display = 'block';
+        document.getElementById('modalPrevDPPaid').textContent = fmtRp(paid);
+        document.getElementById('modalPrevDPRemaining').textContent = fmtRp(rem);
+      } else {
+        badge.textContent = 'STATUS: LUNAS';
+        badge.style.background = '#f5f5f5'; badge.style.color = '#010101';
+        dpBox.style.display = 'none';
+      }
+      document.getElementById('modalPrevTotal').textContent = total.toLocaleString('id-ID');
+
+      const payload = {
+        id: orderId,
+        customerName: hist?.customerName || order?.customer || '-',
+        customerPhone: hist?.customerPhone || order?.wa || '-',
+        dateStr: hist?.dateStr || '-',
+        deliveryMethod: hist?.deliveryMethod || 'Ambil di Toko',
+        items,
+        total,
+        paymentStatus: isDP ? 'DP' : 'LUNAS',
+        paidAmount: paid,
+        remainingAmount: rem
+      };
+      document.getElementById('modalCopyBtn').onclick = () => {
+        navigator.clipboard?.writeText(formatReceiptTextFromData(payload))
+          .then(() => showToast('Teks struk disalin!'))
+          .catch(() => showToast('Gagal menyalin teks.', 'error'));
+      };
+      document.getElementById('modalPrintBtn').onclick = () => {
+        if (hist) muatNotaKeKasir(orderId, true);
+        else window.print();
+      };
+
+      document.getElementById('orderReceiptModal').classList.add('open');
+    }
+
+    function closeOrderReceiptModal() {
+      document.getElementById('orderReceiptModal').classList.remove('open');
+    }
+
     function renderOrders() {
       const q = (document.getElementById('orderSearch')?.value || '').toLowerCase();
       const ch = document.getElementById('orderChannelFilter')?.value || '';
@@ -2494,10 +2599,9 @@
                   : `<span class="kanban-pill-date">${o.channel || 'Kasir'}</span>`}
               </div>
               <div class="kanban-customer">${o.customer || 'Pelanggan'}</div>
-              <div class="kanban-item">${o.item || '-'}</div>
               <div class="kanban-pay-row">
                 <span style="color:${sisa > 0 ? '#dc2626' : '#059669'}">${sisa > 0 ? 'Sisa ' + fmtRp(sisa) : 'Lunas'}</span>
-                <a class="kanban-detail-link" onclick="switchView('riwayat')">Detail</a>
+                <a class="kanban-detail-link" onclick="openOrderReceiptModal('${o.id}')">Detail</a>
               </div>
               <div class="kanban-actions">
                 <select class="select" style="padding:5px 8px;font-size:11.5px;flex:1" onchange="const i=panelState.orders.findIndex(x=>x.id==='${o.id}');if(i!==-1){panelState.orders[i].status=this.value;savePanelState();renderOrders();}">
@@ -3285,7 +3389,74 @@
         const old = document.getElementById('cf-print-frame'); if (old) old.remove();
         const frame = document.createElement('iframe'); frame.id = 'cf-print-frame'; frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(frame);
         const doc = frame.contentWindow.document;
-        doc.write(`<!DOCTYPE html><html><head><style>@page{size:${cfState.paperWidthMm}mm ${cfState.paperHeightMm}mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact}.sheet{position:relative;width:${cfState.paperWidthMm}mm;height:${cfState.paperHeightMm}mm;page-break-after:always;overflow:hidden}.slot{position:absolute}.inner{position:absolute;overflow:hidden}.inner img{position:absolute;top:50%;left:50%;transform-origin:center;max-width:none;max-height:none}.cm{position:absolute;width:2.2mm;height:2.2mm}.tl{top:0;left:0;border-top:.4mm solid #141414;border-left:.4mm solid #141414}.tr{top:0;right:0;border-top:.4mm solid #141414;border-right:.4mm solid #141414}.bl{bottom:0;left:0;border-bottom:.4mm solid #141414;border-left:.4mm solid #141414}.br{bottom:0;right:0;border-bottom:.4mm solid #141414;border-right:.4mm solid #141414}</style></head><body>${sheets}</body></html>`);
+        doc.write(`<!DOCTYPE html><html><head><style>@page{size:${cfState.paperWidthMm}mm ${cfState.paperHeightMm}mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact}.sheet{position:relative;width:${cfState.paperWidthMm}mm;height:${cfState.paperHeightMm}mm;page-break-after:always;overflow:hidden}.slot{position:absolute}.inner{position:absolute;overflow:hidden}.inner img{position:absolute;top:50%;left:50%;transform-origin:center;max-width:none;max-height:none}.cm{position:absolute;width:2.2mm;height:2.2mm}.tl{top:0;left:0;border-top:.4mm solid #141414;border-left:.4mm solid #141414}.tr{top:0;right:0;border-top:.4mm solid #141414;border-right:.4mm solid #141414}.bl{bottom:0;left:0;border-bottom:.4mm solid #141414;border-left:.4mm solid #141414}.br{bottom:0;right:0;border-bottom:.4mm solid #141414;border-right:.4mm solid #141414}</style></head><body>${sheets}
+  <!-- MODAL POPUP STRUK DETAIL PESANAN -->
+  <div class="receipt-modal-backdrop" id="orderReceiptModal" onclick="if(event.target.id==='orderReceiptModal') closeOrderReceiptModal()">
+    <div class="receipt-modal" onclick="event.stopPropagation()">
+      <div class="receipt-modal-head">
+        <span style="font-weight:700;font-size:13px"><i class="fa-solid fa-receipt"></i> Detail Struk Pesanan</span>
+        <button type="button" class="btn btn-sm" onclick="closeOrderReceiptModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="receipt-modal-body">
+        <div class="nota-sohad" id="modalNotaA6">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:6px;gap:6px">
+            <div style="width:58%">
+              <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Sohad Studio" style="height:36px;width:auto;max-width:100%;object-fit:contain;display:block" />
+            </div>
+            <div style="width:42%;font-size:7.2pt;line-height:1.45">
+              <div style="display:flex"><span style="width:40px">a.n.</span><span>: </span><span id="modalPrevAN" style="border-bottom:1px dotted #010101;flex:1;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+              <div style="display:flex"><span style="width:40px">No. WA</span><span>: </span><span id="modalPrevWA" style="border-bottom:1px dotted #010101;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+              <div style="display:flex"><span style="width:40px">Tanggal</span><span>: </span><span id="modalPrevTgl" style="border-bottom:1px dotted #010101;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #010101;border-bottom:1px solid #010101;padding:3px 4px;font-size:7.5pt;font-weight:700;background:#f5f5f5">
+            <span>NO. INVOICE / NOTA</span>
+            <span class="invoice-code" id="modalPrevInvoiceNo">-</span>
+          </div>
+          <table class="table-sohad">
+            <thead>
+              <tr>
+                <th style="width:10%">QTY</th>
+                <th style="width:50%">KETERANGAN</th>
+                <th style="width:20%">HARGA</th>
+                <th style="width:20%">JUMLAH</th>
+              </tr>
+            </thead>
+            <tbody id="modalNotaTableBody"></tbody>
+          </table>
+          <div style="margin-top:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div id="modalPrevStatusBadge" style="border:1px solid #010101;padding:2px 7px;font-size:7.5pt;font-weight:700;background:#f5f5f5">STATUS: LUNAS</div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="font-weight:700;font-size:9pt">TOTAL</span>
+                <div id="modalPrevTotal" class="font-code" style="border:1px solid #010101;padding:2px 8px;font-size:9.5pt;font-weight:700;min-width:90px;text-align:right;background:#f5f5f5">0</div>
+              </div>
+            </div>
+            <div id="modalPrevDPBox" style="display:none;border:1px solid #010101;padding:4px 7px;margin-top:4px;font-size:7.5pt;font-weight:700;background:#f5f5f5">
+              <div style="display:flex;justify-content:space-between"><span>DP / DIBAYAR</span><span id="modalPrevDPPaid" class="font-code">0</span></div>
+              <div style="display:flex;justify-content:space-between;border-top:1px dotted #010101;margin-top:2px;padding-top:2px"><span>SISA / KURANG</span><span id="modalPrevDPRemaining" class="font-code">0</span></div>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <div style="background:#010101;color:#fefefe;text-align:center;padding:3px;font-size:7pt;font-weight:700;text-transform:uppercase">
+              Pesanan yang sudah disetujui tidak dapat dikembalikan
+            </div>
+            <div style="border:1px solid #010101;padding:4px 7px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;font-weight:700">
+              <span>LAYANAN ONLINE 24 JAM VIA WA</span>
+              <span class="font-code" style="font-size:9pt"><i class="fa-brands fa-whatsapp"></i> 0851 1131 1421</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="receipt-modal-foot">
+        <button type="button" class="btn btn-sm" id="modalCopyBtn"><i class="fa-solid fa-copy"></i> Copy Teks</button>
+        <button type="button" class="btn btn-sm btn-primary" id="modalPrintBtn"><i class="fa-solid fa-print"></i> Cetak Struk</button>
+        <button type="button" class="btn btn-sm" onclick="closeOrderReceiptModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+</body></html>`);
         doc.close(); setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
       };
       function cfRenderAll() { cfRenderLayers(); cfRenderPreview(); }

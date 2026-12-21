@@ -3497,16 +3497,21 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     }
 
     function cfImgStyle(layer, wMm, hMm, pxPerMm) {
-      const rot = (layer.rotation || 0) % 360;
-      const r90 = rot === 90 || rot === 270;
-      const boxW = wMm * pxPerMm, boxH = hMm * pxPerMm;
-      const natW = r90 ? layer.naturalHeight : layer.naturalWidth;
-      const natH = r90 ? layer.naturalWidth : layer.naturalHeight;
-      const aspect = natW / natH, bAspect = boxW / boxH;
-      let elW, elH;
-      if (!r90) { elH = aspect > bAspect ? boxH : boxW / aspect; elW = aspect > bAspect ? boxH * aspect : boxW; }
-      else { elW = aspect > bAspect ? boxH : boxW / aspect; elH = aspect > bAspect ? boxH * aspect : boxW; }
-      return `width:${elW}px;height:${elH}px;transform:translate(calc(-50% + ${layer.panX}%),calc(-50% + ${layer.panY}%)) rotate(${rot}deg) scale(${layer.zoom});`;
+  const rot = (layer.rotation || 0) % 360;
+  const r90 = rot === 90 || rot === 270;
+  const boxW = wMm * pxPerMm, boxH = hMm * pxPerMm;
+  const natW = r90 ? layer.naturalHeight : layer.naturalWidth;
+  const natH = r90 ? layer.naturalWidth : layer.naturalHeight;
+  const aspect = natW / natH;
+  const bAspect = boxW / boxH;
+
+  let elW, elH;
+  if (!r90) {
+      if (aspect > bAspect) { elH = boxH; elW = boxH * aspect; }
+      else { elW = boxW; elH = boxW / aspect; }
+    } else {
+      if (aspect > bAspect) { elW = boxH; elH = boxH * aspect; }
+      else { elH = boxW; elW = Math.max(boxW, boxW / aspect); }
     }
 
     window.cfRenderPreview = function () {

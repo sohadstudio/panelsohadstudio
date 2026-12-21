@@ -334,6 +334,7 @@
         <button class="nav-btn" data-view="stock"><span class="nav-btn-left"><i class="fa-solid fa-boxes-stacked fa-fw"></i> Stok Barang</span></button>
         <div class="nav-label">Alat</div>
         <button class="nav-btn" data-view="booklet"><span class="nav-btn-left"><i class="fa-solid fa-book-open fa-fw"></i> Booklet Converter</span></button>
+        <button class="nav-btn" data-view="cetak-foto"><span class="nav-btn-left"><i class="fa-solid fa-images fa-fw"></i> Cetak Foto</span></button>
         <button class="nav-btn" data-view="calc"><span class="nav-btn-left"><i class="fa-solid fa-calculator fa-fw"></i> Kalkulator Percetakan</span></button>
         <button class="nav-btn" data-view="resi"><span class="nav-btn-left"><i class="fa-solid fa-barcode fa-fw"></i> Resi Custom & PDF</span></button>
         <div class="nav-label">Relasi</div>
@@ -1288,6 +1289,7 @@
       orders: 'Status Pesanan',
       stock: 'Stok Barang',
       booklet: 'Booklet Converter',
+      'cetak-foto': 'Cetak Foto',
       calc: 'Kalkulator Percetakan',
       resi: 'Resi Custom & PDF',
       customers: 'Pelanggan'
@@ -1301,16 +1303,17 @@
     document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
 
     function switchView(name) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-      document.getElementById('pageTitle').textContent = titles[name] || 'Sohad Studio Panel';
-      renderAll();
-      if (name === 'dashboard') updateStatistikDashboard();
-      if (name === 'riwayat') {
-        renderRiwayatList();
-        if (salesHistory.length && !selectedRiwayatId) selectRiwayatDetail(salesHistory[0].id);
-      }
-    }
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.getElementById('pageTitle').textContent = titles[name] || 'Sohad Studio Panel';
+  renderAll();
+  if (name === 'dashboard') updateStatistikDashboard();
+  if (name === 'riwayat') {
+    renderRiwayatList();
+    if (salesHistory.length && !selectedRiwayatId) selectRiwayatDetail(salesHistory[0].id);
+  }
+  if (name === 'cetak-foto') initCetakFotoOnce();
+}
 
     function handleGlobalSearch(val) {
       const activeView = document.querySelector('.view.active')?.id?.replace('view-', '') || 'dashboard';
@@ -3010,5 +3013,404 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       bkRender();
     });
   </script>
+  <script>
+  (function () {
+    const CF_UNITS = { mm: 1, cm: 10, in: 25.4 };
+    const CF_PAPERS = {
+      A4: { w: 210, h: 297 },
+      A5: { w: 148, h: 210 },
+      A3: { w: 297, h: 420 },
+      F4: { w: 215, h: 330 },
+      '4R': { w: 102, h: 152 }
+    };
+    const CF_PHOTO_SIZES = [
+      { id: '2x3', name: 'Pas Foto 2×3 cm', w: 20, h: 30 },
+      { id: '3x4', name: 'Pas Foto 3×4 cm', w: 30, h: 40 },
+      { id: '4x6', name: 'Pas Foto 4×6 cm', w: 40, h: 60 },
+      { id: '2R', name: '2R (6 × 9 cm)', w: 60, h: 90 },
+      { id: '3R', name: '3R (8.9 × 12.7 cm)', w: 89, h: 127 },
+      { id: '4R', name: '4R (10.2 × 15.2 cm)', w: 102, h: 152 },
+      { id: '5R', name: '5R (12.7 × 17.8 cm)', w: 127, h: 178 },
+      { id: 'polaroid', name: 'Polaroid (5.4 × 8.6 cm)', w: 54, h: 86 },
+      { id: 'square', name: 'Square (5 × 5 cm)', w: 50, h: 50 },
+      { id: 'custom', name: 'Custom Ukuran...', w: 50, h: 70 }
+    ];
+
+    let cfState = {
+      unit: 'cm',
+      paperPreset: 'A5',
+      paperWidthMm: 148,
+      paperHeightMm: 210,
+      orientation: 'portrait',
+      guides: 'cutter',
+      marginXMm: 10,
+      marginYMm: 10,
+      gapXMm: 2,
+      gapYMm: 2,
+      zoom: 1.0,
+      layers: []
+    };
+
+    let cfDrag = { active: false, layerId: null, startX: 0, startY: 0, panX: 0, panY: 0, w: 1, h: 1 };
+    let cfInitialized = false;
+
+    function cfFromMm(mm) {
+      const v = mm / CF_UNITS[cfState.unit];
+      return cfState.unit === 'mm' ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100;
+    }
+    function cfToMm(v) {
+      const n = parseFloat(v);
+      return isNaN(n) || n < 0 ? 0 : n * CF_UNITS[cfState.unit];
+    }
+    function cfToast(msg) {
+      const el = document.getElementById('cf-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function cfSyncInputs() {
+      document.getElementById('cf-unit-select').value = cfState.unit;
+      document.getElementById('cf-paper-select').value = cfState.paperPreset;
+      document.getElementById('cf-guides-select').value = cfState.guides;
+      document.querySelectorAll('.cf-unit-label').forEach(el => (el.textContent = cfState.unit));
+      document.getElementById('cf-custom-w').value = cfFromMm(cfState.paperWidthMm);
+      document.getElementById('cf-custom-h').value = cfFromMm(cfState.paperHeightMm);
+      document.getElementById('cf-margin-y').value = cfFromMm(cfState.marginYMm);
+      document.getElementById('cf-margin-x').value = cfFromMm(cfState.marginXMm);
+      document.getElementById('cf-gap-x').value = cfFromMm(cfState.gapXMm);
+      document.getElementById('cf-gap-y').value = cfFromMm(cfState.gapYMm);
+      document.getElementById('cf-btn-portrait').classList.toggle('active', cfState.orientation === 'portrait');
+      document.getElementById('cf-btn-landscape').classList.toggle('active', cfState.orientation === 'landscape');
+      document.getElementById('cf-paper-badge').textContent =
+        `${cfFromMm(cfState.paperWidthMm)} × ${cfFromMm(cfState.paperHeightMm)} ${cfState.unit}`;
+    }
+
+    window.cfChangeUnit = function (u) { cfState.unit = u; cfSyncInputs(); cfRenderLayers(); };
+    window.cfChangePaperPreset = function (key) {
+      cfState.paperPreset = key;
+      const box = document.getElementById('cf-custom-paper-box');
+      if (key === 'custom') {
+        box.style.display = 'grid';
+      } else {
+        box.style.display = 'none';
+        const p = CF_PAPERS[key];
+        cfState.paperWidthMm = cfState.orientation === 'portrait' ? p.w : p.h;
+        cfState.paperHeightMm = cfState.orientation === 'portrait' ? p.h : p.w;
+      }
+      cfSyncInputs();
+      cfRenderPreview();
+    };
+    window.cfUpdateCustomPaper = function () {
+      const w = cfToMm(document.getElementById('cf-custom-w').value);
+      const h = cfToMm(document.getElementById('cf-custom-h').value);
+      if (w >= 20 && h >= 20) { cfState.paperWidthMm = w; cfState.paperHeightMm = h; cfSyncInputs(); cfRenderPreview(); }
+    };
+    window.cfSetOrientation = function (o) {
+      if (cfState.orientation === o) return;
+      cfState.orientation = o;
+      [cfState.paperWidthMm, cfState.paperHeightMm] = [cfState.paperHeightMm, cfState.paperWidthMm];
+      cfSyncInputs();
+      cfRenderPreview();
+    };
+    window.cfChangeGuides = function (v) { cfState.guides = v; cfRenderPreview(); };
+    window.cfUpdateMargins = function () {
+      cfState.marginYMm = cfToMm(document.getElementById('cf-margin-y').value);
+      cfState.marginXMm = cfToMm(document.getElementById('cf-margin-x').value);
+      cfState.gapXMm = cfToMm(document.getElementById('cf-gap-x').value);
+      cfState.gapYMm = cfToMm(document.getElementById('cf-gap-y').value);
+      cfRenderPreview();
+    };
+    window.cfTriggerUpload = function () { document.getElementById('cf-file-input').click(); };
+
+    window.cfHandleFiles = function (fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      let done = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const land = img.naturalWidth > img.naturalHeight;
+            cfState.layers.push({
+              id: 'cf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              name: file.name,
+              src: e.target.result,
+              naturalWidth: img.naturalWidth,
+              naturalHeight: img.naturalHeight,
+              presetId: '4x6',
+              widthMm: land ? 60 : 40,
+              heightMm: land ? 40 : 60,
+              copies: 1,
+              rotation: 0,
+              zoom: 1,
+              panX: 0,
+              panY: 0
+            });
+            if (++done === files.length) { cfRenderAll(); cfToast(`${files.length} foto ditambahkan`); }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('cf-file-input').value = '';
+    };
+
+    window.cfUpdatePreset = function (id, presetId) {
+      const l = cfState.layers.find(x => x.id === id);
+      if (!l) return;
+      l.presetId = presetId;
+      if (presetId !== 'custom') {
+        const p = CF_PHOTO_SIZES.find(x => x.id === presetId);
+        if (p) {
+          const land = l.widthMm > l.heightMm;
+          l.widthMm = land && p.w < p.h ? p.h : p.w;
+          l.heightMm = land && p.w < p.h ? p.w : p.h;
+        }
+      }
+      cfRenderAll();
+    };
+    window.cfUpdateSize = function (id, axis, val) {
+      const l = cfState.layers.find(x => x.id === id);
+      const mm = cfToMm(val);
+      if (!l || mm < 5) return;
+      l.presetId = 'custom';
+      if (axis === 'w') l.widthMm = mm; else l.heightMm = mm;
+      cfRenderAll();
+    };
+    window.cfRotateLayer = function (id) {
+      const l = cfState.layers.find(x => x.id === id);
+      if (!l) return;
+      [l.widthMm, l.heightMm] = [l.heightMm, l.widthMm];
+      l.rotation = ((l.rotation || 0) + 90) % 360;
+      l.panX = 0; l.panY = 0;
+      cfRenderAll();
+    };
+    window.cfCopies = function (id, delta, abs) {
+      const l = cfState.layers.find(x => x.id === id);
+      if (!l) return;
+      l.copies = abs ? Math.max(1, Math.min(200, parseInt(delta, 10) || 1)) : Math.max(1, Math.min(200, l.copies + delta));
+      cfRenderAll();
+    };
+    window.cfResetCrop = function (id) {
+      const l = cfState.layers.find(x => x.id === id);
+      if (!l) return;
+      l.zoom = 1; l.panX = 0; l.panY = 0;
+      cfRenderAll();
+    };
+    window.cfRemoveLayer = function (idx) { cfState.layers.splice(idx, 1); cfRenderAll(); };
+    window.cfAutoSort = function () {
+      cfState.layers.sort((a, b) => (b.widthMm * b.heightMm) - (a.widthMm * a.heightMm));
+      cfRenderAll();
+      cfToast('Urutan foto dirapikan');
+    };
+
+    function cfRenderLayers() {
+      const list = document.getElementById('cf-layers-list');
+      const empty = document.getElementById('cf-drop-empty');
+      const compact = document.getElementById('cf-drop-compact');
+      const sortBtn = document.getElementById('cf-btn-sort');
+      document.getElementById('cf-layer-count').textContent = cfState.layers.length;
+      if (!cfState.layers.length) {
+        empty.style.display = 'block'; compact.style.display = 'none'; sortBtn.style.display = 'none'; list.innerHTML = '';
+        return;
+      }
+      empty.style.display = 'none'; compact.style.display = 'block';
+      sortBtn.style.display = cfState.layers.length > 1 ? 'inline-flex' : 'none';
+      list.innerHTML = cfState.layers.map((l, i) => {
+        const opts = CF_PHOTO_SIZES.map(p => `<option value="${p.id}" ${l.presetId === p.id ? 'selected' : ''}>${p.name}</option>`).join('');
+        return `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <img src="${l.src}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;transform:rotate(${l.rotation}deg)" />
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.name}</div>
+                <div style="font-size:11px;color:#64748b">${cfFromMm(l.widthMm)} × ${cfFromMm(l.heightMm)} ${cfState.unit}</div>
+              </div>
+              <button type="button" class="btn btn-xs" onclick="cfRotateLayer('${l.id}')" title="Putar 90°"><i class="fa-solid fa-rotate-right"></i></button>
+              <button type="button" class="btn btn-xs" onclick="cfRemoveLayer(${i})" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 84px;gap:8px">
+              <select class="select" style="padding:5px 8px;font-size:12px" onchange="cfUpdatePreset('${l.id}',this.value)">${opts}</select>
+              <input type="number" min="1" max="200" class="input" style="padding:5px 8px;font-size:12px" value="${l.copies}" onchange="cfCopies('${l.id}',this.value,true)" />
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11px">
+              <span>L</span><input type="number" step="0.1" class="input" style="width:66px;padding:3px 6px" value="${cfFromMm(l.widthMm)}" onchange="cfUpdateSize('${l.id}','w',this.value)" />
+              <span>T</span><input type="number" step="0.1" class="input" style="width:66px;padding:3px 6px" value="${cfFromMm(l.heightMm)}" onchange="cfUpdateSize('${l.id}','h',this.value)" />
+              <button type="button" class="btn btn-xs" style="margin-left:auto" onclick="cfResetCrop('${l.id}')">Reset Crop</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function cfPackPages() {
+      if (!cfState.layers.length) return [];
+      const borderMm = cfState.guides !== 'none' ? 1.5 : 0;
+      const items = [];
+      cfState.layers.forEach((l, idx) => {
+        for (let c = 0; c < l.copies; c++) {
+          items.push({ layer: l, idx, w: l.widthMm + borderMm * 2, h: l.heightMm + borderMm * 2, borderMm });
+        }
+      });
+      const usableW = Math.max(10, cfState.paperWidthMm - cfState.marginXMm * 2);
+      const usableH = Math.max(10, cfState.paperHeightMm - cfState.marginYMm * 2);
+      const pages = [];
+      const newPage = () => ({ placements: [], free: [{ x: 0, y: 0, w: usableW, h: usableH }] });
+
+      items.forEach(item => {
+        const w = Math.min(item.w, usableW), h = Math.min(item.h, usableH);
+        let placed = false;
+        for (const p of pages) {
+          const rect = p.free.find(r => r.w + 0.01 >= w && r.h + 0.01 >= h);
+          if (rect) {
+            const x = rect.x, y = rect.y;
+            p.placements.push({ ...item, w, h, xMm: cfState.marginXMm + x, yMm: cfState.marginYMm + y });
+            const used = { x, y, w: w + cfState.gapXMm, h: h + cfState.gapYMm };
+            const next = [];
+            p.free.forEach(f => {
+              if (used.x >= f.x + f.w || used.x + used.w <= f.x || used.y >= f.y + f.h || used.y + used.h <= f.y) return next.push(f);
+              if (used.y > f.y) next.push({ x: f.x, y: f.y, w: f.w, h: used.y - f.y });
+              if (used.y + used.h < f.y + f.h) next.push({ x: f.x, y: used.y + used.h, w: f.w, h: f.y + f.h - (used.y + used.h) });
+              if (used.x > f.x) next.push({ x: f.x, y: f.y, w: used.x - f.x, h: f.h });
+              if (used.x + used.w < f.x + f.w) next.push({ x: used.x + used.w, y: f.y, w: f.x + f.w - (used.x + used.w), h: f.h });
+            });
+            p.free = next;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          const p = newPage();
+          p.placements.push({ ...item, w, h, xMm: cfState.marginXMm, yMm: cfState.marginYMm });
+          p.free = [{ x: w + cfState.gapXMm, y: 0, w: Math.max(0, usableW - w - cfState.gapXMm), h: usableH }];
+          pages.push(p);
+        }
+      });
+      return pages;
+    }
+
+    function cfImgStyle(layer, wMm, hMm, pxPerMm) {
+      const rot = (layer.rotation || 0) % 360;
+      const r90 = rot === 90 || rot === 270;
+      const boxW = wMm * pxPerMm, boxH = hMm * pxPerMm;
+      const natW = r90 ? layer.naturalHeight : layer.naturalWidth;
+      const natH = r90 ? layer.naturalWidth : layer.naturalHeight;
+      const aspect = natW / natH, bAspect = boxW / boxH;
+      let elW, elH;
+      if (!r90) { elH = aspect > bAspect ? boxH : boxW / aspect; elW = aspect > bAspect ? boxH * aspect : boxW; }
+      else { elW = aspect > bAspect ? boxH : boxW / aspect; elH = aspect > bAspect ? boxH * aspect : boxW; }
+      return `width:${elW}px;height:${elH}px;transform:translate(calc(-50% + ${layer.panX}%),calc(-50% + ${layer.panY}%)) rotate(${rot}deg) scale(${layer.zoom});`;
+    }
+
+    window.cfRenderPreview = function () {
+      const pages = cfPackPages();
+      const empty = document.getElementById('cf-preview-empty');
+      const area = document.getElementById('cf-print-area');
+      const total = pages.reduce((s, p) => s + p.placements.length, 0);
+      document.getElementById('cf-page-badge').textContent = `${pages.length} Halaman`;
+      document.getElementById('cf-photo-badge').textContent = `${total} Foto Terpasang`;
+      document.getElementById('cf-zoom-text').textContent = Math.round(cfState.zoom * 100) + '%';
+      if (!pages.length) { empty.style.display = 'flex'; area.style.display = 'none'; area.innerHTML = ''; return; }
+      empty.style.display = 'none'; area.style.display = 'flex';
+      const scale = Math.min(Math.max(260, area.clientWidth - 48) / cfState.paperWidthMm, 3.2) * cfState.zoom;
+
+      area.innerHTML = pages.map((page, i) => `
+        <div class="cf-sheet" style="width:${cfState.paperWidthMm * scale}px;height:${cfState.paperHeightMm * scale}px">
+          ${page.placements.map(slot => {
+            const b = slot.borderMm, pw = slot.w - b * 2, ph = slot.h - b * 2;
+            const gClass = cfState.guides === 'dashed' ? 'cf-guide-dashed' : cfState.guides === 'solid' ? 'cf-guide-solid' : '';
+            const cutter = cfState.guides === 'cutter'
+              ? '<span class="cf-cm cf-cm-tl"></span><span class="cf-cm cf-cm-tr"></span><span class="cf-cm cf-cm-bl"></span><span class="cf-cm cf-cm-br"></span>' : '';
+            return `
+              <div class="cf-slot ${gClass}" data-cf-id="${slot.layer.id}"
+                style="left:${(slot.xMm / cfState.paperWidthMm) * 100}%;top:${(slot.yMm / cfState.paperHeightMm) * 100}%;width:${(slot.w / cfState.paperWidthMm) * 100}%;height:${(slot.h / cfState.paperHeightMm) * 100}%"
+                onwheel="cfWheel(event,'${slot.layer.id}')" onmousedown="cfStartDrag(event,'${slot.layer.id}')">
+                <div style="position:absolute;overflow:hidden;left:${(b / slot.w) * 100}%;top:${(b / slot.h) * 100}%;width:${(pw / slot.w) * 100}%;height:${(ph / slot.h) * 100}%">
+                  <img src="${slot.layer.src}" style="${cfImgStyle(slot.layer, pw, ph, scale)}" alt="" />
+                </div>${cutter}
+              </div>`;
+          }).join('')}
+        </div>`).join('');
+    };
+
+    window.cfWheel = function (e, id) {
+      e.preventDefault();
+      const l = cfState.layers.find(x => x.id === id);
+      if (!l) return;
+      l.zoom = Math.max(0.5, Math.min(4, Math.round((l.zoom + (e.deltaY < 0 ? 0.08 : -0.08)) * 100) / 100));
+      cfApplyDomTransform(id, l);
+    };
+    window.cfStartDrag = function (e, id) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const l = cfState.layers.find(x => x.id === id);
+      if (!l) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      cfDrag = { active: true, layerId: id, startX: e.clientX, startY: e.clientY, panX: l.panX, panY: l.panY, w: r.width, h: r.height };
+    };
+    window.addEventListener('mousemove', e => {
+      if (!cfDrag.active) return;
+      const l = cfState.layers.find(x => x.id === cfDrag.layerId);
+      if (!l) return;
+      l.panX = Math.max(-80, Math.min(80, cfDrag.panX + ((e.clientX - cfDrag.startX) / cfDrag.w) * 100));
+      l.panY = Math.max(-80, Math.min(80, cfDrag.panY + ((e.clientY - cfDrag.startY) / cfDrag.h) * 100));
+      cfApplyDomTransform(cfDrag.layerId, l);
+    });
+    window.addEventListener('mouseup', () => (cfDrag.active = false));
+    function cfApplyDomTransform(id, l) {
+      document.querySelectorAll(`.cf-slot[data-cf-id="${id}"] img`).forEach(img => {
+        img.style.transform = `translate(calc(-50% + ${l.panX}%),calc(-50% + ${l.panY}%)) rotate(${l.rotation}deg) scale(${l.zoom})`;
+      });
+    }
+
+    window.cfAdjustZoom = function (d) { cfState.zoom = Math.max(0.4, Math.min(2.2, Math.round((cfState.zoom + d) * 10) / 10)); cfRenderPreview(); };
+    window.cfResetZoom = function () { cfState.zoom = 1; cfRenderPreview(); };
+    window.cfOpenResetModal = function () { document.getElementById('cf-reset-modal').classList.add('open'); };
+    window.cfCloseResetModal = function () { document.getElementById('cf-reset-modal').classList.remove('open'); };
+    window.cfExecuteReset = function () {
+      cfState.layers = []; cfState.zoom = 1;
+      document.getElementById('cf-custom-paper-box').style.display = 'none';
+      cfSyncInputs(); cfRenderAll(); cfCloseResetModal(); cfToast('Layout Cetak Foto direset');
+    };
+
+    window.cfHandlePrint = function () {
+      if (!cfState.layers.length) return cfToast('Tambahkan foto terlebih dahulu');
+      const pages = cfPackPages();
+      const pxPerMm = 3.7795275591;
+      const sheets = pages.map(page => `
+        <div class="sheet">${page.placements.map(slot => {
+          const b = slot.borderMm, pw = slot.w - b * 2, ph = slot.h - b * 2;
+          const out = cfState.guides === 'dashed' ? 'outline:0.3mm dashed #64748b;' : cfState.guides === 'solid' ? 'outline:0.3mm solid #141414;' : '';
+          const cm = cfState.guides === 'cutter' ? '<span class="cm tl"></span><span class="cm tr"></span><span class="cm bl"></span><span class="cm br"></span>' : '';
+          return `<div class="slot" style="left:${slot.xMm}mm;top:${slot.yMm}mm;width:${slot.w}mm;height:${slot.h}mm;${out}"><div class="inner" style="left:${b}mm;top:${b}mm;width:${pw}mm;height:${ph}mm"><img src="${slot.layer.src}" style="${cfImgStyle(slot.layer, pw, ph, pxPerMm)}" /></div>${cm}</div>`;
+        }).join('')}</div>`).join('');
+      const old = document.getElementById('cf-print-frame');
+      if (old) old.remove();
+      const frame = document.createElement('iframe');
+      frame.id = 'cf-print-frame';
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+      document.body.appendChild(frame);
+      const doc = frame.contentWindow.document;
+      doc.write(`<!DOCTYPE html><html><head><style>@page{size:${cfState.paperWidthMm}mm ${cfState.paperHeightMm}mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact}.sheet{position:relative;width:${cfState.paperWidthMm}mm;height:${cfState.paperHeightMm}mm;page-break-after:always;overflow:hidden}.slot{position:absolute}.inner{position:absolute;overflow:hidden}.inner img{position:absolute;top:50%;left:50%;transform-origin:center;max-width:none;max-height:none}.cm{position:absolute;width:2.2mm;height:2.2mm}.tl{top:0;left:0;border-top:.4mm solid #141414;border-left:.4mm solid #141414}.tr{top:0;right:0;border-top:.4mm solid #141414;border-right:.4mm solid #141414}.bl{bottom:0;left:0;border-bottom:.4mm solid #141414;border-left:.4mm solid #141414}.br{bottom:0;right:0;border-bottom:.4mm solid #141414;border-right:.4mm solid #141414}</style></head><body>${sheets}</body></html>`);
+      doc.close();
+      setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
+    };
+
+    function cfRenderAll() { cfRenderLayers(); cfRenderPreview(); }
+    window.initCetakFotoOnce = function () {
+      if (!cfInitialized) {
+        cfInitialized = true;
+        if (window.lucide) lucide.createIcons();
+        cfSyncInputs();
+        cfRenderAll();
+      } else {
+        cfRenderPreview();
+      }
+    };
+  })();
+</script>
 </body>
 </html>

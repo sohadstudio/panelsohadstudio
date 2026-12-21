@@ -2557,22 +2557,32 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       const duplex = document.getElementById('docSelectDuplex').value;
       const border = document.getElementById('docSelectBorder').value;
 
-      const factor = (docPaperAreaMultipliers[paperSize] || 1) * (docQualityMultipliers[quality] || 1) * (border === 'borderless' ? 1.12 : 1);
+      const factor = (docPaperAreaMultipliers[paperSize] || 1)
+        * (docQualityMultipliers[quality] || 1)
+        * (border === 'borderless' ? 1.12 : 1);
+
+      // Samakan skala konsumsi ml dengan kalkulator lama
       const baseMl = 0.30;
+      const cmyMlPerPage = (docCalcState.cmyCoverage / 100) * baseMl * factor;
+      const blackMlPerPage = (docCalcState.blackCoverage / 100) * baseMl * factor;
 
-      const totalCmyMl = (docCalcState.cmyCoverage / 100) * baseMl * factor * totalPrintedPages;
-      const totalBlackMl = (docCalcState.blackCoverage / 100) * baseMl * factor * totalPrintedPages;
+      const totalCmyMl = cmyMlPerPage * totalPrintedPages;
+      const totalBlackMl = blackMlPerPage * totalPrintedPages;
 
-      const cmyCostPerMl = (parseFloat(document.getElementById('docCmyPrice').value) || 0) / Math.max(1, parseFloat(document.getElementById('docCmyVolume').value) || 70);
-      const blackCostPerMl = (parseFloat(document.getElementById('docBlackPrice').value) || 0) / Math.max(1, parseFloat(document.getElementById('docBlackVolume').value) || 135);
+      const cmyPrice = Math.max(0, parseFloat(document.getElementById('docCmyPrice').value) || 0);
+      const cmyVol = Math.max(1, parseFloat(document.getElementById('docCmyVolume').value) || 70);
+      const blackPrice = Math.max(0, parseFloat(document.getElementById('docBlackPrice').value) || 0);
+      const blackVol = Math.max(1, parseFloat(document.getElementById('docBlackVolume').value) || 135);
 
-      const totalCmyCost = totalCmyMl * cmyCostPerMl;
-      const totalBlackCost = totalBlackMl * blackCostPerMl;
+      const totalCmyCost = totalCmyMl * (cmyPrice / cmyVol);
+      const totalBlackCost = totalBlackMl * (blackPrice / blackVol);
 
       const includePaper = document.getElementById('docTogglePaperCost').checked;
       let totalPaperCost = 0, physicalSheets = 0;
       if (includePaper) {
-        const costPerSheet = (parseFloat(document.getElementById('docPaperPackPrice').value) || 0) / Math.max(1, parseFloat(document.getElementById('docPaperPackQty').value) || 500);
+        const packPrice = Math.max(0, parseFloat(document.getElementById('docPaperPackPrice').value) || 0);
+        const packQty = Math.max(1, parseFloat(document.getElementById('docPaperPackQty').value) || 500);
+        const costPerSheet = packPrice / packQty;
         document.getElementById('docPaperCostSummaryBadge').textContent = `${fmtRp(costPerSheet)} / lbr`;
         physicalSheets = (duplex === 'duplex' ? Math.ceil(pages / 2) : pages) * copies;
         totalPaperCost = physicalSheets * costPerSheet;

@@ -29,7 +29,7 @@
     <style>
         html, body {
             font-family: 'Geist', sans-serif;
-            font-size: 16px;
+            font-size: 14.5px;
             background-color: #f3f4f6;
             color: #010101;
             margin: 0;
@@ -48,6 +48,14 @@
         #productGrid input[type=number]::-webkit-inner-spin-button,
         #productGrid input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         #productGrid input[type=number] { -moz-appearance: textfield; }
+
+        body > div.flex-1 { min-height: 100vh; }
+        body > div.flex-1 > header { min-height: 60px; }
+        body > div.flex-1 > main { padding: 16px 24px 24px !important; }
+        #viewDashboard, #viewKasir, #viewOnline, #viewRiwayat, #viewStatus, #viewStok {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
 
         .nota-sohad {
             font-family: 'Geist', sans-serif;
@@ -82,38 +90,59 @@
         @page { size: A6 portrait; margin: 0; }
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body * { visibility: hidden; }
-            #notaA6, #notaA6 * { visibility: visible; }
-            #notaA6 {
-                position: fixed;
-                left: 0;
-                top: 0;
+            html, body {
                 width: 105mm !important;
                 height: 148mm !important;
-                padding: 7mm 6mm !important;
+                overflow: hidden !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            #sidebarMenu, #sidebarBackdrop, header, #riwayatModal, #toastNotification,
+            #viewDashboard, #viewOnline, #viewRiwayat, #viewStatus, #viewStok,
+            #viewKasir > div:first-child,
+            #viewKasir > div:last-child > div > div:first-child,
+            #loadedInvoiceBanner {
+                display: none !important;
+            }
+            #viewKasir {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #viewKasir > div:last-child {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 105mm !important;
+                height: 148mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            #viewKasir > div:last-child > div {
+                border: none !important;
                 box-shadow: none !important;
+                background: #fff !important;
+            }
+            #viewKasir > div:last-child > div > div:last-child {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #notaA6 {
+                width: 105mm !important;
+                height: 148mm !important;
+                min-height: 148mm !important;
+                max-height: 148mm !important;
+                padding: 6mm !important;
+                box-shadow: none !important;
+                overflow: hidden !important;
+                page-break-inside: avoid !important;
+                page-break-after: avoid !important;
+                break-inside: avoid !important;
+                break-after: page !important;
             }
             .no-print-in-receipt { display: none !important; }
         }
-        /* Samakan jarak header ke konten utama di semua view */
-body > div.flex-1 > main {
-    padding-top: 16px !important;
-}
-
-#viewDashboard,
-#viewKasir,
-#viewOnline,
-#viewRiwayat,
-#viewStatus {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-}
-
-/* Pastikan wrapper pertama di Kasir tidak menambah gap atas */
-#viewKasir > div {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-}
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen text-[#010101] flex">
@@ -126,39 +155,48 @@ body > div.flex-1 > main {
         <div class="overflow-y-auto">
             <div class="px-4 py-4 border-b border-gray-800 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Sohad Studio" class="h-8 w-auto object-contain brightness-0 invert">
+                    <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Sohad Studio" class="h-11 w-auto object-contain brightness-0 invert">
                 </div>
                 <button type="button" onclick="toggleSidebar(false)" class="lg:hidden text-gray-400 hover:text-white p-1">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <nav class="p-3 space-y-5 text-sm font-semibold">
+            <nav class="p-3 space-y-5 text-[13px] font-semibold">
                 <div>
-                    <div class="px-2.5 mb-1.5 text-xs font-extrabold tracking-wider uppercase text-gray-400">Utama</div>
+                    <div class="px-2.5 mb-1.5 text-[11px] font-extrabold tracking-wider uppercase text-gray-400">Utama</div>
                     <div class="space-y-1">
-                        <button type="button" data-view="dashboard" onclick="switchMainView('dashboard')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-white text-[#010101] font-extrabold transition">
+                        <button type="button" data-view="dashboard" onclick="switchMainView('dashboard')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white text-[#010101] font-extrabold transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-table-cells-large w-4 text-center"></i> Dashboard</span>
                         </button>
-                        <button type="button" data-view="kasir" onclick="switchMainView('kasir')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
+                        <button type="button" data-view="kasir" onclick="switchMainView('kasir')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-cash-register w-4 text-center"></i> Kasir</span>
                         </button>
-                        <button type="button" data-view="online" onclick="switchMainView('online')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
+                        <button type="button" data-view="online" onclick="switchMainView('online')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-globe w-4 text-center"></i> Pesanan Online</span>
                         </button>
-                        <button type="button" data-view="riwayat" onclick="switchMainView('riwayat')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
+                        <button type="button" data-view="riwayat" onclick="switchMainView('riwayat')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-clock-rotate-left w-4 text-center"></i> Riwayat Pesanan</span>
                         </button>
-                        <button type="button" data-view="status" onclick="switchMainView('status')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
+                        <button type="button" data-view="status" onclick="switchMainView('status')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-diagram-project w-4 text-center"></i> Status Pesanan</span>
-                            <span id="badgeAntriCount" class="bg-red-600 text-white text-xs num-geist font-extrabold px-2 py-0.5 rounded-full">0</span>
+                            <span id="badgeAntriCount" class="bg-red-600 text-white text-[11px] num-geist font-extrabold px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="px-2.5 mb-1.5 text-[11px] font-extrabold tracking-wider uppercase text-gray-400">Produksi & Katalog</div>
+                    <div class="space-y-1">
+                        <button type="button" data-view="stok" onclick="switchMainView('stok')" class="sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition">
+                            <span class="flex items-center gap-2.5"><i class="fa-solid fa-boxes-stacked w-4 text-center"></i> Stok Barang</span>
                         </button>
                     </div>
                 </div>
             </nav>
         </div>
 
-        <div class="px-4 py-3 border-t border-gray-800 text-xs text-gray-400">
+        <div class="px-4 py-3 border-t border-gray-800 text-[11px] text-gray-400">
             <div>Full-Screen UI • Geist + Geist Mono</div>
             <div>Sync: Sheets + localStorage</div>
         </div>
@@ -171,10 +209,10 @@ body > div.flex-1 > main {
                 <button type="button" onclick="toggleSidebar(true)" class="lg:hidden w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-[#010101] hover:bg-gray-50">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <h1 id="pageTitle" class="text-lg sm:text-xl font-extrabold text-[#010101]">Dashboard</h1>
+                <h1 id="pageTitle" class="text-lg font-extrabold text-[#010101]">Dashboard</h1>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="ambilStokDariSheet(true); syncRiwayatDariSheet(true);" class="bg-gray-100 hover:bg-gray-200 text-[#010101] font-semibold text-sm px-3.5 py-2 rounded-lg border border-gray-300 transition flex items-center gap-1.5">
+                <button onclick="ambilStokDariSheet(true); syncRiwayatDariSheet(true);" class="bg-gray-100 hover:bg-gray-200 text-[#010101] font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-gray-300 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-rotate"></i>
                     <span>Sync Data</span>
                 </button>
@@ -207,10 +245,10 @@ body > div.flex-1 > main {
                 <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Ringkasan Keuangan & Statistik Penjualan</h2>
-                            <p class="text-sm text-gray-600">Uang masuk, piutang DP, tren harian, dan layanan terlaris Sohad Studio</p>
+                            <h2 class="text-base font-extrabold text-[#010101]">Ringkasan Keuangan & Statistik Penjualan</h2>
+                            <p class="text-xs sm:text-sm text-gray-600">Uang masuk, piutang DP, tren harian, dan layanan terlaris Sohad Studio</p>
                         </div>
-                        <select id="statRangeSelect" onchange="updateDashboardStats()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold text-[#010101]">
+                        <select id="statRangeSelect" onchange="updateDashboardStats()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-[#010101]">
                             <option value="7">7 Hari Terakhir</option>
                             <option value="30" selected>30 Hari Terakhir</option>
                             <option value="today">Hari Ini</option>
@@ -249,7 +287,7 @@ body > div.flex-1 > main {
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                         <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-gray-200">
                             <div class="flex items-center justify-between mb-3">
-                                <h3 class="text-base font-extrabold text-[#010101]">Uang Masuk vs Piutang</h3>
+                                <h3 class="text-sm sm:text-base font-extrabold text-[#010101]">Uang Masuk vs Piutang</h3>
                                 <div class="inline-flex bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-xs">
                                     <button type="button" onclick="switchTrendChartType('bar')" id="btnChartBar" class="px-3 py-1 rounded-md font-bold bg-[#010101] text-white">Batang</button>
                                     <button type="button" onclick="switchTrendChartType('line')" id="btnChartLine" class="px-3 py-1 rounded-md font-semibold text-gray-700">Garis</button>
@@ -258,7 +296,7 @@ body > div.flex-1 > main {
                             <div class="relative h-64 w-full"><canvas id="salesTrendChart"></canvas></div>
                         </div>
                         <div class="lg:col-span-5 bg-white p-4 rounded-xl border border-gray-200">
-                            <h3 class="text-base font-extrabold text-[#010101] mb-3">Omzet per Kategori</h3>
+                            <h3 class="text-sm sm:text-base font-extrabold text-[#010101] mb-3">Omzet per Kategori</h3>
                             <div class="relative h-64 w-full flex items-center justify-center"><canvas id="categoryDoughnutChart"></canvas></div>
                         </div>
                     </div>
@@ -266,7 +304,7 @@ body > div.flex-1 > main {
                     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                         <div class="px-4 py-3 border-b border-gray-200 text-sm font-extrabold text-[#010101]">Peringkat Layanan / Produk Terlaris</div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm">
+                            <table class="w-full text-left text-xs sm:text-sm">
                                 <thead class="bg-gray-50 text-gray-600 font-bold uppercase border-b border-gray-200">
                                     <tr>
                                         <th class="px-4 py-2.5 w-12 text-center">#</th>
@@ -375,7 +413,7 @@ body > div.flex-1 > main {
                                 </div>
                             </div>
 
-                            <div>
+                            <div class="border-t border-gray-200 pt-3">
                                 <label for="inputBuyerNote" class="block text-xs font-bold text-[#010101] uppercase mb-1">
                                     <i class="fa-solid fa-note-sticky mr-1 text-brand"></i> Catatan Pembeli
                                 </label>
@@ -418,7 +456,7 @@ body > div.flex-1 > main {
                         <div class="bg-brand text-white px-4 py-2.5 flex justify-between items-center text-sm font-semibold gap-2">
                             <span class="flex items-center"><i class="fa-solid fa-receipt mr-2"></i> Preview Struk / Nota</span>
                             <button onclick="simpanTransaksiKeRiwayat(true)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-md text-xs transition flex items-center gap-1 shadow-xs">
-                                <i class="fa-solid fa-floppy-disk"></i> Simpan Nota
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi
                             </button>
                         </div>
 
@@ -473,14 +511,6 @@ body > div.flex-1 > main {
                                 </div>
                             </div>
                         </div>
-
-                        <div class="bg-slate-300/70 px-4 py-2.5 border-t border-gray-300 flex items-center justify-between gap-2 text-sm">
-                            <button onclick="simpanDanBaru()" class="flex-1 bg-brand hover:bg-gray-800 text-white font-bold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 shadow-xs">
-                                <i class="fa-solid fa-check-double text-emerald-400"></i> Simpan & Transaksi Baru
-                            </button>
-                            <button onclick="copyTextNota()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-lg transition" title="Copy Teks"><i class="fa-solid fa-copy"></i></button>
-                            <button onclick="printNota()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-lg transition" title="Cetak Nota"><i class="fa-solid fa-print"></i></button>
-                        </div>
                     </div>
                 </div>
             </section>
@@ -489,11 +519,11 @@ body > div.flex-1 > main {
             <section id="viewOnline" class="hidden space-y-4">
                 <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Pesanan Online</h2>
-                        <p class="text-sm text-gray-600">Website, WhatsApp, Shopee, TikTok Shop, dan Lazada.</p>
+                        <h2 class="text-base font-extrabold text-[#010101]">Pesanan Online</h2>
+                        <p class="text-xs sm:text-sm text-gray-600">Website, WhatsApp, Shopee, TikTok Shop, dan Lazada.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="onlineChannelFilter" onchange="renderOnlineView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
+                        <select id="onlineChannelFilter" onchange="renderOnlineView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold">
                             <option value="ALL">Semua Sumber Online</option>
                             <option value="Website">Website</option>
                             <option value="WhatsApp">WhatsApp</option>
@@ -501,12 +531,12 @@ body > div.flex-1 > main {
                             <option value="TikTok Shop">TikTok Shop</option>
                             <option value="Lazada">Lazada</option>
                         </select>
-                        <input type="text" id="onlineSearchInput" oninput="renderOnlineView()" placeholder="Cari nomor pesanan, resi, nama..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="onlineSearchInput" oninput="renderOnlineView()" placeholder="Cari nomor pesanan, resi, nama..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
                     </div>
                 </div>
                 <div id="onlineSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
                 <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-x-auto">
-                    <table class="w-full text-left text-sm">
+                    <table class="w-full text-left text-xs sm:text-sm">
                         <thead class="bg-gray-50 text-gray-600 font-bold uppercase border-b border-gray-200">
                             <tr>
                                 <th class="px-4 py-3">Sumber</th><th class="px-4 py-3">No. Pesanan</th><th class="px-4 py-3">No. Resi</th>
@@ -523,17 +553,17 @@ body > div.flex-1 > main {
                 <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col gap-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Riwayat Pesanan</h2>
-                            <p class="text-sm text-gray-600">Klik kartu pesanan untuk membuka popup rincian pesanan.</p>
+                            <h2 class="text-base font-extrabold text-[#010101]">Riwayat Pesanan</h2>
+                            <p class="text-xs sm:text-sm text-gray-600">Klik kartu pesanan untuk membuka popup rincian pesanan.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="exportRiwayatCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-lg text-sm">Export CSV</button>
-                            <button onclick="backupRiwayatJSON()" class="bg-[#010101] hover:bg-gray-800 text-white font-semibold px-3.5 py-2 rounded-lg text-sm">Backup JSON</button>
+                            <button onclick="exportRiwayatCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm">Export CSV</button>
+                            <button onclick="backupRiwayatJSON()" class="bg-[#010101] hover:bg-gray-800 text-white font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm">Backup JSON</button>
                         </div>
                     </div>
                     <div class="flex flex-col md:flex-row gap-2">
-                        <input type="text" id="searchRiwayatInput" oninput="renderRiwayatView()" placeholder="Cari No. Pesanan, Resi, Nama, Email, No. WA..." class="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
-                        <select id="riwayatSourceFilter" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
+                        <input type="text" id="searchRiwayatInput" oninput="renderRiwayatView()" placeholder="Cari No. Pesanan, Resi, Nama, Email, No. WA..." class="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
+                        <select id="riwayatSourceFilter" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold">
                             <option value="ALL">Semua Sumber</option>
                             <option value="Langsung Datang di Toko">Langsung Datang</option>
                             <option value="WhatsApp">WhatsApp</option>
@@ -542,13 +572,13 @@ body > div.flex-1 > main {
                             <option value="TikTok Shop">TikTok Shop</option>
                             <option value="Lazada">Lazada</option>
                         </select>
-                        <input type="date" id="filterRiwayatDate" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm num-geist">
-                        <button onclick="resetFilterRiwayat()" class="bg-gray-200 hover:bg-gray-300 text-[#010101] font-semibold px-3.5 py-2 rounded-lg text-sm">Reset</button>
+                        <input type="date" id="filterRiwayatDate" onchange="renderRiwayatView()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm num-geist">
+                        <button onclick="resetFilterRiwayat()" class="bg-gray-200 hover:bg-gray-300 text-[#010101] font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm">Reset</button>
                     </div>
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                        <button type="button" onclick="setRiwayatStatusFilter('ALL', this)" class="riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-sm">Semua Nota</button>
-                        <button type="button" onclick="setRiwayatStatusFilter('LUNAS', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-sm">Lunas</button>
-                        <button type="button" onclick="setRiwayatStatusFilter('DP', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5">
+                        <button type="button" onclick="setRiwayatStatusFilter('ALL', this)" class="riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm">Semua Nota</button>
+                        <button type="button" onclick="setRiwayatStatusFilter('LUNAS', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm">Lunas</button>
+                        <button type="button" onclick="setRiwayatStatusFilter('DP', this)" class="riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-1.5">
                             Belum Lunas (DP) <span id="tabDPCountBadge" class="bg-red-600 text-white text-xs num-geist px-1.5 rounded-full">0</span>
                         </button>
                     </div>
@@ -560,11 +590,11 @@ body > div.flex-1 > main {
             <section id="viewStatus" class="hidden space-y-5">
                 <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-[#010101]">Status Pesanan</h2>
-                        <p class="text-sm text-gray-600">Antri → Diterima → Proses Desain / Cetak → Siap Ambil / Kirim</p>
+                        <h2 class="text-base font-extrabold text-[#010101]">Status Pesanan</h2>
+                        <p class="text-xs sm:text-sm text-gray-600">Antri → Diterima → Proses Desain / Cetak → Siap Ambil / Kirim</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="statusSourceFilter" onchange="renderStatusBoard()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-bold">
+                        <select id="statusSourceFilter" onchange="renderStatusBoard()" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold">
                             <option value="ALL">Semua Sumber</option>
                             <option value="Langsung Datang di Toko">Langsung Datang</option>
                             <option value="WhatsApp">WhatsApp</option>
@@ -573,7 +603,7 @@ body > div.flex-1 > main {
                             <option value="TikTok Shop">TikTok Shop</option>
                             <option value="Lazada">Lazada</option>
                         </select>
-                        <input type="text" id="statusSearchInput" oninput="renderStatusBoard()" placeholder="Cari nomor pesanan, nama, layanan..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="statusSearchInput" oninput="renderStatusBoard()" placeholder="Cari nomor pesanan, nama, layanan..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
                     </div>
                 </div>
 
@@ -585,11 +615,53 @@ body > div.flex-1 > main {
                     <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                            <h3 class="text-base font-extrabold text-[#010101]">5. Terkirim / Selesai</h3>
+                            <h3 class="text-sm sm:text-base font-extrabold text-[#010101]">5. Terkirim / Selesai</h3>
                         </div>
                         <span id="completedCountBadge" class="bg-emerald-100 text-emerald-800 text-xs num-geist font-extrabold px-2.5 py-0.5 rounded-full">0</span>
                     </div>
                     <div id="completedOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: STOK BARANG (Produksi & Katalog) -->
+            <section id="viewStok" class="hidden space-y-4">
+                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#010101]">Stok Barang</h2>
+                        <p class="text-xs sm:text-sm text-gray-600">Kelola SKU, kategori, harga, dan stok katalog Sohad Studio.</p>
+                    </div>
+                    <input type="text" id="searchStokInput" oninput="renderStokView()" placeholder="Cari SKU, nama layanan, kategori..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
+                </div>
+
+                <form onsubmit="tambahProdukKatalog(event)" class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <input type="text" id="newSkuInput" required placeholder="SKU (cth: PRN-010)" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono">
+                    <input type="text" id="newNameInput" required placeholder="Nama Layanan / Barang" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm">
+                    <select id="newCategoryInput" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold">
+                        <option value="Percetakan">Percetakan</option>
+                        <option value="ATK">ATK</option>
+                        <option value="Jasa Digital">Jasa Digital</option>
+                    </select>
+                    <input type="number" id="newPriceInput" required min="0" placeholder="Harga (Rp)" class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm num-geist">
+                    <div class="flex gap-2">
+                        <input type="number" id="newStockInput" min="0" placeholder="Stok (kosong = ∞)" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs sm:text-sm num-geist">
+                        <button type="submit" class="bg-[#010101] hover:bg-gray-800 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm shrink-0">Tambah</button>
+                    </div>
+                </form>
+
+                <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-gray-50 text-gray-600 font-bold uppercase border-b border-gray-200">
+                            <tr>
+                                <th class="px-4 py-3">SKU</th>
+                                <th class="px-4 py-3">Nama Layanan / Barang</th>
+                                <th class="px-4 py-3">Kategori</th>
+                                <th class="px-4 py-3 text-right">Harga</th>
+                                <th class="px-4 py-3 text-center">Stok</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stokTableBody" class="divide-y divide-gray-100"></tbody>
+                    </table>
                 </div>
             </section>
 
@@ -602,7 +674,7 @@ body > div.flex-1 > main {
             <div class="px-5 py-3.5 bg-[#010101] text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-receipt text-emerald-400"></i>
-                    <span class="font-extrabold text-base">Rincian Pesanan</span>
+                    <span class="font-extrabold text-sm sm:text-base">Rincian Pesanan</span>
                 </div>
                 <button type="button" onclick="closeRiwayatModal()" class="text-gray-300 hover:text-white p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -657,7 +729,8 @@ body > div.flex-1 > main {
             kasir: 'Kasir',
             online: 'Pesanan Online',
             riwayat: 'Riwayat Pesanan',
-            status: 'Status Pesanan'
+            status: 'Status Pesanan',
+            stok: 'Stok Barang'
         };
 
         let products = JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY)) || defaultProduk;
@@ -724,14 +797,15 @@ body > div.flex-1 > main {
             document.getElementById('viewOnline').classList.toggle('hidden', currentMainView !== 'online');
             document.getElementById('viewRiwayat').classList.toggle('hidden', currentMainView !== 'riwayat');
             document.getElementById('viewStatus').classList.toggle('hidden', currentMainView !== 'status');
+            document.getElementById('viewStok').classList.toggle('hidden', currentMainView !== 'stok');
 
             document.getElementById('pageTitle').textContent = VIEW_TITLES[currentMainView];
 
             document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
                 const isActive = btn.getAttribute('data-view') === currentMainView;
                 btn.className = isActive
-                    ? 'sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-white text-[#010101] font-extrabold transition'
-                    : 'sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition';
+                    ? 'sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white text-[#010101] font-extrabold transition'
+                    : 'sidebar-nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition';
             });
 
             toggleSidebar(false);
@@ -740,6 +814,7 @@ body > div.flex-1 > main {
             if (currentMainView === 'online') renderOnlineView();
             if (currentMainView === 'riwayat') renderRiwayatView();
             if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'stok') renderStokView();
         }
 
         function normalizeOrderStage(stage) {
@@ -860,6 +935,13 @@ body > div.flex-1 > main {
             return currentDraftInvoiceId;
         }
 
+        function getReceiptInvoiceDisplay(source = currentOrderSource, marketOrderId = getOrderId(), fallbackId = getActiveInvoiceId()) {
+            if (isMarketplaceSource(source)) {
+                return marketOrderId || 'ID-MARKETPLACE';
+            }
+            return fallbackId;
+        }
+
         function handleDateInputChange() {
             if (!activeLoadedInvoiceId) currentDraftInvoiceId = generateInvoiceId();
             updateReceiptHeader();
@@ -947,6 +1029,7 @@ body > div.flex-1 > main {
                     renderCategoryTabs();
                     renderProducts();
                     if (currentMainView === 'dashboard') updateDashboardStats();
+                    if (currentMainView === 'stok') renderStokView();
                     if (manualClick) showToast('Sinkronisasi stok berhasil!');
                 }
             } catch (err) { if (manualClick) showToast('Gagal mengambil data produk.', 'error'); }
@@ -1159,7 +1242,7 @@ body > div.flex-1 > main {
             document.getElementById('previewAN').innerText = document.getElementById('inputName').value.trim() || '';
             document.getElementById('previewWA').innerText = document.getElementById('inputPhone').value.trim() || '';
             document.getElementById('previewTgl').innerText = document.getElementById('inputDate').value.trim() || '';
-            document.getElementById('previewInvoiceNo').innerText = getActiveInvoiceId();
+            document.getElementById('previewInvoiceNo').innerText = getReceiptInvoiceDisplay(currentOrderSource, getOrderId(), getActiveInvoiceId());
             const previewDelivery = document.getElementById('previewDeliveryMethod');
             if (previewDelivery) previewDelivery.innerText = getDeliveryMethod();
         }
@@ -1167,7 +1250,7 @@ body > div.flex-1 > main {
         function renderReceipt() {
             const tbody = document.getElementById('notaTableBody');
             tbody.innerHTML = '';
-            document.getElementById('previewInvoiceNo').innerText = getActiveInvoiceId();
+            document.getElementById('previewInvoiceNo').innerText = getReceiptInvoiceDisplay(currentOrderSource, getOrderId(), getActiveInvoiceId());
             let grandTotal = 0;
             for (let key in cart) {
                 const item = cart[key];
@@ -1203,11 +1286,15 @@ body > div.flex-1 > main {
             document.getElementById('previewTotal').innerText = grandTotal > 0 ? grandTotal.toLocaleString('id-ID') : '0';
         }
 
-        function printNota() { if (Object.keys(cart).length > 0) simpanTransaksiKeRiwayat(false); window.print(); }
+        function printNota() {
+            if (Object.keys(cart).length > 0) simpanTransaksiKeRiwayat(false);
+            updateReceiptHeader();
+            window.print();
+        }
 
         function formatReceiptTextFromData(data) {
-            let baris = ['*SOHAD STUDIO* - PESANAN', 'No. Pesanan : ' + data.id, 'Sumber      : ' + (data.source || 'Langsung Datang di Toko')];
-            if (data.orderId) baris.push('ID Order    : ' + data.orderId);
+            const notaNo = getReceiptInvoiceDisplay(data.source, data.orderId, data.id);
+            let baris = ['*SOHAD STUDIO* - PESANAN', 'No. Pesanan : ' + notaNo, 'Sumber      : ' + (data.source || 'Langsung Datang di Toko')];
             baris.push('----------------------------------------', 'a.n. : ' + (data.customerName || '-'), 'No. WA : ' + (data.customerPhone || '-'));
             if (data.customerEmail) baris.push('Email : ' + data.customerEmail);
             baris.push('Tanggal : ' + (data.dateStr || '-'), 'Status Order : ' + normalizeOrderStage(data.orderStage), 'Pengiriman : ' + (data.deliveryMethod || 'Ambil Ditempat'));
@@ -1409,7 +1496,7 @@ body > div.flex-1 > main {
             tbody.innerHTML = filtered.map(tx => `
                 <tr class="hover:bg-gray-50">
                     <td class="px-4 py-3"><span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-0.5 rounded-full">${tx.source}</span></td>
-                    <td class="px-4 py-3"><div class="font-mono font-extrabold text-[#010101]">${tx.id}</div>${tx.orderId ? `<div class="text-xs font-mono text-blue-700 font-semibold">ID: ${tx.orderId}</div>` : ''}</td>
+                    <td class="px-4 py-3"><div class="font-mono font-extrabold text-[#010101]">${tx.id}</div>${tx.orderId ? `<div class="text-xs font-mono text-blue-700 font-semibold">No. Pesanan: ${tx.orderId}</div>` : ''}</td>
                     <td class="px-4 py-3 font-mono text-gray-700">${tx.trackingNumber || '-'}</td>
                     <td class="px-4 py-3"><div class="font-bold text-[#010101]">${tx.customerName}</div>${tx.customerEmail ? `<div class="text-xs text-gray-500">${tx.customerEmail}</div>` : ''}</td>
                     <td class="px-4 py-3">
@@ -1425,8 +1512,8 @@ body > div.flex-1 > main {
 
         function setRiwayatStatusFilter(status, btnEl) {
             riwayatStatusFilter = status;
-            document.querySelectorAll('.riwayat-status-tab').forEach(btn => btn.className = 'riwayat-status-tab bg-white border border-gray-300 text-[#010101] hover:bg-gray-100 font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5');
-            btnEl.className = 'riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5';
+            document.querySelectorAll('.riwayat-status-tab').forEach(btn => btn.className = 'riwayat-status-tab bg-white border border-gray-300 text-[#010101] hover:bg-gray-100 font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-1.5');
+            btnEl.className = 'riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-1.5';
             renderRiwayatView();
         }
 
@@ -1460,11 +1547,12 @@ body > div.flex-1 > main {
 
             container.innerHTML = filtered.map(tx => {
                 const isDP = tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0;
+                const displayNo = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
                 return `
                     <div onclick="openRiwayatModal('${tx.id}')" class="p-4 rounded-xl border border-gray-200 bg-white hover:border-[#010101] hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-[#010101] text-white">${tx.id}</span>
+                                <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-[#010101] text-white">${displayNo}</span>
                                 <span class="text-xs num-geist text-gray-600">${tx.dateStr}</span>
                             </div>
                             <div class="text-sm num-geist font-extrabold text-emerald-700 shrink-0">Rp ${tx.total.toLocaleString('id-ID')}</div>
@@ -1487,6 +1575,7 @@ body > div.flex-1 > main {
             selectedRiwayatId = id;
             const tx = salesHistory.find(item => item.id === id);
             if (!tx) return;
+            const displayNo = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
             const rowsHtml = tx.items.map(item => `
                 <tr class="border-b border-gray-200 text-sm">
                     <td class="py-2 text-center num-geist font-bold">${item.qty}</td>
@@ -1499,7 +1588,7 @@ body > div.flex-1 > main {
             document.getElementById('riwayatModalBody').innerHTML = `
                 <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-2">
                     <div class="flex justify-between font-extrabold">
-                        <span class="font-mono text-[#010101]">${tx.id}</span>
+                        <span class="font-mono text-[#010101]">${displayNo}</span>
                         <span class="num-geist text-gray-600">${tx.dateStr}</span>
                     </div>
                     <div><b>Pelanggan:</b> ${tx.customerName}</div>
@@ -1550,7 +1639,7 @@ body > div.flex-1 > main {
 
             const filtered = salesHistory.filter(tx => {
                 const matchSource = sourceFilter === 'ALL' || (tx.source || 'Langsung Datang di Toko') === sourceFilter;
-                const matchQ = !q || tx.id.toLowerCase().includes(q) || tx.customerName.toLowerCase().includes(q) || (tx.items || []).some(i => i.name.toLowerCase().includes(q));
+                const matchQ = !q || tx.id.toLowerCase().includes(q) || (tx.orderId || '').toLowerCase().includes(q) || tx.customerName.toLowerCase().includes(q) || (tx.items || []).some(i => i.name.toLowerCase().includes(q));
                 return matchSource && matchQ;
             });
 
@@ -1567,8 +1656,8 @@ body > div.flex-1 > main {
                             ${cards.length === 0 ? `<div class="text-xs text-gray-400 text-center py-10">Tidak ada pesanan</div>` : cards.map(tx => `
                                 <div class="border border-gray-200 rounded-lg p-3 bg-slate-50/70 space-y-1.5">
                                     <div class="flex items-center justify-between gap-1">
-                                        <span class="text-xs font-mono font-bold text-gray-700">${tx.id}</span>
-                                        <span class="text-xs font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">${tx.source || 'Kasir'}</span>
+                                        <span class="text-xs font-mono font-bold text-gray-700 truncate">${getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id)}</span>
+                                        <span class="text-xs font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded shrink-0">${tx.source || 'Kasir'}</span>
                                     </div>
                                     <div class="text-sm font-extrabold text-[#010101] truncate">${tx.customerName}</div>
                                     <div class="text-sm num-geist font-bold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
@@ -1594,8 +1683,8 @@ body > div.flex-1 > main {
                 completedGrid.innerHTML = completedCards.map(tx => `
                     <div class="border border-emerald-200 rounded-lg p-3 bg-emerald-50/40 space-y-1.5">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-mono font-bold text-gray-800">${tx.id}</span>
-                            <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">${tx.source || 'Kasir'}</span>
+                            <span class="text-xs font-mono font-bold text-gray-800 truncate">${getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id)}</span>
+                            <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded shrink-0">${tx.source || 'Kasir'}</span>
                         </div>
                         <div class="text-sm font-extrabold text-[#010101] truncate">${tx.customerName}</div>
                         <div class="text-sm num-geist font-bold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
@@ -1607,6 +1696,93 @@ body > div.flex-1 > main {
                     </div>
                 `).join('');
             }
+        }
+
+        function persistProducts() {
+            localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products));
+            renderCategoryTabs();
+            renderProducts();
+            if (currentMainView === 'dashboard') updateDashboardStats();
+        }
+
+        function tambahProdukKatalog(e) {
+            e.preventDefault();
+            const sku = document.getElementById('newSkuInput').value.trim().toUpperCase();
+            const name = document.getElementById('newNameInput').value.trim();
+            const category = document.getElementById('newCategoryInput').value;
+            const price = parseFloat(document.getElementById('newPriceInput').value) || 0;
+            const rawStock = document.getElementById('newStockInput').value.trim();
+            const stock = rawStock === '' ? null : Math.max(0, parseInt(rawStock, 10) || 0);
+
+            if (!sku || !name) return;
+            products.unshift({ id: sku, sku, name, category, price, stock });
+            persistProducts();
+            renderStokView();
+            e.target.reset();
+            showToast(`Produk ${sku} ditambahkan ke katalog.`);
+        }
+
+        function ubahStokProduk(id, delta) {
+            const p = products.find(item => String(item.id) === String(id));
+            if (!p || typeof p.stock !== 'number') return;
+            p.stock = Math.max(0, p.stock + delta);
+            persistProducts();
+            renderStokView();
+        }
+
+        function setStokProduk(id, val) {
+            const p = products.find(item => String(item.id) === String(id));
+            if (!p) return;
+            const num = parseInt(val, 10);
+            p.stock = isNaN(num) ? null : Math.max(0, num);
+            persistProducts();
+            renderStokView();
+        }
+
+        function hapusProdukKatalog(id) {
+            if (!confirm('Hapus item ini dari katalog?')) return;
+            products = products.filter(item => String(item.id) !== String(id));
+            persistProducts();
+            renderStokView();
+            showToast('Item dihapus dari katalog.');
+        }
+
+        function renderStokView() {
+            const tbody = document.getElementById('stokTableBody');
+            if (!tbody) return;
+            const q = (document.getElementById('searchStokInput')?.value || '').trim().toLowerCase();
+            const filtered = products.filter(p =>
+                !q || (p.sku || String(p.id)).toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)
+            );
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">Tidak ada item katalog.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(p => {
+                const isUnlimited = p.stock === null || p.stock === 'Unlimited';
+                const isLow = !isUnlimited && Number(p.stock) <= 10;
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-mono font-bold text-gray-700">${p.sku || p.id}</td>
+                        <td class="px-4 py-3 font-bold text-[#010101]">${p.name}</td>
+                        <td class="px-4 py-3"><span class="bg-gray-100 text-[#010101] text-xs font-bold px-2 py-0.5 rounded">${p.category}</span></td>
+                        <td class="px-4 py-3 text-right num-geist font-extrabold text-[#010101]">Rp ${Number(p.price || 0).toLocaleString('id-ID')}</td>
+                        <td class="px-4 py-3 text-center">
+                            ${isUnlimited
+                                ? `<span class="bg-indigo-50 text-indigo-700 text-xs font-extrabold px-2 py-0.5 rounded">Unlimited</span>`
+                                : `<div class="inline-flex items-center gap-1">
+                                    <button onclick="ubahStokProduk('${p.id}', -1)" class="w-6 h-6 bg-gray-100 hover:bg-gray-200 rounded text-xs font-bold">-</button>
+                                    <input type="number" min="0" value="${p.stock}" onchange="setStokProduk('${p.id}', this.value)" class="w-16 text-center num-geist font-bold border border-gray-300 rounded py-0.5 text-xs ${isLow ? 'text-red-600 bg-red-50' : ''}">
+                                    <button onclick="ubahStokProduk('${p.id}', 1)" class="w-6 h-6 bg-gray-100 hover:bg-gray-200 rounded text-xs font-bold">+</button>
+                                </div>`
+                            }
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="hapusProdukKatalog('${p.id}')" class="text-red-600 hover:text-red-800 text-xs font-bold px-2 py-1 rounded hover:bg-red-50">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function muatNotaKeKasir(id, autoPrint = false) {
@@ -1636,7 +1812,7 @@ body > div.flex-1 > main {
             }
             activeLoadedInvoiceId = tx.id;
             lastSavedSignature = buildCurrentCartSignature();
-            document.getElementById('loadedInvoiceIdText').innerText = tx.id;
+            document.getElementById('loadedInvoiceIdText').innerText = getReceiptInvoiceDisplay(txSource, tx.orderId, tx.id);
             document.getElementById('loadedInvoiceBanner').classList.remove('hidden');
             renderProducts(); updateReceiptHeader(); renderReceipt();
             switchMainView('kasir');

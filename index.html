@@ -378,6 +378,92 @@
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .full { grid-column: 1 / -1; }
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+
+    /* Colorful buttons & controls (Sidebar #121316 preserved) */
+    .btn {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      color: #1e3a8a;
+      border-color: #c7d2fe;
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+      border-color: #047857 !important;
+    }
+    .btn-copy {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+      color: #ffffff !important;
+      border-color: #0284c7 !important;
+    }
+    .btn-copy:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
+    }
+    .btn-reset {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%) !important;
+      color: #1f2937 !important;
+      border-color: #d97706 !important;
+    }
+    .btn-reset:hover {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+      color: #ffffff !important;
+    }
+    .seg-group {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .seg-btn {
+      color: #312e81;
+    }
+    .seg-btn:hover {
+      background: #e0e7ff;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+    .cat-pill {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+    .cat-pill:hover {
+      background: #dcfce7;
+      border-color: #86efac;
+    }
+    .cat-pill.active {
+      background: linear-gradient(135deg, #0d9488 0%, #059669 100%) !important;
+      color: #ffffff !important;
+      border-color: #0d9488 !important;
+    }
+    .badge-dark {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+    }
+    .pos-qty-btn {
+      background: #e0e7ff;
+      color: #1e3a8a;
+    }
+    .pos-qty-btn:hover:not(:disabled) {
+      background: #2563eb !important;
+      color: #ffffff !important;
+    }
+    .kanban-next-btn {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+      color: #ffffff !important;
+    }
+
     .toast { position: fixed; right: 18px; bottom: 18px; background: #141517; color: #ffffff; padding: 11px 15px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; display: none; z-index: 100; box-shadow: var(--shadow-md); }
     .toast.show { display: block; }
 
@@ -492,7 +578,11 @@
         <div class="topbar-left">
           <button class="btn btn-sm menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
           <span class="page-title" id="pageTitle">Dashboard</span>
-
+        </div>
+        <div class="topbar-actions" id="topbarKasirActions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn btn-sm btn-copy" onclick="copyTextNota()"><i class="fa-solid fa-copy"></i> Copy Teks</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="printNota()"><i class="fa-solid fa-print"></i> Cetak Nota</button>
+          <button type="button" class="btn btn-sm btn-reset" onclick="resetTransaksi()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
         </div>
       </header>
 
@@ -609,14 +699,7 @@
 
         <!-- KASIR -->
         <section class="view" id="view-kasir">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-            <span class="badge badge-warn" style="display:none" id="badgeDPCount">0 DP</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto">
-              <button class="btn btn-sm" onclick="copyTextNota()"><i class="fa-solid fa-copy"></i> Copy Teks</button>
-              <button class="btn btn-sm btn-primary" onclick="printNota()"><i class="fa-solid fa-print"></i> Cetak Nota</button>
-              <button class="btn btn-sm" onclick="resetTransaksi()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
-            </div>
-          </div>
+          
 
           <div class="pos-layout">
             <div class="pos-left">
@@ -2167,8 +2250,7 @@
       document.getElementById('badgeRiwayatCount').textContent = salesHistory.length;
       const dpCount = salesHistory.filter(tx => tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0).length;
       const dpBadge = document.getElementById('badgeDPCount');
-      dpBadge.textContent = `${dpCount} DP`;
-      dpBadge.style.display = dpCount > 0 ? 'inline-block' : 'none';
+      if (dpBadge) { dpBadge.textContent = `${dpCount} DP`; dpBadge.style.display = 'none'; }
       const tabBadge = document.getElementById('tabDPCountBadge');
       if (tabBadge) tabBadge.textContent = dpCount;
     }

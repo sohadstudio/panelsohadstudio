@@ -14,21 +14,23 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f5f7;
       --surface: #ffffff;
-      --surface-2: #f1f3f6;
-      --fg: #010101;
+      --surface-2: #f8f9fb;
+      --fg: #111315;
       --muted: #6b7280;
-      --border: #e5e7eb;
-      --border-strong: #010101;
-      --accent: #010101;
+      --border: #e6e8ec;
+      --border-strong: #111315;
+      --accent: #141517;
+      --lime: #d9f99d;
+      --lime-ink: #1a2e05;
       --warn: #d97706;
       --danger: #dc2626;
       --radius-sm: 10px;
       --radius-md: 14px;
       --radius-lg: 18px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.04);
+      --shadow-md: 0 10px 28px -14px rgba(17, 19, 21, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body, button, input, select, textarea, th, td {
@@ -43,12 +45,12 @@
     .font-code, .sku-code, .invoice-code, .resi-code {
       font-family: 'Geist Mono', monospace;
     }
-    .app { display: flex; min-height: 100vh; }
+    .app { display: flex; min-height: 100vh; width: 100%; }
 
     /* Sidebar */
     .sidebar {
-      width: 256px;
-      background: #010101;
+      width: 248px;
+      background: #121316;
       color: #f9fafb;
       display: flex;
       flex-direction: column;
@@ -56,36 +58,38 @@
       top: 0;
       height: 100vh;
       flex-shrink: 0;
-      border-right: 1px solid #1f1f1f;
+      border-right: 1px solid #22252b;
     }
     .brand {
-      padding: 20px 18px;
-      border-bottom: 1px solid #1f1f1f;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #22252b;
+      display: block;
     }
-    .brand-mark {
-      width: 38px; height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #ffffff;
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 17px;
-      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+    .sidebar-logo-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 74px;
+      object-fit: contain;
+      border-radius: 10px;
     }
-    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; color: #ffffff; }
-    .brand-sub { font-size: 11px; color: #9ca3af; }
-    .nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
-    .nav-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #737373; padding: 8px 10px 4px; }
+    .nav { padding: 12px; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #7c828d;
+      padding: 10px 10px 4px;
+    }
     .nav-btn {
       width: 100%;
       text-align: left;
       background: transparent;
       border: 0;
       border-radius: 11px;
-      color: #d1d5db;
-      padding: 10px 12px;
+      color: #c7ccd4;
+      padding: 9px 12px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
@@ -93,58 +97,46 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
     .nav-btn-left { display: flex; align-items: center; gap: 10px; }
-    .nav-btn:hover { background: #171717; color: #ffffff; }
-    .nav-btn.active { background: #ffffff; color: #010101; font-weight: 700; }
+    .nav-btn:hover { background: #1d1f24; color: #ffffff; }
+    .nav-btn.active { background: #ffffff; color: #121316; font-weight: 700; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
     .sidebar-foot {
       margin-top: auto;
-      padding: 14px 18px;
-      border-top: 1px solid #1f1f1f;
+      padding: 13px 16px;
+      border-top: 1px solid #22252b;
       font-size: 11px;
-      color: #9ca3af;
+      color: #8d939e;
     }
-    .sidebar .brand {
-  padding: 12px 14px;
-  display: block;
-}
 
-.sidebar .sidebar-logo-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 76px;
-  object-fit: contain;
-  border-radius: 10px;
-}
-    /* Main & Topbar */
-    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    /* Main & Topbar Full Screen */
+    .main { flex: 1; min-width: 0; width: 100%; display: flex; flex-direction: column; }
     .topbar {
-      height: 64px;
+      height: 62px;
       border-bottom: 1px solid var(--border);
-      padding: 0 22px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
     .menu-toggle { display: none; }
-    .page-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; white-space: nowrap; }
+    .page-title { font-weight: 800; font-size: 16.5px; letter-spacing: -0.025em; white-space: nowrap; }
     .topbar-search {
       display: flex; align-items: center; gap: 8px;
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 14px; width: 320px; max-width: 56vw;
+      border-radius: 12px; padding: 7px 14px; width: 380px; max-width: 100%;
     }
     .topbar-search input { border: 0; background: transparent; outline: none; font-size: 12.5px; width: 100%; color: var(--fg); }
 
-    .content { padding: 22px; max-width: 1520px; width: 100%; }
+    .content { padding: 18px 20px; max-width: 100%; width: 100%; flex: 1; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -163,11 +155,11 @@
       gap: 7px;
       text-decoration: none;
       box-shadow: var(--shadow-sm);
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
     .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
     .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    .btn-primary:hover { background: #1c1c1c; }
+    .btn-primary:hover { background: #26292e; }
     .btn-sm { padding: 6px 10px; font-size: 11.5px; }
     .btn-xs { padding: 4px 8px; font-size: 10.5px; border-radius: 8px; }
     .input, .select, .textarea {
@@ -180,29 +172,28 @@
       font-size: 13px;
       outline: none;
     }
-    .input:focus, .select:focus, .textarea:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(1, 1, 1, 0.08); }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(17, 19, 21, 0.08); }
     .textarea { min-height: 76px; resize: vertical; }
     label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 5px; }
 
     /* Cards & Grids */
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .card {
       border: 1px solid var(--border);
       background: var(--surface);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: var(--shadow-sm);
     }
-    .card-featured { background: #010101; color: #ffffff; border-color: #010101; }
-    .card-featured .kpi-label, .card-featured .kpi-sub { color: #a3a3a3; }
+    .card-featured { background: #141517; color: #ffffff; border-color: #141517; }
+    .card-featured .kpi-label, .card-featured .kpi-sub { color: #a3aab6; }
     .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     .card-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
     .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
-    .kpi-val { font-size: 21px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 6px; letter-spacing: -0.025em; }
     .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
-
     /* Tables */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -210,40 +201,40 @@
     th { background: var(--surface-2); font-weight: 700; color: #374151; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
     tr:last-child td { border-bottom: 0; }
     .badge { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 700; white-space: nowrap; background: var(--surface); }
-    .badge-dark { background: #010101; color: #ffffff; border-color: #010101; }
+    .badge-dark { background: #141517; color: #ffffff; border-color: #141517; }
     .badge-soft { background: var(--surface-2); color: #374151; border-color: var(--border); }
     .badge-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     .badge-warn { background: #fffbeb; color: #b45309; border-color: #fde68a; }
 
     /* Kasir */
     .pos-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
-    .pos-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) 415px; gap: 16px; align-items: start; }
+    .pos-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) 415px; gap: 16px; align-items: start; }
     .pos-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     .pos-custom-row { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; margin-bottom: 12px; }
     .pos-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
     .seg-group { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px; background: var(--surface-2); }
     .seg-btn { border: 0; background: transparent; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .seg-btn.active { background: #010101; color: #ffffff; }
+    .seg-btn.active { background: #141517; color: #ffffff; }
     .dp-panel { margin-top: 12px; padding: 12px; border: 1px solid #fde68a; border-radius: var(--radius-sm); background: #fffbeb; display: none; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .dp-panel.show { display: flex; }
     .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .cat-pill { border: 1px solid var(--border); background: var(--surface); color: var(--fg); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .cat-pill.active { background: #010101; color: #ffffff; border-color: #010101; }
+    .cat-pill.active { background: #141517; color: #ffffff; border-color: #141517; }
     .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-top: 12px; }
-    .pos-item { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; box-shadow: var(--shadow-sm); transition: all 0.15s ease; }
+    .pos-item { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; box-shadow: var(--shadow-sm); transition: all 0.14s ease; }
     .pos-item:hover { border-color: #9ca3af; transform: translateY(-1px); }
-    .pos-item.selected { border-color: #010101; box-shadow: 0 0 0 1px #010101, var(--shadow-md); }
+    .pos-item.selected { border-color: #141517; box-shadow: 0 0 0 1px #141517, var(--shadow-md); }
     .pos-item.out-of-stock { opacity: 0.55; cursor: not-allowed; }
     .pos-item-top { display: flex; justify-content: space-between; gap: 4px; align-items: center; flex-wrap: wrap; }
     .pos-qty-box { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface-2); }
     .pos-qty-btn { width: 32px; height: 30px; border: 0; background: transparent; color: var(--fg); font-weight: 700; cursor: pointer; flex-shrink: 0; }
-    .pos-qty-btn:hover:not(:disabled) { background: #010101; color: #ffffff; }
+    .pos-qty-btn:hover:not(:disabled) { background: #141517; color: #ffffff; }
     .pos-qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .pos-qty-input { width: 100%; border: 0; text-align: center; font-weight: 700; font-size: 13px; background: var(--surface); padding: 4px 0; }
     .pos-qty-input::-webkit-inner-spin-button, .pos-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
     /* Nota A6 */
-    .nota-panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: #010101; color: #ffffff; position: sticky; top: 82px; overflow: hidden; box-shadow: var(--shadow-md); }
+    .nota-panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: #141517; color: #ffffff; position: sticky; top: 80px; overflow: hidden; box-shadow: var(--shadow-md); }
     .nota-head { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .nota-banner-edit { display: none; background: #fef3c7; color: #78350f; padding: 7px 14px; font-size: 11.5px; font-weight: 700; justify-content: space-between; align-items: center; }
     .nota-banner-edit.show { display: flex; }
@@ -259,25 +250,19 @@
     .resi-box { width: 100%; max-width: 380px; border: 2px solid #010101; border-radius: var(--radius-md); background: #ffffff; padding: 12px; margin: 0 auto; }
     .resi-wm { border-bottom: 1.5px solid #010101; padding-bottom: 6px; margin-bottom: 8px; font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; }
     .barcode-mock { height: 44px; background: repeating-linear-gradient(90deg, #010101 0px, #010101 2px, #ffffff 2px, #ffffff 4px, #010101 4px, #010101 7px, #ffffff 7px, #ffffff 9px); margin: 8px 0 4px; }
-    .printer-logo-img {
-      height: 13px;
-      width: auto;
-      max-width: 56px;
-      object-fit: contain;
-      display: block;
-      margin-bottom: 4px;
-    }
-    /* Riwayat View & Cards */
+    .printer-logo-img { height: 13px; width: auto; max-width: 56px; object-fit: contain; display: block; margin-bottom: 4px; }
+
+    /* Riwayat & Modal */
     .riwayat-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
     .riwayat-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px; cursor: pointer; background: var(--surface); box-shadow: var(--shadow-sm); }
-    .riwayat-card:hover, .riwayat-card.active { border-color: #010101; background: var(--surface-2); }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(1, 1, 1, 0.55); backdrop-filter: blur(2px); display: none; place-items: center; padding: 14px; z-index: 60; }
+    .riwayat-card:hover, .riwayat-card.active { border-color: #141517; background: var(--surface-2); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 19, 21, 0.55); backdrop-filter: blur(2px); display: none; place-items: center; padding: 14px; z-index: 60; }
     .modal-backdrop.open { display: grid; }
     .modal { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-md); }
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .full { grid-column: 1 / -1; }
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
-    .toast { position: fixed; right: 18px; bottom: 18px; background: #010101; color: #ffffff; padding: 11px 15px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; display: none; z-index: 100; box-shadow: var(--shadow-md); }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: #141517; color: #ffffff; padding: 11px 15px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; display: none; z-index: 100; box-shadow: var(--shadow-md); }
     .toast.show { display: block; }
 
     @media (max-width: 1120px) {
@@ -306,10 +291,11 @@
       #notaA6 { position: fixed; left: 0; top: 0; border: 0 !important; width: 105mm !important; height: 148mm !important; padding: 6mm !important; margin: 0 !important; overflow: hidden !important; }
       .no-print-in-receipt { display: none !important; }
     }
+
     .bk-wrap { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
     .bk-stack { display: flex; flex-direction: column; gap: 16px; }
     .bk-drop { border: 2px dashed #cbd5e1; border-radius: 14px; padding: 20px; text-align: center; cursor: pointer; background: #fff; }
-    .bk-drop:hover, .bk-drop.drag { border-color: #010101; background: #f8fafc; }
+    .bk-drop:hover, .bk-drop.drag { border-color: #141517; background: #f8fafc; }
     .bk-info { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
     .bk-sheet { border: 1px solid var(--border); border-radius: 16px; background: #f8fafc; padding: 16px; margin-bottom: 14px; }
     .bk-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
@@ -324,103 +310,51 @@
     .bk-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     @media (max-width: 1080px) { .bk-wrap, .bk-sides { grid-template-columns: 1fr; } }
 
-    /* Cetak Foto (Easy Layout) */
-#cf-root {
-  background: #f5f7fa;
-  color: #141414;
-  border: 1px solid #e5e9f0;
-  border-radius: 16px;
-  padding: 18px;
-}
-#cf-root *, #cf-root *::before, #cf-root *::after { box-sizing: border-box; }
-#cf-root .cf-topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-#cf-root .cf-grid {
-  display: grid !important;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
-  gap: 18px !important;
-  align-items: start !important;
-}
-#cf-root .cf-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-#cf-root .cf-card {
-  background: #ffffff;
-  border: 1px solid #e5e9f0;
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 1px 3px rgba(20, 20, 20, 0.04);
-}
-#cf-root .cf-row-2 {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-}
-#cf-root .cf-drop {
-  border: 2px dashed #cbd5e1;
-  border-radius: 14px;
-  padding: 28px 16px;
-  text-align: center;
-  cursor: pointer;
-  background: #fcfdfe;
-}
-#cf-root .cf-drop:hover { border-color: #141414; background: #f8fafc; }
-#cf-root .cf-preview-wrap {
-  background: #dde3ec;
-  border-radius: 12px;
-  padding: 20px;
-  overflow: auto;
-  min-height: 300px;
-  max-height: 72vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-#cf-root .cf-sheet { position: relative; background: #ffffff; box-shadow: 0 10px 25px rgba(20, 20, 20, 0.12); flex-shrink: 0; }
-#cf-root .cf-slot { position: absolute; overflow: hidden; cursor: grab; user-select: none; }
-#cf-root .cf-slot:hover { z-index: 20; box-shadow: 0 0 0 2px #141414; }
-#cf-root .cf-slot:active { cursor: grabbing; }
-#cf-root .cf-slot img { position: absolute; top: 50%; left: 50%; transform-origin: center center; pointer-events: none; max-width: none; max-height: none; }
-#cf-root .cf-guide-dashed { outline: 1px dashed #64748b; }
-#cf-root .cf-guide-solid { outline: 1px solid #141414; }
-#cf-root .cf-cm { position: absolute; width: 8px; height: 8px; pointer-events: none; z-index: 15; }
-#cf-root .cf-cm-tl { top: -1px; left: -1px; border-top: 1.5px solid #141414; border-left: 1.5px solid #141414; }
-#cf-root .cf-cm-tr { top: -1px; right: -1px; border-top: 1.5px solid #141414; border-right: 1.5px solid #141414; }
-#cf-root .cf-cm-bl { bottom: -1px; left: -1px; border-bottom: 1.5px solid #141414; border-left: 1.5px solid #141414; }
-#cf-root .cf-cm-br { bottom: -1px; right: -1px; border-bottom: 1.5px solid #141414; border-right: 1.5px solid #141414; }
-.cf-toast { position: fixed; right: 18px; bottom: 64px; background: #141414; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; display: none; z-index: 120; }
-.cf-toast.show { display: block; }
-@media (max-width: 1024px) {
-  #cf-root .cf-grid { grid-template-columns: 1fr !important; }
-}
+    /* Cetak Foto */
+    #cf-root { background: #f5f7fa; color: #141414; border: 1px solid #e5e9f0; border-radius: 16px; padding: 18px; }
+    #cf-root *, #cf-root *::before, #cf-root *::after { box-sizing: border-box; }
+    #cf-root .cf-topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    #cf-root .cf-grid { display: grid !important; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important; gap: 18px !important; align-items: start !important; }
+    #cf-root .cf-stack { display: flex; flex-direction: column; gap: 14px; }
+    #cf-root .cf-card { background: #ffffff; border: 1px solid #e5e9f0; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(20, 20, 20, 0.04); }
+    #cf-root .cf-row-2 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+    #cf-root .cf-drop { border: 2px dashed #cbd5e1; border-radius: 14px; padding: 28px 16px; text-align: center; cursor: pointer; background: #fcfdfe; }
+    #cf-root .cf-drop:hover { border-color: #141414; background: #f8fafc; }
+    #cf-root .cf-preview-wrap { background: #dde3ec; border-radius: 12px; padding: 20px; overflow: auto; min-height: 300px; max-height: 72vh; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    #cf-root .cf-sheet { position: relative; background: #ffffff; box-shadow: 0 10px 25px rgba(20, 20, 20, 0.12); flex-shrink: 0; }
+    #cf-root .cf-slot { position: absolute; overflow: hidden; cursor: grab; user-select: none; }
+    #cf-root .cf-slot:hover { z-index: 20; box-shadow: 0 0 0 2px #141414; }
+    #cf-root .cf-slot:active { cursor: grabbing; }
+    #cf-root .cf-slot img { position: absolute; top: 50%; left: 50%; transform-origin: center center; pointer-events: none; max-width: none; max-height: none; }
+    #cf-root .cf-guide-dashed { outline: 1px dashed #64748b; }
+    #cf-root .cf-guide-solid { outline: 1px solid #141414; }
+    #cf-root .cf-cm { position: absolute; width: 8px; height: 8px; pointer-events: none; z-index: 15; }
+    #cf-root .cf-cm-tl { top: -1px; left: -1px; border-top: 1.5px solid #141414; border-left: 1.5px solid #141414; }
+    #cf-root .cf-cm-tr { top: -1px; right: -1px; border-top: 1.5px solid #141414; border-right: 1.5px solid #141414; }
+    #cf-root .cf-cm-bl { bottom: -1px; left: -1px; border-bottom: 1.5px solid #141414; border-left: 1.5px solid #141414; }
+    #cf-root .cf-cm-br { bottom: -1px; right: -1px; border-bottom: 1.5px solid #141414; border-right: 1.5px solid #141414; }
+    .cf-toast { position: fixed; right: 18px; bottom: 64px; background: #141414; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; display: none; z-index: 120; }
+    .cf-toast.show { display: block; }
+    @media (max-width: 1024px) { #cf-root .cf-grid { grid-template-columns: 1fr !important; } }
   </style>
 </head>
 <body>
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-       <img
-  src="https://raw.githubusercontent.com/sohadstudio/aset/refs/heads/main/Logo%20Header%20Panel.png"
-  alt="Sohad Studio Panel"
-  class="sidebar-logo-img"
-  onerror="this.style.display='none'"
-/>
+        <img
+          src="https://raw.githubusercontent.com/sohadstudio/aset/refs/heads/main/Logo%20Header%20Panel.png"
+          alt="Sohad Studio Panel"
+          class="sidebar-logo-img"
+          onerror="this.style.display='none'"
+        />
       </div>
       <nav class="nav" id="nav">
         <div class="nav-label">Utama</div>
         <button class="nav-btn active" data-view="dashboard"><span class="nav-btn-left"><i class="fa-solid fa-gauge-high fa-fw"></i> Dashboard</span></button>
         <button class="nav-btn" data-view="kasir"><span class="nav-btn-left"><i class="fa-solid fa-cash-register fa-fw"></i> Kasir</span></button>
         <button class="nav-btn" data-view="online"><span class="nav-btn-left"><i class="fa-solid fa-store fa-fw"></i> Pesanan Online</span></button>
-        <button class="nav-btn" data-view="riwayat"><span class="nav-btn-left"><i class="fa-solid fa-clock-rotate-left fa-fw"></i> Riwayat Pesanan</span><span class="badge" style="background:#ffffff;color:#010101;border:0" id="badgeRiwayatCount">0</span></button>
+        <button class="nav-btn" data-view="riwayat"><span class="nav-btn-left"><i class="fa-solid fa-clock-rotate-left fa-fw"></i> Riwayat Pesanan</span><span class="badge" style="background:#d9f99d;color:#1a2e05;border:0" id="badgeRiwayatCount">0</span></button>
         <button class="nav-btn" data-view="orders"><span class="nav-btn-left"><i class="fa-solid fa-print fa-fw"></i> Status Pesanan</span></button>
         <div class="nav-label">Produksi & Katalog</div>
         <button class="nav-btn" data-view="stock"><span class="nav-btn-left"><i class="fa-solid fa-boxes-stacked fa-fw"></i> Stok Barang</span></button>
@@ -433,11 +367,10 @@
         <button class="nav-btn" data-view="customers"><span class="nav-btn-left"><i class="fa-solid fa-users fa-fw"></i> Pelanggan</span></button>
       </nav>
       <div class="sidebar-foot">
-        UI Quantro • Geist + Geist Mono<br/>
+        Full-Screen UI • Geist + Geist Mono<br/>
         Sync: <span class="font-code">Sheets + localStorage</span>
       </div>
     </aside>
-
     <div class="main">
       <header class="topbar">
         <div class="topbar-left">
@@ -451,7 +384,7 @@
       </header>
 
       <main class="content">
-        <!-- DASHBOARD (GABUNGAN RINGKASAN KEUANGAN & STATISTIK) -->
+        <!-- DASHBOARD -->
         <section class="view active" id="view-dashboard">
           <div class="grid-4" id="kpiGrid"></div>
 
@@ -800,6 +733,7 @@
             </table>
           </div>
         </section>
+
         <!-- STOK BARANG -->
         <section class="view" id="view-stock">
           <div class="toolbar" style="justify-content:space-between">
@@ -827,7 +761,8 @@
             </table>
           </div>
         </section>
-<!-- BOOKLET CONVERTER (TERGABUNG) -->
+
+        <!-- BOOKLET CONVERTER -->
         <section class="view" id="view-booklet">
           <div class="bk-wrap">
             <div class="bk-stack">
@@ -918,6 +853,7 @@
             </div>
           </div>
         </section>
+
         <!-- CETAK FOTO -->
         <section class="view" id="view-cetak-foto">
           <div id="cf-root">
@@ -933,7 +869,7 @@
               <div class="cf-stack">
                 <div class="cf-card">
                   <div class="card-head">
-                    <span class="card-title"><i data-lucide="ruler" style="width:15px;height:15px;display:inline"></i> Kertas &amp; Satuan</span>
+                    <span class="card-title">Kertas &amp; Satuan</span>
                     <span class="badge badge-soft" id="cf-paper-badge">14.8 × 21 cm</span>
                   </div>
                   <div class="cf-row-2">
@@ -1043,7 +979,8 @@
           </div>
           <div class="cf-toast" id="cf-toast"></div>
         </section>
-        <!-- CALCULATOR (TAB: M2 BANNER & DOKUMEN/TINTA) -->
+
+        <!-- CALCULATOR -->
         <section class="view" id="view-calc">
           <div class="toolbar" style="margin-bottom:14px">
             <div class="seg-group">
@@ -1056,7 +993,6 @@
             </div>
           </div>
 
-          <!-- TAB 1: KALKULATOR M2 (BAWAAN PANEL) -->
           <div id="calcPanelM2">
             <div class="card" style="max-width:520px">
               <div class="card-title" style="margin-bottom:12px"><i class="fa-solid fa-ruler-combined"></i> Kalkulator Harga Cetak</div>
@@ -1073,41 +1009,27 @@
             </div>
           </div>
 
-          <!-- TAB 2: KALKULATOR DOKUMEN & TINTA -->
           <div id="calcPanelDoc" style="display:none">
             <canvas id="docAnalysisCanvas" style="display:none"></canvas>
-
             <div class="toolbar" style="justify-content:space-between;margin-bottom:14px">
-              <div style="font-size:12px;color:var(--muted)">
-                Analisis cakupan tinta CMY &amp; Black dari PDF/Gambar + HPP kertas &amp; markup
-              </div>
-              <button type="button" class="btn btn-primary" onclick="docCalculateAndShowModal()">
-                <i class="fa-solid fa-calculator"></i> Hitung Rincian
-              </button>
+              <div style="font-size:12px;color:var(--muted)">Analisis cakupan tinta CMY &amp; Black dari PDF/Gambar + HPP kertas &amp; markup</div>
+              <button type="button" class="btn btn-primary" onclick="docCalculateAndShowModal()"><i class="fa-solid fa-calculator"></i> Hitung Rincian</button>
             </div>
-
             <div class="grid-2" style="align-items:start">
-              <!-- Kolom Kiri -->
               <div style="display:flex;flex-direction:column;gap:14px">
                 <div class="card">
                   <div class="card-head">
                     <span class="card-title"><i class="fa-solid fa-file-circle-plus"></i> File &amp; Jumlah Halaman</span>
                     <span class="font-code" style="font-size:11px;color:var(--muted)">PDF, JPG, PNG</span>
                   </div>
-
                   <div id="docDropZone" class="dropzone" onclick="if(!event.target.closest('#docBtnRemoveFile')) document.getElementById('docFileInput').click()">
                     <input type="file" id="docFileInput" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none" onchange="docHandleFileInput(event)" />
-
                     <div id="docUploadPlaceholder">
                       <i class="fa-solid fa-cloud-arrow-up" style="font-size:22px;margin-bottom:6px"></i>
                       <div style="font-weight:700">Unggah berkas PDF atau Gambar</div>
                       <div style="font-size:11.5px;color:var(--muted)">Tarik &amp; lepas file di sini atau klik untuk memilih</div>
                     </div>
-
-                    <div id="docUploadAnalyzing" style="display:none;padding:8px 0">
-                      <div style="font-weight:700" id="docAnalyzingText">Menganalisis cakupan tinta piksel...</div>
-                    </div>
-
+                    <div id="docUploadAnalyzing" style="display:none;padding:8px 0"><div style="font-weight:700" id="docAnalyzingText">Menganalisis cakupan tinta piksel...</div></div>
                     <div id="docUploadPreview" style="display:none;text-align:left" onclick="event.stopPropagation()">
                       <div style="display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px">
                         <img id="docPreviewThumb" src="" alt="Preview" style="width:44px;height:56px;object-fit:cover;border-radius:6px;display:none" />
@@ -1126,12 +1048,10 @@
                       </div>
                     </div>
                   </div>
-
                   <div id="docDefaultCoverageNote" style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px">
                     <span>Mode estimasi standar (tanpa file):</span>
                     <span class="font-code">CMY 5.0% • Black 5.0%</span>
                   </div>
-
                   <div class="form-grid" style="margin-top:12px">
                     <div><label>Jumlah Halaman</label><input type="number" class="input font-code" id="docInputPages" value="1" min="1" oninput="docPerformCalculation()" /></div>
                     <div><label>Jumlah Cetak (Copy)</label><input type="number" class="input font-code" id="docInputCopies" value="1" min="1" oninput="docPerformCalculation()" /></div>
@@ -1199,7 +1119,6 @@
                 </div>
               </div>
 
-              <!-- Kolom Kanan -->
               <div style="display:flex;flex-direction:column;gap:14px">
                 <div class="card">
                   <div class="card-head">
@@ -1351,7 +1270,8 @@
       </div>
     </div>
   </div>
-<!-- MODAL: RINCIAN KALKULATOR DOKUMEN & TINTA -->
+
+  <!-- MODAL: RINCIAN KALKULATOR DOKUMEN & TINTA -->
   <div class="modal-backdrop" id="docResultModal" onclick="if(event.target.id==='docResultModal') docCloseModal()">
     <div class="modal">
       <div class="card-head">
@@ -1406,7 +1326,6 @@
     </div>
   </div>
   <div class="toast" id="toast"></div>
-  
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzi8w6K_2EXkLIRUJ6kWxHM8YIW9l7ItazD5lQqM_hgTWlnBr_sd2E1-oVc2V43I0Ec5w/exec';
     const HISTORY_STORAGE_KEY = 'sohad_riwayat_penjualan';
@@ -1479,9 +1398,7 @@
       });
     }
 
-    function persistProducts() {
-      localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products));
-    }
+    function persistProducts() { localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products)); }
     function loadPanelState() {
       try { return JSON.parse(localStorage.getItem(PANEL_STORAGE_KEY)) || seedPanel(); }
       catch { return seedPanel(); }
@@ -1520,17 +1437,17 @@
     document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
 
     function switchView(name) {
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.getElementById('pageTitle').textContent = titles[name] || 'Sohad Studio Panel';
-  renderAll();
-  if (name === 'dashboard') updateStatistikDashboard();
-  if (name === 'riwayat') {
-    renderRiwayatList();
-    if (salesHistory.length && !selectedRiwayatId) selectRiwayatDetail(salesHistory[0].id);
-  }
-  if (name === 'cetak-foto') initCetakFotoOnce();
-}
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+      document.getElementById('pageTitle').textContent = titles[name] || 'Sohad Studio Panel';
+      renderAll();
+      if (name === 'dashboard') updateStatistikDashboard();
+      if (name === 'riwayat') {
+        renderRiwayatList();
+        if (salesHistory.length && !selectedRiwayatId) selectRiwayatDetail(salesHistory[0].id);
+      }
+      if (name === 'cetak-foto') initCetakFotoOnce();
+    }
 
     function handleGlobalSearch(val) {
       const activeView = document.querySelector('.view.active')?.id?.replace('view-', '') || 'dashboard';
@@ -1561,8 +1478,9 @@
       ambilStokDariSheet(false);
       syncRiwayatDariSheet(false);
       ambilOrderOnlineDariSheet(false);
- });
-async function ambilOrderOnlineDariSheet(manualClick = false) {
+    });
+
+    async function ambilOrderOnlineDariSheet(manualClick = false) {
       if (!isApiConfigured()) return;
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?action=getOrderOnline`);
@@ -1583,10 +1501,9 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           renderOnline();
           if (manualClick) showToast(`Order online tersinkron (${panelState.onlineOrders.length}).`);
         }
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (err) { console.error(err); }
     }
+
     function generateInvoiceId() {
       const dateInput = document.getElementById('inputDate') ? document.getElementById('inputDate').value.trim() : '';
       let yy = '', mm = '', dd = '';
@@ -1608,9 +1525,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       if (!activeLoadedInvoiceId) currentDraftInvoiceId = generateInvoiceId();
       updateReceiptHeader();
     }
-    function hitungGrandTotal() {
-      return Object.values(cart).reduce((sum, it) => sum + (it.price * it.qty), 0);
-    }
+    function hitungGrandTotal() { return Object.values(cart).reduce((sum, it) => sum + (it.price * it.qty), 0); }
     function getDeliveryMethod() {
       const el = document.getElementById('deliveryMethodSelect');
       return el && el.value ? el.value.trim() : 'Ambil di Toko';
@@ -1684,8 +1599,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
             const rawWeight = item.weight ?? item.berat ?? item['Berat (gr)'] ?? oldMap[key]?.weight ?? 0;
             const rawStock = item.stock ?? item.sisa_stok ?? item['Sisa Stok'] ?? oldMap[key]?.stock ?? null;
             const cleanStock = (rawStock === '' || rawStock === null || String(rawStock).toLowerCase() === 'unlimited')
-              ? null
-              : Number(rawStock);
+              ? null : Number(rawStock);
             return {
               ...item,
               name: item.name || item.namaProduk || item['Nama Produk'] || oldMap[key]?.name || 'Item',
@@ -1700,9 +1614,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           persistProducts();
           renderCategoryTabs(); renderProducts(); renderStock();
           if (manualClick) showToast(`Sinkronisasi stok berhasil! (${json.data.length} barang)`);
-        } else if (manualClick) {
-          showToast(json.message || 'Data produk di Sheet kosong.', 'error');
-        }
+        } else if (manualClick) showToast(json.message || 'Data produk di Sheet kosong.', 'error');
       } catch (err) {
         console.error(err);
         if (manualClick) showToast('Gagal mengambil produk dari Google Sheets.', 'error');
@@ -1712,17 +1624,13 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     function kirimProdukKeSheet(prod) {
       if (!isApiConfigured() || !prod) return;
       fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
+        method: 'POST', mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'saveProduk',
           data: {
-            sku: prod.sku,
-            name: prod.name,
-            category: prod.category,
-            cost: Number(prod.cost) || 0,
-            price: Number(prod.price) || 0,
+            sku: prod.sku, name: prod.name, category: prod.category,
+            cost: Number(prod.cost) || 0, price: Number(prod.price) || 0,
             weight: Number(prod.weight) || 0,
             stock: prod.stock === null ? 'Unlimited' : Number(prod.stock),
             unit: prod.unit || 'pcs'
@@ -1755,8 +1663,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           }).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
           localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(salesHistory));
-          updateRiwayatBadge();
-          updateStatistikDashboard();
+          updateRiwayatBadge(); updateStatistikDashboard();
           if (selectedRiwayatId && !salesHistory.some(tx => tx.id === selectedRiwayatId)) {
             selectedRiwayatId = salesHistory.length ? salesHistory[0].id : null;
           }
@@ -1811,10 +1718,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       if (btn) btn.classList.add('active');
       renderProducts();
     }
-    function filterProducts() {
-      searchQuery = document.getElementById('searchProduct').value;
-      renderProducts();
-    }
+    function filterProducts() { searchQuery = document.getElementById('searchProduct').value; renderProducts(); }
 
     function stopHoldQty() { clearTimeout(holdTimeout); clearInterval(holdInterval); holdTimeout = null; holdInterval = null; }
     function startHoldQty(id, delta, event) {
@@ -2373,7 +2277,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           data: {
             labels: dates.map(d => d.slice(5).split('-').reverse().join('/')),
             datasets: [
-              { label: 'Uang Masuk', data: dates.map(d => paidMap[d]), backgroundColor: '#010101', borderColor: '#010101', borderWidth: 2, borderRadius: 6, tension: 0.3 },
+              { label: 'Uang Masuk', data: dates.map(d => paidMap[d]), backgroundColor: '#141517', borderColor: '#141517', borderWidth: 2, borderRadius: 6, tension: 0.3 },
               { label: 'Piutang DP', data: dates.map(d => remMap[d]), backgroundColor: '#f59e0b', borderColor: '#d97706', borderWidth: 2, borderRadius: 6, tension: 0.3 }
             ]
           },
@@ -2389,7 +2293,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           type: 'doughnut',
           data: {
             labels: cKeys.length ? cKeys : ['Kosong'],
-            datasets: [{ data: cKeys.length ? cKeys.map(k => catMap[k]) : [1], backgroundColor: ['#010101', '#f59e0b', '#525252', '#a3a3a3', '#d4d4d4'] }]
+            datasets: [{ data: cKeys.length ? cKeys.map(k => catMap[k]) : [1], backgroundColor: ['#141517', '#84cc16', '#f59e0b', '#64748b', '#cbd5e1'] }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
@@ -2534,8 +2438,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           unit: document.getElementById('sUnit').value.trim() || 'pcs',
           stock: stockVal
         };
-        persistProducts();
-        kirimProdukKeSheet(products[idx]);
+        persistProducts(); kirimProdukKeSheet(products[idx]);
         closeStockModal(); renderAll();
         showToast(`Barang ${products[idx].sku} diperbarui.`);
         return;
@@ -2553,8 +2456,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         stock: stockVal
       };
       products.push(newProd);
-      persistProducts();
-      kirimProdukKeSheet(newProd);
+      persistProducts(); kirimProdukKeSheet(newProd);
       closeStockModal(); renderAll();
       showToast('Barang ditambahkan ke Stok Barang, katalog Kasir & Sheet.');
     }
@@ -2562,8 +2464,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
     function deleteStock(idx) {
       const p = products[idx];
       if (!p) return;
-      const yakin = confirm(`Hapus barang "${p.name}" (${p.sku})?\nTindakan ini akan menghapusnya dari panel.`);
-      if (!yakin) return;
+      if (!confirm(`Hapus barang "${p.name}" (${p.sku})?\nTindakan ini akan menghapusnya dari panel.`)) return;
       products.splice(idx, 1);
       persistProducts();
       if (isApiConfigured()) {
@@ -2657,46 +2558,19 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       };
       r.readAsText(file);
     }
-    function exportCSV() {
-      const rows = ['id,channel,customer,item,total,dp,status'].concat(
-        panelState.orders.map(o => [o.id, o.channel, `"${o.customer}"`, `"${o.item}"`, o.total, o.dp, o.status].join(','))
-      );
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-      a.download = 'sohad-studio-panel.csv'; a.click();
-    }
-    function resetDemo() {
-      if (!confirm('Reset data demo panel & katalog barang?')) return;
-      panelState = seedPanel(); products = defaultProduk.slice();
-      savePanelState(); persistProducts(); renderAll(); updateStatistikDashboard();
-      showToast('Data direset');
-    }
-
   </script>
-<script>
-    const docCalcState = {
-      hasFile: false,
-      fileName: '',
-      cmyCoverage: 0,
-      blackCoverage: 0,
-      printer: 'canon-g1010',
-      lastCalculation: null
-    };
-
+  <script>
+    const docCalcState = { hasFile: false, fileName: '', cmyCoverage: 0, blackCoverage: 0, printer: 'canon-g1010', lastCalculation: null };
     const docPrinterPresets = {
       'canon-g1010': { name: 'Canon G1010', cmyPrice: 17500, cmyVolume: 70, blackPrice: 65000, blackVolume: 135 },
       'epson-l121': { name: 'Epson L121', cmyPrice: 85000, cmyVolume: 70, blackPrice: 85000, blackVolume: 70 },
       'epson-l3110': { name: 'Epson L3110', cmyPrice: 85000, cmyVolume: 65, blackPrice: 85000, blackVolume: 65 },
       'epson-l3210': { name: 'Epson L3210', cmyPrice: 95000, cmyVolume: 65, blackPrice: 95000, blackVolume: 65 }
     };
-
     const docPaperAreaMultipliers = { A4: 1.0, F4: 1.14, A3: 2.0, A5: 0.5 };
     const docQualityMultipliers = { draft: 0.65, standard: 1.0, high: 1.65 };
 
-    function fmtRpDoc(n) {
-      return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
-    }
-
+    function fmtRpDoc(n) { return 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID'); }
     function switchCalcTab(tab) {
       const isDoc = tab === 'doc';
       document.getElementById('tabCalcM2').classList.toggle('active', !isDoc);
@@ -2705,7 +2579,6 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       document.getElementById('calcPanelDoc').style.display = isDoc ? 'block' : 'none';
       if (isDoc) docPerformCalculation();
     }
-
     function docSelectPrinter(printerKey) {
       docCalcState.printer = printerKey;
       document.querySelectorAll('#docPrinterCards button').forEach(btn => {
@@ -2720,7 +2593,6 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       }
       docPerformCalculation();
     }
-
     function docResetInkDefault() {
       const preset = docPrinterPresets[docCalcState.printer] || docPrinterPresets['canon-g1010'];
       document.getElementById('docCmyPrice').value = preset.cmyPrice;
@@ -2730,14 +2602,12 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       docPerformCalculation();
       showToast('Modal tinta dikembalikan ke default ' + preset.name);
     }
-
     function docTogglePaperForm() {
       const checked = document.getElementById('docTogglePaperCost').checked;
       document.getElementById('docPaperCostForm').style.display = checked ? 'block' : 'none';
       document.getElementById('docPaperCostSummaryBadge').style.display = checked ? 'inline-flex' : 'none';
       docPerformCalculation();
     }
-
     function docApplyPaperPreset() {
       const sel = document.getElementById('docSelectPaperType');
       const opt = sel.options[sel.selectedIndex];
@@ -2745,13 +2615,11 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       document.getElementById('docPaperPackQty').value = opt.dataset.qty || 500;
       docPerformCalculation();
     }
-
     function docAnalyzeCanvasPixels(canvas) {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       const totalPixels = canvas.width * canvas.height;
       let totalC = 0, totalM = 0, totalY = 0, totalK = 0;
-
       for (let i = 0; i < imgData.length; i += 4) {
         const alpha = imgData[i + 3] / 255;
         const r = (imgData[i] * alpha + 255 * (1 - alpha)) / 255;
@@ -2770,52 +2638,28 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         black: Math.min(100, Math.max(0, (totalK / totalPixels) * 100))
       };
     }
-
-    function docHandleFileInput(e) {
-      const file = e.target.files?.[0];
-      if (file) docProcessUploadedFile(file);
-    }
-
+    function docHandleFileInput(e) { const file = e.target.files?.[0]; if (file) docProcessUploadedFile(file); }
     async function docProcessUploadedFile(file) {
       if (!file) return;
       const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
       const isImage = file.type.startsWith('image/');
       if (!isPdf && !isImage) return showToast('Format file harus PDF, JPG, atau PNG.', 'error');
-
       document.getElementById('docUploadPlaceholder').style.display = 'none';
       document.getElementById('docUploadPreview').style.display = 'none';
       document.getElementById('docUploadAnalyzing').style.display = 'block';
-
       const canvas = document.getElementById('docAnalysisCanvas');
       const ctx = canvas.getContext('2d');
-
       try {
         if (isImage) {
           document.getElementById('docAnalyzingText').textContent = 'Menganalisis piksel gambar...';
-          const dataUrl = await new Promise((res, rej) => {
-            const r = new FileReader();
-            r.onload = ev => res(ev.target.result);
-            r.onerror = rej;
-            r.readAsDataURL(file);
-          });
-          const img = await new Promise((res, rej) => {
-            const im = new Image();
-            im.onload = () => res(im);
-            im.onerror = rej;
-            im.src = dataUrl;
-          });
+          const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = ev => res(ev.target.result); r.onerror = rej; r.readAsDataURL(file); });
+          const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
           const scale = Math.min(1, 450 / Math.max(img.width, img.height));
-          canvas.width = Math.max(1, Math.floor(img.width * scale));
-          canvas.height = Math.max(1, Math.floor(img.height * scale));
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
+          canvas.width = Math.max(1, Math.floor(img.width * scale)); canvas.height = Math.max(1, Math.floor(img.height * scale));
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           const cov = docAnalyzeCanvasPixels(canvas);
-          docCalcState.hasFile = true;
-          docCalcState.fileName = file.name;
-          docCalcState.cmyCoverage = Number(cov.cmy.toFixed(2));
-          docCalcState.blackCoverage = Number(cov.black.toFixed(2));
+          docCalcState.hasFile = true; docCalcState.fileName = file.name;
+          docCalcState.cmyCoverage = Number(cov.cmy.toFixed(2)); docCalcState.blackCoverage = Number(cov.black.toFixed(2));
           document.getElementById('docInputPages').value = 1;
           document.getElementById('docPreviewThumb').src = dataUrl;
           document.getElementById('docPreviewThumb').style.display = 'block';
@@ -2823,29 +2667,22 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           document.getElementById('docFileMeta').textContent = `Gambar (${img.width}x${img.height}px) • 1 halaman`;
         } else {
           document.getElementById('docAnalyzingText').textContent = 'Membaca halaman PDF...';
-          if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          }
+          if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
           const pagesToAnalyze = Math.min(pdf.numPages, 10);
           let sumCmy = 0, sumBlack = 0, thumbUrl = '';
-
           for (let p = 1; p <= pagesToAnalyze; p++) {
             document.getElementById('docAnalyzingText').textContent = `Menganalisis tinta halaman ${p}/${pagesToAnalyze}...`;
             const page = await pdf.getPage(p);
             const vp = page.getViewport({ scale: 0.6 });
-            canvas.width = Math.max(1, Math.floor(vp.width));
-            canvas.height = Math.max(1, Math.floor(vp.height));
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            canvas.width = Math.max(1, Math.floor(vp.width)); canvas.height = Math.max(1, Math.floor(vp.height));
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: ctx, viewport: vp }).promise;
             if (p === 1) thumbUrl = canvas.toDataURL('image/jpeg', 0.75);
             const cov = docAnalyzeCanvasPixels(canvas);
-            sumCmy += cov.cmy;
-            sumBlack += cov.black;
+            sumCmy += cov.cmy; sumBlack += cov.black;
           }
-          docCalcState.hasFile = true;
-          docCalcState.fileName = file.name;
+          docCalcState.hasFile = true; docCalcState.fileName = file.name;
           docCalcState.cmyCoverage = Number((sumCmy / pagesToAnalyze).toFixed(2));
           docCalcState.blackCoverage = Number((sumBlack / pagesToAnalyze).toFixed(2));
           document.getElementById('docInputPages').value = pdf.numPages;
@@ -2856,7 +2693,6 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
           }
           document.getElementById('docFileMeta').textContent = `PDF • ${pdf.numPages} halaman`;
         }
-
         document.getElementById('docFileName').textContent = file.name;
         document.getElementById('docBadgeCmyCov').textContent = docCalcState.cmyCoverage.toFixed(1) + '%';
         document.getElementById('docBadgeBlackCov').textContent = docCalcState.blackCoverage.toFixed(1) + '%';
@@ -2866,20 +2702,14 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         docPerformCalculation();
         showToast('Analisis tinta berhasil!');
       } catch (err) {
-        console.error(err);
-        docResetUploadedFile();
+        console.error(err); docResetUploadedFile();
         showToast('Gagal memproses file PDF/gambar.', 'error');
       }
     }
-
     function docResetUploadedFile(e) {
       if (e) e.stopPropagation();
       document.getElementById('docFileInput').value = '';
-      docCalcState.hasFile = false;
-      docCalcState.fileName = '';
-      docCalcState.cmyCoverage = 0;
-      docCalcState.blackCoverage = 0;
-      docCalcState.lastCalculation = null;
+      docCalcState.hasFile = false; docCalcState.fileName = ''; docCalcState.cmyCoverage = 0; docCalcState.blackCoverage = 0; docCalcState.lastCalculation = null;
       document.getElementById('docInputPages').value = 1;
       document.getElementById('docUploadPreview').style.display = 'none';
       document.getElementById('docUploadAnalyzing').style.display = 'none';
@@ -2887,45 +2717,27 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       document.getElementById('docDefaultCoverageNote').style.display = 'flex';
       docPerformCalculation();
     }
-
     function docPerformCalculation() {
       const liveEl = document.getElementById('docLiveTotalDisplay');
       if (!liveEl) return null;
-
-      if (!docCalcState.hasFile) {
-        liveEl.textContent = 'Rp 0';
-        docCalcState.lastCalculation = null;
-        return null;
-      }
-
+      if (!docCalcState.hasFile) { liveEl.textContent = 'Rp 0'; docCalcState.lastCalculation = null; return null; }
       const pages = Math.max(1, parseInt(document.getElementById('docInputPages').value, 10) || 1);
       const copies = Math.max(1, parseInt(document.getElementById('docInputCopies').value, 10) || 1);
       const totalPrintedPages = pages * copies;
-
       const paperSize = document.getElementById('docSelectPaperSize').value;
       const quality = document.getElementById('docSelectQuality').value;
       const duplex = document.getElementById('docSelectDuplex').value;
       const border = document.getElementById('docSelectBorder').value;
-
-      const factor = (docPaperAreaMultipliers[paperSize] || 1)
-        * (docQualityMultipliers[quality] || 1)
-        * (border === 'borderless' ? 1.12 : 1);
-
+      const factor = (docPaperAreaMultipliers[paperSize] || 1) * (docQualityMultipliers[quality] || 1) * (border === 'borderless' ? 1.12 : 1);
       const baseMl = 0.30;
-      const cmyMlPerPage = (docCalcState.cmyCoverage / 100) * baseMl * factor;
-      const blackMlPerPage = (docCalcState.blackCoverage / 100) * baseMl * factor;
-
-      const totalCmyMl = cmyMlPerPage * totalPrintedPages;
-      const totalBlackMl = blackMlPerPage * totalPrintedPages;
-
+      const totalCmyMl = (docCalcState.cmyCoverage / 100) * baseMl * factor * totalPrintedPages;
+      const totalBlackMl = (docCalcState.blackCoverage / 100) * baseMl * factor * totalPrintedPages;
       const cmyPrice = Math.max(0, parseFloat(document.getElementById('docCmyPrice').value) || 0);
       const cmyVol = Math.max(1, parseFloat(document.getElementById('docCmyVolume').value) || 70);
       const blackPrice = Math.max(0, parseFloat(document.getElementById('docBlackPrice').value) || 0);
       const blackVol = Math.max(1, parseFloat(document.getElementById('docBlackVolume').value) || 135);
-
       const totalCmyCost = totalCmyMl * (cmyPrice / cmyVol);
       const totalBlackCost = totalBlackMl * (blackPrice / blackVol);
-
       const includePaper = document.getElementById('docTogglePaperCost').checked;
       let totalPaperCost = 0, physicalSheets = 0;
       if (includePaper) {
@@ -2936,35 +2748,24 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         physicalSheets = (duplex === 'duplex' ? Math.ceil(pages / 2) : pages) * copies;
         totalPaperCost = physicalSheets * costPerSheet;
       }
-
       const totalHpp = totalCmyCost + totalBlackCost + totalPaperCost;
       const markupPct = Math.max(0, parseFloat(document.getElementById('docInputMarkup').value) || 0);
       const serviceFee = Math.max(0, parseFloat(document.getElementById('docInputServiceFee').value) || 0);
       const profitAmount = totalHpp * (markupPct / 100);
       const grandTotal = totalHpp + profitAmount + serviceFee;
-      const pricePerPage = grandTotal / totalPrintedPages;
-
       liveEl.textContent = fmtRpDoc(grandTotal);
       docCalcState.lastCalculation = {
         printerName: docPrinterPresets[docCalcState.printer]?.name || 'Canon G1010',
-        paperSize,
-        qualityText: document.getElementById('docSelectQuality').selectedOptions[0].text.split(' (')[0],
-        duplexText: duplex === 'duplex' ? '2 Sisi' : '1 Sisi',
-        totalPrintedPages,
-        totalCmyMl, totalBlackMl, totalCmyCost, totalBlackCost,
-        includePaper, physicalSheets, totalPaperCost, totalHpp,
-        markupPct, profitAmount, serviceFee, grandTotal, pricePerPage
+        paperSize, qualityText: document.getElementById('docSelectQuality').selectedOptions[0].text.split(' (')[0],
+        duplexText: duplex === 'duplex' ? '2 Sisi' : '1 Sisi', totalPrintedPages,
+        totalCmyMl, totalBlackMl, totalCmyCost, totalBlackCost, includePaper, physicalSheets, totalPaperCost,
+        totalHpp, markupPct, profitAmount, serviceFee, grandTotal, pricePerPage: grandTotal / totalPrintedPages
       };
       return docCalcState.lastCalculation;
     }
-
     function docCalculateAndShowModal() {
-      if (!docCalcState.hasFile) {
-        showToast('Unggah berkas PDF atau gambar dulu.', 'error');
-        return;
-      }
-      const res = docPerformCalculation();
-      if (!res) return;
+      if (!docCalcState.hasFile) return showToast('Unggah berkas PDF atau gambar dulu.', 'error');
+      const res = docPerformCalculation(); if (!res) return;
       document.getElementById('docModalSubtitle').textContent = `${res.printerName} • ${res.paperSize} • ${res.qualityText} • ${res.duplexText}`;
       document.getElementById('docModalSourceTag').textContent = `File: ${docCalcState.fileName.slice(0, 22)}`;
       document.getElementById('docResCmyCov').textContent = docCalcState.cmyCoverage.toFixed(1) + '%';
@@ -2973,16 +2774,12 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       document.getElementById('docResBlackMl').textContent = res.totalBlackMl.toFixed(3);
       document.getElementById('docResCostCmy').textContent = fmtRpDoc(res.totalCmyCost);
       document.getElementById('docResCostBlack').textContent = fmtRpDoc(res.totalBlackCost);
-
       const paperRow = document.getElementById('docResPaperRow');
       if (res.includePaper) {
         paperRow.style.display = 'flex';
         document.getElementById('docResPaperLabel').textContent = `Biaya Kertas (${res.physicalSheets} lembar)`;
         document.getElementById('docResCostPaper').textContent = fmtRpDoc(res.totalPaperCost);
-      } else {
-        paperRow.style.display = 'none';
-      }
-
+      } else paperRow.style.display = 'none';
       document.getElementById('docResTotalHpp').textContent = fmtRpDoc(res.totalHpp);
       document.getElementById('docResMarkupPct').textContent = res.markupPct;
       document.getElementById('docResProfitAmount').textContent = '+ ' + fmtRpDoc(res.profitAmount);
@@ -2992,33 +2789,17 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       document.getElementById('docResPricePerPage').textContent = `${fmtRpDoc(res.pricePerPage)} / hal`;
       document.getElementById('docResultModal').classList.add('open');
     }
-
-    function docCloseModal() {
-      document.getElementById('docResultModal').classList.remove('open');
-    }
-
+    function docCloseModal() { document.getElementById('docResultModal').classList.remove('open'); }
     function docSendToKasir() {
-      if (!docCalcState.hasFile) {
-        showToast('Unggah berkas PDF atau gambar dulu.', 'error');
-        return;
-      }
-      const res = docPerformCalculation();
-      if (!res) return;
-      const label = `PRINT ${docCalcState.fileName.slice(0, 18)} (${res.paperSize})`;
+      if (!docCalcState.hasFile) return showToast('Unggah berkas PDF atau gambar dulu.', 'error');
+      const res = docPerformCalculation(); if (!res) return;
       cart['CUSTOM-' + (++customItemCounter)] = {
-        sku: 'PRINT-CALC',
-        name: label.toUpperCase(),
-        price: Math.round(res.grandTotal),
-        qty: 1,
-        category: 'Print'
+        sku: 'PRINT-CALC', name: `PRINT ${docCalcState.fileName.slice(0, 18)} (${res.paperSize})`.toUpperCase(),
+        price: Math.round(res.grandTotal), qty: 1, category: 'Print'
       };
-      docCloseModal();
-      renderProducts();
-      renderReceipt();
-      switchView('kasir');
+      docCloseModal(); renderProducts(); renderReceipt(); switchView('kasir');
       showToast('Estimasi cetak dikirim ke Kasir!');
     }
-
     document.addEventListener('DOMContentLoaded', () => docPerformCalculation());
   </script>
   <script>
@@ -3029,11 +2810,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       LETTER: { widthPt: 792, heightPt: 612, hint: 'Master Landscape: 11 × 8.5 in (2x Half-Letter)' },
       F4: { widthPt: 330 * BK_MM, heightPt: 215 * BK_MM, hint: 'Master Landscape: 330 × 215 mm (2x Half-Folio)' }
     };
-    const bkState = {
-      pdfBytes: null, fileName: '', actualPages: 0, simPages: 12,
-      direction: 'LTR', preset: 'A4', foldMarks: true, margins: true,
-      filter: 'ALL', thumbs: {}, busy: false
-    };
+    const bkState = { pdfBytes: null, fileName: '', actualPages: 0, simPages: 12, direction: 'LTR', preset: 'A4', foldMarks: true, margins: true, filter: 'ALL', thumbs: {}, busy: false };
 
     function bkCalcImposition(sourcePages, direction) {
       const n = Math.max(1, Math.floor(sourcePages || 1));
@@ -3042,8 +2819,7 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       const mapPage = p => (p <= n ? p : null);
       const sheets = [];
       for (let i = 0; i < totalSheets; i++) {
-        const oHigh = totalImposed - 2 * i, oLow = 1 + 2 * i;
-        const iLow = 2 + 2 * i, iHigh = totalImposed - 1 - 2 * i;
+        const oHigh = totalImposed - 2 * i, oLow = 1 + 2 * i, iLow = 2 + 2 * i, iHigh = totalImposed - 1 - 2 * i;
         sheets.push({
           sheet: i + 1,
           front: direction === 'LTR' ? { left: mapPage(oHigh), right: mapPage(oLow) } : { left: mapPage(oLow), right: mapPage(oHigh) },
@@ -3052,35 +2828,19 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       }
       return { sourcePages: n, totalImposed, blankAdded: totalImposed - n, totalSheets, sheets };
     }
-
-    function bkSetButtons(enabled) {
-      ['bkBtnFull', 'bkBtnA', 'bkBtnB'].forEach(id => { document.getElementById(id).disabled = !enabled; });
-    }
-
-    function bkSyncSimPages(v) {
-      if (bkState.actualPages > 0) return;
-      bkState.simPages = Math.min(400, Math.max(1, parseInt(v, 10) || 1));
-      bkRender();
-    }
-
+    function bkSetButtons(enabled) { ['bkBtnFull', 'bkBtnA', 'bkBtnB'].forEach(id => { document.getElementById(id).disabled = !enabled; }); }
+    function bkSyncSimPages(v) { if (bkState.actualPages > 0) return; bkState.simPages = Math.min(400, Math.max(1, parseInt(v, 10) || 1)); bkRender(); }
     async function bkHandleFile(file) {
       if (!file) return;
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
         const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
         const count = doc.getPageCount();
-        bkState.pdfBytes = bytes; bkState.fileName = file.name; bkState.actualPages = count;
-        bkState.thumbs = {}; bkState.filter = 'ALL';
-        document.getElementById('bkSimPages').value = count;
-        document.getElementById('bkSimPages').disabled = true;
-        document.getElementById('bkFileBadge').textContent = `${count} Hal`;
-        document.getElementById('bkDropTitle').textContent = file.name;
-        document.getElementById('bkDropSub').textContent = `${count} Halaman • Siap diimposisi`;
-        document.getElementById('bkBtnClear').style.display = 'inline-flex';
-        bkSetButtons(true);
-        bkRender();
-        showToast(`PDF "${file.name}" dimuat (${count} hal).`);
-
+        bkState.pdfBytes = bytes; bkState.fileName = file.name; bkState.actualPages = count; bkState.thumbs = {}; bkState.filter = 'ALL';
+        document.getElementById('bkSimPages').value = count; document.getElementById('bkSimPages').disabled = true;
+        document.getElementById('bkFileBadge').textContent = `${count} Hal`; document.getElementById('bkDropTitle').textContent = file.name;
+        document.getElementById('bkDropSub').textContent = `${count} Halaman • Siap diimposisi`; document.getElementById('bkBtnClear').style.display = 'inline-flex';
+        bkSetButtons(true); bkRender(); showToast(`PDF "${file.name}" dimuat (${count} hal).`);
         if (window.pdfjsLib) {
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
@@ -3088,39 +2848,26 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
             if (!bkState.pdfBytes) break;
             const page = await pdf.getPage(p);
             const vp = page.getViewport({ scale: 240 / page.getViewport({ scale: 1 }).width });
-            const cv = document.createElement('canvas');
-            cv.width = vp.width; cv.height = vp.height;
+            const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
             await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
             bkState.thumbs[p] = cv.toDataURL('image/jpeg', 0.8);
             if (p <= 6 || p % 4 === 0 || p === pdf.numPages) bkRender();
           }
         }
-      } catch {
-        showToast('Gagal membaca file PDF.', 'error');
-      }
+      } catch { showToast('Gagal membaca file PDF.', 'error'); }
     }
-
     function bkClearFile() {
       bkState.pdfBytes = null; bkState.fileName = ''; bkState.actualPages = 0; bkState.thumbs = {}; bkState.filter = 'ALL';
-      document.getElementById('bkPdfInput').value = '';
-      document.getElementById('bkSimPages').disabled = false;
-      document.getElementById('bkSimPages').value = bkState.simPages;
-      document.getElementById('bkFileBadge').textContent = 'Belum ada file';
-      document.getElementById('bkDropTitle').textContent = 'Klik untuk upload atau drag & drop PDF';
-      document.getElementById('bkDropSub').textContent = 'Rendering 100% Client-Side';
-      document.getElementById('bkBtnClear').style.display = 'none';
-      bkSetButtons(false);
-      bkRender();
+      document.getElementById('bkPdfInput').value = ''; document.getElementById('bkSimPages').disabled = false; document.getElementById('bkSimPages').value = bkState.simPages;
+      document.getElementById('bkFileBadge').textContent = 'Belum ada file'; document.getElementById('bkDropTitle').textContent = 'Klik untuk upload atau drag & drop PDF';
+      document.getElementById('bkDropSub').textContent = 'Rendering 100% Client-Side'; document.getElementById('bkBtnClear').style.display = 'none';
+      bkSetButtons(false); bkRender();
     }
-
     function bkSlotHTML(pageNum) {
       if (!pageNum) return `<div class="bk-slot blank"><span style="font-size:10px;font-weight:700">KOSONG</span></div>`;
-      if (bkState.pdfBytes && bkState.thumbs[pageNum]) {
-        return `<div class="bk-slot"><img src="${bkState.thumbs[pageNum]}" alt="Hal ${pageNum}" /><span class="badge badge-dark" style="position:absolute;bottom:6px;right:6px">Hal ${pageNum}</span></div>`;
-      }
+      if (bkState.pdfBytes && bkState.thumbs[pageNum]) return `<div class="bk-slot"><img src="${bkState.thumbs[pageNum]}" alt="Hal ${pageNum}" /><span class="badge badge-dark" style="position:absolute;bottom:6px;right:6px">Hal ${pageNum}</span></div>`;
       return `<div class="bk-slot"><span style="font-size:10px;color:var(--muted)">Halaman</span><strong style="font-size:20px">${pageNum}</strong></div>`;
     }
-
     function bkRender() {
       const activePages = bkState.actualPages > 0 ? bkState.actualPages : bkState.simPages;
       const imp = bkCalcImposition(activePages, bkState.direction);
@@ -3129,42 +2876,27 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       document.getElementById('bkImpositionInfo').innerHTML = `Dokumen: <strong>${imp.sourcePages} Hal</strong> → Imposisi <strong>${imp.totalImposed} Hal</strong> (Kosong: ${imp.blankAdded})`;
       document.getElementById('bkBadgeSheets').textContent = `${imp.totalSheets} Lembar Kertas`;
       document.getElementById('bkBadgePages').textContent = `${imp.totalImposed} Total Hal Imposisi`;
-
       if (bkState.filter !== 'ALL' && Number(bkState.filter) > imp.totalSheets) bkState.filter = 'ALL';
       const maxPills = Math.min(imp.totalSheets, 20);
       let pills = `<button type="button" class="cat-pill ${bkState.filter==='ALL'?'active':''}" onclick="bkState.filter='ALL';bkRender()">Semua (${imp.totalSheets})</button>`;
-      for (let s = 1; s <= maxPills; s++) {
-        pills += `<button type="button" class="cat-pill ${Number(bkState.filter)===s?'active':''}" onclick="bkState.filter=${s};bkRender()">Lembar ${s}</button>`;
-      }
+      for (let s = 1; s <= maxPills; s++) pills += `<button type="button" class="cat-pill ${Number(bkState.filter)===s?'active':''}" onclick="bkState.filter=${s};bkRender()">Lembar ${s}</button>`;
       document.getElementById('bkFilterPills').innerHTML = pills;
-
       const rows = bkState.filter === 'ALL' ? imp.sheets : imp.sheets.filter(x => x.sheet === Number(bkState.filter));
       document.getElementById('bkPreviewContainer').innerHTML = rows.map(sh => `
         <div class="bk-sheet">
-          <div class="card-head" style="margin-bottom:6px">
-            <strong>Lembar Cetak ke-${sh.sheet}</strong>
-            <span style="font-size:11.5px;color:var(--muted)">Bagian ${sh.sheet} / ${imp.totalSheets}</span>
-          </div>
+          <div class="card-head" style="margin-bottom:6px"><strong>Lembar Cetak ke-${sh.sheet}</strong><span style="font-size:11.5px;color:var(--muted)">Bagian ${sh.sheet} / ${imp.totalSheets}</span></div>
           <div class="bk-sides">
-            <div class="bk-side">
-              <div class="card-head" style="margin-bottom:0;font-size:11px"><strong>SISI DEPAN (FRONT)</strong><span style="color:var(--muted)">Pass 1</span></div>
-              <div class="bk-paper">${bkSlotHTML(sh.front.left)}<div class="bk-fold"><span>LIPATAN</span></div>${bkSlotHTML(sh.front.right)}</div>
-            </div>
-            <div class="bk-side">
-              <div class="card-head" style="margin-bottom:0;font-size:11px"><strong>SISI BELAKANG (BACK)</strong><span style="color:var(--muted)">Pass 2</span></div>
-              <div class="bk-paper">${bkSlotHTML(sh.back.left)}<div class="bk-fold"><span>LIPATAN</span></div>${bkSlotHTML(sh.back.right)}</div>
-            </div>
+            <div class="bk-side"><div class="card-head" style="margin-bottom:0;font-size:11px"><strong>SISI DEPAN (FRONT)</strong><span style="color:var(--muted)">Pass 1</span></div><div class="bk-paper">${bkSlotHTML(sh.front.left)}<div class="bk-fold"><span>LIPATAN</span></div>${bkSlotHTML(sh.front.right)}</div></div>
+            <div class="bk-side"><div class="card-head" style="margin-bottom:0;font-size:11px"><strong>SISI BELAKANG (BACK)</strong><span style="color:var(--muted)">Pass 2</span></div><div class="bk-paper">${bkSlotHTML(sh.back.left)}<div class="bk-fold"><span>LIPATAN</span></div>${bkSlotHTML(sh.back.right)}</div></div>
           </div>
         </div>
       `).join('');
     }
-
     async function bkGenerate(mode) {
       if (!bkState.pdfBytes || bkState.busy) return;
       bkState.busy = true;
       const orig = document.getElementById('bkBtnFullText').textContent;
-      document.getElementById('bkBtnFullText').textContent = 'Memproses...';
-      bkSetButtons(false);
+      document.getElementById('bkBtnFullText').textContent = 'Memproses...'; bkSetButtons(false);
       try {
         const { PDFDocument, rgb, StandardFonts } = PDFLib;
         const src = await PDFDocument.load(bkState.pdfBytes, { ignoreEncryption: true });
@@ -3173,22 +2905,17 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
         const emb = await out.embedPages(src.getPages());
         const imp = bkCalcImposition(src.getPageCount(), bkState.direction);
         const preset = BK_PRESETS[bkState.preset] || BK_PRESETS.A4;
-        const W = preset.widthPt, H = preset.heightPt, halfW = W / 2;
-        const margin = bkState.margins ? 6 * BK_MM : 0;
-
+        const W = preset.widthPt, H = preset.heightPt, halfW = W / 2, margin = bkState.margins ? 6 * BK_MM : 0;
         const drawSide = (leftP, rightP) => {
           const page = out.addPage([W, H]);
           [[leftP, 0], [rightP, 1]].forEach(([pNum, slot]) => {
             if (!pNum || pNum > emb.length) return;
-            const ep = emb[pNum - 1];
-            const dims = ep.scale(1);
+            const ep = emb[pNum - 1], dims = ep.scale(1);
             const scale = Math.min((halfW - margin * 2) / dims.width, (H - margin * 2) / dims.height);
-            const dw = dims.width * scale, dh = dims.height * scale;
-            const dx = slot * halfW + (halfW - dw) / 2, dy = (H - dh) / 2;
+            const dw = dims.width * scale, dh = dims.height * scale, dx = slot * halfW + (halfW - dw) / 2, dy = (H - dh) / 2;
             page.drawPage(ep, { x: dx, y: dy, width: dw, height: dh });
             if (bkState.margins) {
-              const lbl = `Hal. ${pNum}`;
-              const tw = font.widthOfTextAtSize(lbl, 7);
+              const lbl = `Hal. ${pNum}`, tw = font.widthOfTextAtSize(lbl, 7);
               page.drawText(lbl, { x: slot === 0 ? margin : W - margin - tw, y: 6, size: 7, font, color: rgb(0.45, 0.45, 0.45) });
             }
           });
@@ -3197,29 +2924,19 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
             page.drawLine({ start: { x: halfW, y: 0 }, end: { x: halfW, y: 10 }, thickness: 0.6, color: rgb(0.35, 0.35, 0.35) });
           }
         };
-
         for (const sh of imp.sheets) {
           if (mode === 'FULL') { drawSide(sh.front.left, sh.front.right); drawSide(sh.back.left, sh.back.right); }
           else if (mode === 'SIDE_A') drawSide(sh.front.left, sh.front.right);
           else drawSide(sh.back.left, sh.back.right);
         }
-
         const url = URL.createObjectURL(new Blob([await out.save()], { type: 'application/pdf' }));
-        const a = document.createElement('a');
-        a.href = url;
+        const a = document.createElement('a'); a.href = url;
         a.download = `${(bkState.fileName || 'dokumen').replace(/\.pdf$/i, '')}_Booklet_${bkState.preset}_${mode}.pdf`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000);
         showToast('Booklet PDF berhasil diunduh!');
-      } catch {
-        showToast('Gagal membuat Booklet PDF.', 'error');
-      } finally {
-        bkState.busy = false;
-        document.getElementById('bkBtnFullText').textContent = orig;
-        bkSetButtons(Boolean(bkState.pdfBytes));
-      }
+      } catch { showToast('Gagal membuat Booklet PDF.', 'error'); }
+      finally { bkState.busy = false; document.getElementById('bkBtnFullText').textContent = orig; bkSetButtons(Boolean(bkState.pdfBytes)); }
     }
-
     window.addEventListener('DOMContentLoaded', () => {
       const dz = document.getElementById('bkDropZone');
       if (dz) {
@@ -3230,415 +2947,167 @@ async function ambilOrderOnlineDariSheet(manualClick = false) {
       bkRender();
     });
   </script>
-<script>
-  (function () {
-    const CF_UNITS = { mm: 1, cm: 10, in: 25.4 };
-    const CF_PAPERS = {
-      A4: { w: 210, h: 297 },
-      A5: { w: 148, h: 210 },
-      A3: { w: 297, h: 420 },
-      F4: { w: 215, h: 330 },
-      '4R': { w: 102, h: 152 }
-    };
-    const CF_PHOTO_SIZES = [
-      { id: '2x3', name: 'Pas Foto 2×3 cm', w: 20, h: 30 },
-      { id: '3x4', name: 'Pas Foto 3×4 cm', w: 30, h: 40 },
-      { id: '4x6', name: 'Pas Foto 4×6 cm', w: 40, h: 60 },
-      { id: '2R', name: '2R (6 × 9 cm)', w: 60, h: 90 },
-      { id: '3R', name: '3R (8.9 × 12.7 cm)', w: 89, h: 127 },
-      { id: '4R', name: '4R (10.2 × 15.2 cm)', w: 102, h: 152 },
-      { id: '5R', name: '5R (12.7 × 17.8 cm)', w: 127, h: 178 },
-      { id: 'polaroid', name: 'Polaroid (5.4 × 8.6 cm)', w: 54, h: 86 },
-      { id: 'square', name: 'Square (5 × 5 cm)', w: 50, h: 50 },
-      { id: 'custom', name: 'Custom Ukuran...', w: 50, h: 70 }
-    ];
+  <script>
+    (function () {
+      const CF_UNITS = { mm: 1, cm: 10, in: 25.4 };
+      const CF_PAPERS = { A4: { w: 210, h: 297 }, A5: { w: 148, h: 210 }, A3: { w: 297, h: 420 }, F4: { w: 215, h: 330 }, '4R': { w: 102, h: 152 } };
+      const CF_PHOTO_SIZES = [
+        { id: '2x3', name: 'Pas Foto 2×3 cm', w: 20, h: 30 }, { id: '3x4', name: 'Pas Foto 3×4 cm', w: 30, h: 40 },
+        { id: '4x6', name: 'Pas Foto 4×6 cm', w: 40, h: 60 }, { id: '2R', name: '2R (6 × 9 cm)', w: 60, h: 90 },
+        { id: '3R', name: '3R (8.9 × 12.7 cm)', w: 89, h: 127 }, { id: '4R', name: '4R (10.2 × 15.2 cm)', w: 102, h: 152 },
+        { id: '5R', name: '5R (12.7 × 17.8 cm)', w: 127, h: 178 }, { id: 'polaroid', name: 'Polaroid (5.4 × 8.6 cm)', w: 54, h: 86 },
+        { id: 'square', name: 'Square (5 × 5 cm)', w: 50, h: 50 }, { id: 'custom', name: 'Custom Ukuran...', w: 50, h: 70 }
+      ];
+      let cfState = { unit: 'cm', paperPreset: 'A5', paperWidthMm: 148, paperHeightMm: 210, orientation: 'portrait', guides: 'cutter', marginXMm: 10, marginYMm: 10, gapXMm: 2, gapYMm: 2, zoom: 1.0, layers: [] };
+      let cfDrag = { active: false, layerId: null, startX: 0, startY: 0, panX: 0, panY: 0, w: 1, h: 1 };
+      let cfInitialized = false;
 
-    let cfState = {
-      unit: 'cm',
-      paperPreset: 'A5',
-      paperWidthMm: 148,
-      paperHeightMm: 210,
-      orientation: 'portrait',
-      guides: 'cutter',
-      marginXMm: 10,
-      marginYMm: 10,
-      gapXMm: 2,
-      gapYMm: 2,
-      zoom: 1.0,
-      layers: []
-    };
+      function cfFromMm(mm) { const v = mm / CF_UNITS[cfState.unit]; return cfState.unit === 'mm' ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100; }
+      function cfToMm(v) { const n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n * CF_UNITS[cfState.unit]; }
+      function cfToast(msg) { const el = document.getElementById('cf-toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2500); }
 
-    let cfDrag = { active: false, layerId: null, startX: 0, startY: 0, panX: 0, panY: 0, w: 1, h: 1 };
-    let cfInitialized = false;
-
-    function cfFromMm(mm) {
-      const v = mm / CF_UNITS[cfState.unit];
-      return cfState.unit === 'mm' ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100;
-    }
-    function cfToMm(v) {
-      const n = parseFloat(v);
-      return isNaN(n) || n < 0 ? 0 : n * CF_UNITS[cfState.unit];
-    }
-    function cfToast(msg) {
-      const el = document.getElementById('cf-toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2500);
-    }
-
-    function cfSyncInputs() {
-      document.getElementById('cf-unit-select').value = cfState.unit;
-      document.getElementById('cf-paper-select').value = cfState.paperPreset;
-      document.getElementById('cf-guides-select').value = cfState.guides;
-      document.querySelectorAll('.cf-unit-label').forEach(el => (el.textContent = cfState.unit));
-      document.getElementById('cf-custom-w').value = cfFromMm(cfState.paperWidthMm);
-      document.getElementById('cf-custom-h').value = cfFromMm(cfState.paperHeightMm);
-      document.getElementById('cf-margin-y').value = cfFromMm(cfState.marginYMm);
-      document.getElementById('cf-margin-x').value = cfFromMm(cfState.marginXMm);
-      document.getElementById('cf-gap-x').value = cfFromMm(cfState.gapXMm);
-      document.getElementById('cf-gap-y').value = cfFromMm(cfState.gapYMm);
-      document.getElementById('cf-btn-portrait').classList.toggle('active', cfState.orientation === 'portrait');
-      document.getElementById('cf-btn-landscape').classList.toggle('active', cfState.orientation === 'landscape');
-      document.getElementById('cf-paper-badge').textContent =
-        `${cfFromMm(cfState.paperWidthMm)} × ${cfFromMm(cfState.paperHeightMm)} ${cfState.unit}`;
-    }
-
-    window.cfChangeUnit = function (u) { cfState.unit = u; cfSyncInputs(); cfRenderLayers(); };
-    window.cfChangePaperPreset = function (key) {
-      cfState.paperPreset = key;
-      const box = document.getElementById('cf-custom-paper-box');
-      if (key === 'custom') {
-        box.style.display = 'grid';
-      } else {
-        box.style.display = 'none';
-        const p = CF_PAPERS[key];
-        cfState.paperWidthMm = cfState.orientation === 'portrait' ? p.w : p.h;
-        cfState.paperHeightMm = cfState.orientation === 'portrait' ? p.h : p.w;
+      function cfSyncInputs() {
+        document.getElementById('cf-unit-select').value = cfState.unit;
+        document.getElementById('cf-paper-select').value = cfState.paperPreset;
+        document.getElementById('cf-guides-select').value = cfState.guides;
+        document.querySelectorAll('.cf-unit-label').forEach(el => (el.textContent = cfState.unit));
+        document.getElementById('cf-custom-w').value = cfFromMm(cfState.paperWidthMm);
+        document.getElementById('cf-custom-h').value = cfFromMm(cfState.paperHeightMm);
+        document.getElementById('cf-margin-y').value = cfFromMm(cfState.marginYMm);
+        document.getElementById('cf-margin-x').value = cfFromMm(cfState.marginXMm);
+        document.getElementById('cf-gap-x').value = cfFromMm(cfState.gapXMm);
+        document.getElementById('cf-gap-y').value = cfFromMm(cfState.gapYMm);
+        document.getElementById('cf-btn-portrait').classList.toggle('active', cfState.orientation === 'portrait');
+        document.getElementById('cf-btn-landscape').classList.toggle('active', cfState.orientation === 'landscape');
+        document.getElementById('cf-paper-badge').textContent = `${cfFromMm(cfState.paperWidthMm)} × ${cfFromMm(cfState.paperHeightMm)} ${cfState.unit}`;
       }
-      cfSyncInputs();
-      cfRenderPreview();
-    };
-    window.cfUpdateCustomPaper = function () {
-      const w = cfToMm(document.getElementById('cf-custom-w').value);
-      const h = cfToMm(document.getElementById('cf-custom-h').value);
-      if (w >= 20 && h >= 20) { cfState.paperWidthMm = w; cfState.paperHeightMm = h; cfSyncInputs(); cfRenderPreview(); }
-    };
-    window.cfSetOrientation = function (o) {
-      if (cfState.orientation === o) return;
-      cfState.orientation = o;
-      [cfState.paperWidthMm, cfState.paperHeightMm] = [cfState.paperHeightMm, cfState.paperWidthMm];
-      cfSyncInputs();
-      cfRenderPreview();
-    };
-    window.cfChangeGuides = function (v) { cfState.guides = v; cfRenderPreview(); };
-    window.cfUpdateMargins = function () {
-      cfState.marginYMm = cfToMm(document.getElementById('cf-margin-y').value);
-      cfState.marginXMm = cfToMm(document.getElementById('cf-margin-x').value);
-      cfState.gapXMm = cfToMm(document.getElementById('cf-gap-x').value);
-      cfState.gapYMm = cfToMm(document.getElementById('cf-gap-y').value);
-      cfRenderPreview();
-    };
-    window.cfTriggerUpload = function () {
-      const input = document.getElementById('cf-file-input');
-      if (!input) return;
-      input.value = '';
-      input.click();
-    };
-
-    window.cfHandleFiles = function (fileList) {
-      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-      if (!files.length) return;
-      let done = 0;
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            const land = img.naturalWidth > img.naturalHeight;
-            cfState.layers.push({
-              id: 'cf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-              name: file.name,
-              src: e.target.result,
-              naturalWidth: img.naturalWidth,
-              naturalHeight: img.naturalHeight,
-              presetId: '4x6',
-              widthMm: land ? 60 : 40,
-              heightMm: land ? 40 : 60,
-              copies: 1,
-              rotation: 0,
-              zoom: 1,
-              panX: 0,
-              panY: 0
-            });
-            if (++done === files.length) { cfRenderAll(); cfToast(`${files.length} foto ditambahkan`); }
+      window.cfChangeUnit = u => { cfState.unit = u; cfSyncInputs(); cfRenderLayers(); };
+      window.cfChangePaperPreset = key => {
+        cfState.paperPreset = key;
+        const box = document.getElementById('cf-custom-paper-box');
+        if (key === 'custom') box.style.display = 'grid';
+        else { box.style.display = 'none'; const p = CF_PAPERS[key]; cfState.paperWidthMm = cfState.orientation === 'portrait' ? p.w : p.h; cfState.paperHeightMm = cfState.orientation === 'portrait' ? p.h : p.w; }
+        cfSyncInputs(); cfRenderPreview();
+      };
+      window.cfUpdateCustomPaper = () => { const w = cfToMm(document.getElementById('cf-custom-w').value), h = cfToMm(document.getElementById('cf-custom-h').value); if (w >= 20 && h >= 20) { cfState.paperWidthMm = w; cfState.paperHeightMm = h; cfSyncInputs(); cfRenderPreview(); } };
+      window.cfSetOrientation = o => { if (cfState.orientation === o) return; cfState.orientation = o; [cfState.paperWidthMm, cfState.paperHeightMm] = [cfState.paperHeightMm, cfState.paperWidthMm]; cfSyncInputs(); cfRenderPreview(); };
+      window.cfChangeGuides = v => { cfState.guides = v; cfRenderPreview(); };
+      window.cfUpdateMargins = () => { cfState.marginYMm = cfToMm(document.getElementById('cf-margin-y').value); cfState.marginXMm = cfToMm(document.getElementById('cf-margin-x').value); cfState.gapXMm = cfToMm(document.getElementById('cf-gap-x').value); cfState.gapYMm = cfToMm(document.getElementById('cf-gap-y').value); cfRenderPreview(); };
+      window.cfTriggerUpload = () => { const input = document.getElementById('cf-file-input'); if (!input) return; input.value = ''; input.click(); };
+      window.cfHandleFiles = fileList => {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/')); if (!files.length) return;
+        let done = 0;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const land = img.naturalWidth > img.naturalHeight;
+              cfState.layers.push({ id: 'cf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: file.name, src: e.target.result, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, presetId: '4x6', widthMm: land ? 60 : 40, heightMm: land ? 40 : 60, copies: 1, rotation: 0, zoom: 1, panX: 0, panY: 0 });
+              if (++done === files.length) { cfRenderAll(); cfToast(`${files.length} foto ditambahkan`); }
+            };
+            img.src = e.target.result;
           };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    };
+          reader.readAsDataURL(file);
+        });
+      };
+      window.cfUpdatePreset = (id, presetId) => { const l = cfState.layers.find(x => x.id === id); if (!l) return; l.presetId = presetId; if (presetId !== 'custom') { const p = CF_PHOTO_SIZES.find(x => x.id === presetId); if (p) { const land = l.widthMm > l.heightMm; l.widthMm = land && p.w < p.h ? p.h : p.w; l.heightMm = land && p.w < p.h ? p.w : p.h; } } cfRenderAll(); };
+      window.cfUpdateSize = (id, axis, val) => { const l = cfState.layers.find(x => x.id === id); const mm = cfToMm(val); if (!l || mm < 5) return; l.presetId = 'custom'; if (axis === 'w') l.widthMm = mm; else l.heightMm = mm; cfRenderAll(); };
+      window.cfRotateLayer = id => { const l = cfState.layers.find(x => x.id === id); if (!l) return; [l.widthMm, l.heightMm] = [l.heightMm, l.widthMm]; l.rotation = ((l.rotation || 0) + 90) % 360; l.panX = 0; l.panY = 0; cfRenderAll(); };
+      window.cfCopies = (id, delta, abs) => { const l = cfState.layers.find(x => x.id === id); if (!l) return; l.copies = abs ? Math.max(1, Math.min(200, parseInt(delta, 10) || 1)) : Math.max(1, Math.min(200, l.copies + delta)); cfRenderAll(); };
+      window.cfResetCrop = id => { const l = cfState.layers.find(x => x.id === id); if (!l) return; l.zoom = 1; l.panX = 0; l.panY = 0; cfRenderAll(); };
+      window.cfRemoveLayer = idx => { cfState.layers.splice(idx, 1); cfRenderAll(); };
+      window.cfAutoSort = () => { cfState.layers.sort((a, b) => (b.widthMm * b.heightMm) - (a.widthMm * a.heightMm)); cfRenderAll(); cfToast('Urutan foto dirapikan'); };
 
-    window.cfUpdatePreset = function (id, presetId) {
-      const l = cfState.layers.find(x => x.id === id);
-      if (!l) return;
-      l.presetId = presetId;
-      if (presetId !== 'custom') {
-        const p = CF_PHOTO_SIZES.find(x => x.id === presetId);
-        if (p) {
-          const land = l.widthMm > l.heightMm;
-          l.widthMm = land && p.w < p.h ? p.h : p.w;
-          l.heightMm = land && p.w < p.h ? p.w : p.h;
-        }
+      function cfRenderLayers() {
+        const list = document.getElementById('cf-layers-list'), empty = document.getElementById('cf-drop-empty'), compact = document.getElementById('cf-drop-compact'), sortBtn = document.getElementById('cf-btn-sort');
+        document.getElementById('cf-layer-count').textContent = cfState.layers.length;
+        if (!cfState.layers.length) { empty.style.display = 'block'; compact.style.display = 'none'; sortBtn.style.display = 'none'; list.innerHTML = ''; return; }
+        empty.style.display = 'none'; compact.style.display = 'block'; sortBtn.style.display = cfState.layers.length > 1 ? 'inline-flex' : 'none';
+        list.innerHTML = cfState.layers.map((l, i) => {
+          const opts = CF_PHOTO_SIZES.map(p => `<option value="${p.id}" ${l.presetId === p.id ? 'selected' : ''}>${p.name}</option>`).join('');
+          return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><img src="${l.src}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;transform:rotate(${l.rotation}deg)" /><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.name}</div><div style="font-size:11px;color:#64748b">${cfFromMm(l.widthMm)} × ${cfFromMm(l.heightMm)} ${cfState.unit}</div></div><button type="button" class="btn btn-xs" onclick="cfRotateLayer('${l.id}')"><i class="fa-solid fa-rotate-right"></i></button><button type="button" class="btn btn-xs" onclick="cfRemoveLayer(${i})"><i class="fa-solid fa-trash"></i></button></div><div style="display:grid;grid-template-columns:1fr 84px;gap:8px"><select class="select" style="padding:5px 8px;font-size:12px" onchange="cfUpdatePreset('${l.id}',this.value)">${opts}</select><input type="number" min="1" max="200" class="input" style="padding:5px 8px;font-size:12px" value="${l.copies}" onchange="cfCopies('${l.id}',this.value,true)" /></div><div style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11px"><span>L</span><input type="number" step="0.1" class="input" style="width:66px;padding:3px 6px" value="${cfFromMm(l.widthMm)}" onchange="cfUpdateSize('${l.id}','w',this.value)" /><span>T</span><input type="number" step="0.1" class="input" style="width:66px;padding:3px 6px" value="${cfFromMm(l.heightMm)}" onchange="cfUpdateSize('${l.id}','h',this.value)" /><button type="button" class="btn btn-xs" style="margin-left:auto" onclick="cfResetCrop('${l.id}')">Reset Crop</button></div></div>`;
+        }).join('');
       }
-      cfRenderAll();
-    };
-    window.cfUpdateSize = function (id, axis, val) {
-      const l = cfState.layers.find(x => x.id === id);
-      const mm = cfToMm(val);
-      if (!l || mm < 5) return;
-      l.presetId = 'custom';
-      if (axis === 'w') l.widthMm = mm; else l.heightMm = mm;
-      cfRenderAll();
-    };
-    window.cfRotateLayer = function (id) {
-      const l = cfState.layers.find(x => x.id === id);
-      if (!l) return;
-      [l.widthMm, l.heightMm] = [l.heightMm, l.widthMm];
-      l.rotation = ((l.rotation || 0) + 90) % 360;
-      l.panX = 0; l.panY = 0;
-      cfRenderAll();
-    };
-    window.cfCopies = function (id, delta, abs) {
-      const l = cfState.layers.find(x => x.id === id);
-      if (!l) return;
-      l.copies = abs ? Math.max(1, Math.min(200, parseInt(delta, 10) || 1)) : Math.max(1, Math.min(200, l.copies + delta));
-      cfRenderAll();
-    };
-    window.cfResetCrop = function (id) {
-      const l = cfState.layers.find(x => x.id === id);
-      if (!l) return;
-      l.zoom = 1; l.panX = 0; l.panY = 0;
-      cfRenderAll();
-    };
-    window.cfRemoveLayer = function (idx) { cfState.layers.splice(idx, 1); cfRenderAll(); };
-    window.cfAutoSort = function () {
-      cfState.layers.sort((a, b) => (b.widthMm * b.heightMm) - (a.widthMm * a.heightMm));
-      cfRenderAll();
-      cfToast('Urutan foto dirapikan');
-    };
-
-    function cfRenderLayers() {
-      const list = document.getElementById('cf-layers-list');
-      const empty = document.getElementById('cf-drop-empty');
-      const compact = document.getElementById('cf-drop-compact');
-      const sortBtn = document.getElementById('cf-btn-sort');
-      document.getElementById('cf-layer-count').textContent = cfState.layers.length;
-      if (!cfState.layers.length) {
-        empty.style.display = 'block'; compact.style.display = 'none'; sortBtn.style.display = 'none'; list.innerHTML = '';
-        return;
-      }
-      empty.style.display = 'none'; compact.style.display = 'block';
-      sortBtn.style.display = cfState.layers.length > 1 ? 'inline-flex' : 'none';
-      list.innerHTML = cfState.layers.map((l, i) => {
-        const opts = CF_PHOTO_SIZES.map(p => `<option value="${p.id}" ${l.presetId === p.id ? 'selected' : ''}>${p.name}</option>`).join('');
-        return `
-          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-              <img src="${l.src}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;transform:rotate(${l.rotation}deg)" />
-              <div style="flex:1;min-width:0">
-                <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.name}</div>
-                <div style="font-size:11px;color:#64748b">${cfFromMm(l.widthMm)} × ${cfFromMm(l.heightMm)} ${cfState.unit}</div>
-              </div>
-              <button type="button" class="btn btn-xs" onclick="cfRotateLayer('${l.id}')" title="Putar 90°"><i class="fa-solid fa-rotate-right"></i></button>
-              <button type="button" class="btn btn-xs" onclick="cfRemoveLayer(${i})" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 84px;gap:8px">
-              <select class="select" style="padding:5px 8px;font-size:12px" onchange="cfUpdatePreset('${l.id}',this.value)">${opts}</select>
-              <input type="number" min="1" max="200" class="input" style="padding:5px 8px;font-size:12px" value="${l.copies}" onchange="cfCopies('${l.id}',this.value,true)" />
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11px">
-              <span>L</span><input type="number" step="0.1" class="input" style="width:66px;padding:3px 6px" value="${cfFromMm(l.widthMm)}" onchange="cfUpdateSize('${l.id}','w',this.value)" />
-              <span>T</span><input type="number" step="0.1" class="input" style="width:66px;padding:3px 6px" value="${cfFromMm(l.heightMm)}" onchange="cfUpdateSize('${l.id}','h',this.value)" />
-              <button type="button" class="btn btn-xs" style="margin-left:auto" onclick="cfResetCrop('${l.id}')">Reset Crop</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function cfPackPages() {
-      if (!cfState.layers.length) return [];
-      const borderMm = cfState.guides !== 'none' ? 1.5 : 0;
-      const items = [];
-      cfState.layers.forEach((l, idx) => {
-        for (let c = 0; c < l.copies; c++) {
-          items.push({ layer: l, idx, w: l.widthMm + borderMm * 2, h: l.heightMm + borderMm * 2, borderMm });
-        }
-      });
-      const usableW = Math.max(10, cfState.paperWidthMm - cfState.marginXMm * 2);
-      const usableH = Math.max(10, cfState.paperHeightMm - cfState.marginYMm * 2);
-      const pages = [];
-      const newPage = () => ({ placements: [], free: [{ x: 0, y: 0, w: usableW, h: usableH }] });
-
-      items.forEach(item => {
-        const w = Math.min(item.w, usableW), h = Math.min(item.h, usableH);
-        let placed = false;
-        for (const p of pages) {
-          const rect = p.free.find(r => r.w + 0.01 >= w && r.h + 0.01 >= h);
-          if (rect) {
-            const x = rect.x, y = rect.y;
-            p.placements.push({ ...item, w, h, xMm: cfState.marginXMm + x, yMm: cfState.marginYMm + y });
-            const used = { x, y, w: w + cfState.gapXMm, h: h + cfState.gapYMm };
-            const next = [];
-            p.free.forEach(f => {
-              if (used.x >= f.x + f.w || used.x + used.w <= f.x || used.y >= f.y + f.h || used.y + used.h <= f.y) return next.push(f);
-              if (used.y > f.y) next.push({ x: f.x, y: f.y, w: f.w, h: used.y - f.y });
-              if (used.y + used.h < f.y + f.h) next.push({ x: f.x, y: used.y + used.h, w: f.w, h: f.y + f.h - (used.y + used.h) });
-              if (used.x > f.x) next.push({ x: f.x, y: f.y, w: used.x - f.x, h: f.h });
-              if (used.x + used.w < f.x + f.w) next.push({ x: used.x + used.w, y: f.y, w: f.x + f.w - (used.x + used.w), h: f.h });
-            });
-            p.free = next;
-            placed = true;
-            break;
+      function cfPackPages() {
+        if (!cfState.layers.length) return [];
+        const borderMm = cfState.guides !== 'none' ? 1.5 : 0, items = [];
+        cfState.layers.forEach((l, idx) => { for (let c = 0; c < l.copies; c++) items.push({ layer: l, idx, w: l.widthMm + borderMm * 2, h: l.heightMm + borderMm * 2, borderMm }); });
+        const usableW = Math.max(10, cfState.paperWidthMm - cfState.marginXMm * 2), usableH = Math.max(10, cfState.paperHeightMm - cfState.marginYMm * 2), pages = [];
+        const newPage = () => ({ placements: [], free: [{ x: 0, y: 0, w: usableW, h: usableH }] });
+        items.forEach(item => {
+          const w = Math.min(item.w, usableW), h = Math.min(item.h, usableH); let placed = false;
+          for (const p of pages) {
+            const rect = p.free.find(r => r.w + 0.01 >= w && r.h + 0.01 >= h);
+            if (rect) {
+              const x = rect.x, y = rect.y;
+              p.placements.push({ ...item, w, h, xMm: cfState.marginXMm + x, yMm: cfState.marginYMm + y });
+              const used = { x, y, w: w + cfState.gapXMm, h: h + cfState.gapYMm }, next = [];
+              p.free.forEach(f => {
+                if (used.x >= f.x + f.w || used.x + used.w <= f.x || used.y >= f.y + f.h || used.y + used.h <= f.y) return next.push(f);
+                if (used.y > f.y) next.push({ x: f.x, y: f.y, w: f.w, h: used.y - f.y });
+                if (used.y + used.h < f.y + f.h) next.push({ x: f.x, y: used.y + used.h, w: f.w, h: f.y + f.h - (used.y + used.h) });
+                if (used.x > f.x) next.push({ x: f.x, y: f.y, w: used.x - f.x, h: f.h });
+                if (used.x + used.w < f.x + f.w) next.push({ x: used.x + used.w, y: f.y, w: f.x + f.w - (used.x + used.w), h: f.h });
+              });
+              p.free = next; placed = true; break;
+            }
           }
-        }
-        if (!placed) {
-          const p = newPage();
-          p.placements.push({ ...item, w, h, xMm: cfState.marginXMm, yMm: cfState.marginYMm });
-          p.free = [{ x: w + cfState.gapXMm, y: 0, w: Math.max(0, usableW - w - cfState.gapXMm), h: usableH }];
-          pages.push(p);
-        }
-      });
-      return pages;
-    }
-
-    function cfImgStyle(layer, wMm, hMm, pxPerMm) {
-      const rot = (layer.rotation || 0) % 360;
-      const r90 = rot === 90 || rot === 270;
-      const boxW = wMm * pxPerMm, boxH = hMm * pxPerMm;
-      const natW = r90 ? layer.naturalHeight : layer.naturalWidth;
-      const natH = r90 ? layer.naturalWidth : layer.naturalHeight;
-      const aspect = natW / natH;
-      const bAspect = boxW / boxH;
-
-      let elW, elH;
-      if (!r90) {
-        if (aspect > bAspect) { elH = boxH; elW = boxH * aspect; }
-        else { elW = boxW; elH = boxW / aspect; }
-      } else {
-        if (aspect > bAspect) { elW = boxH; elH = boxH * aspect; }
-        else { elH = boxW; elW = Math.max(boxW, boxW / aspect); }
+          if (!placed) { const p = newPage(); p.placements.push({ ...item, w, h, xMm: cfState.marginXMm, yMm: cfState.marginYMm }); p.free = [{ x: w + cfState.gapXMm, y: 0, w: Math.max(0, usableW - w - cfState.gapXMm), h: usableH }]; pages.push(p); }
+        });
+        return pages;
       }
-      return `width:${elW}px;height:${elH}px;transform:translate(calc(-50% + ${layer.panX}%),calc(-50% + ${layer.panY}%)) rotate(${rot}deg) scale(${layer.zoom});`;
-    }
-
-    window.cfRenderPreview = function () {
-      const pages = cfPackPages();
-      const empty = document.getElementById('cf-preview-empty');
-      const area = document.getElementById('cf-print-area');
-      const total = pages.reduce((s, p) => s + p.placements.length, 0);
-      document.getElementById('cf-page-badge').textContent = `${pages.length} Halaman`;
-      document.getElementById('cf-photo-badge').textContent = `${total} Foto Terpasang`;
-      document.getElementById('cf-zoom-text').textContent = Math.round(cfState.zoom * 100) + '%';
-      if (!pages.length) { empty.style.display = 'flex'; area.style.display = 'none'; area.innerHTML = ''; return; }
-      empty.style.display = 'none'; area.style.display = 'flex';
-      const scale = Math.min(Math.max(260, area.clientWidth - 48) / cfState.paperWidthMm, 3.2) * cfState.zoom;
-
-      area.innerHTML = pages.map(page => `
-        <div class="cf-sheet" style="width:${cfState.paperWidthMm * scale}px;height:${cfState.paperHeightMm * scale}px">
-          ${page.placements.map(slot => {
-            const b = slot.borderMm, pw = slot.w - b * 2, ph = slot.h - b * 2;
-            const gClass = cfState.guides === 'dashed' ? 'cf-guide-dashed' : cfState.guides === 'solid' ? 'cf-guide-solid' : '';
-            const cutter = cfState.guides === 'cutter'
-              ? '<span class="cf-cm cf-cm-tl"></span><span class="cf-cm cf-cm-tr"></span><span class="cf-cm cf-cm-bl"></span><span class="cf-cm cf-cm-br"></span>' : '';
-            return `
-              <div class="cf-slot ${gClass}" data-cf-id="${slot.layer.id}"
-                style="left:${(slot.xMm / cfState.paperWidthMm) * 100}%;top:${(slot.yMm / cfState.paperHeightMm) * 100}%;width:${(slot.w / cfState.paperWidthMm) * 100}%;height:${(slot.h / cfState.paperHeightMm) * 100}%"
-                onwheel="cfWheel(event,'${slot.layer.id}')" onmousedown="cfStartDrag(event,'${slot.layer.id}')">
-                <div style="position:absolute;overflow:hidden;left:${(b / slot.w) * 100}%;top:${(b / slot.h) * 100}%;width:${(pw / slot.w) * 100}%;height:${(ph / slot.h) * 100}%">
-                  <img src="${slot.layer.src}" style="${cfImgStyle(slot.layer, pw, ph, scale)}" alt="" />
-                </div>${cutter}
-              </div>`;
-          }).join('')}
-        </div>`).join('');
-    };
-
-    window.cfWheel = function (e, id) {
-      e.preventDefault();
-      const l = cfState.layers.find(x => x.id === id);
-      if (!l) return;
-      l.zoom = Math.max(0.5, Math.min(4, Math.round((l.zoom + (e.deltaY < 0 ? 0.08 : -0.08)) * 100) / 100));
-      cfApplyDomTransform(id, l);
-    };
-    window.cfStartDrag = function (e, id) {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      const l = cfState.layers.find(x => x.id === id);
-      if (!l) return;
-      const r = e.currentTarget.getBoundingClientRect();
-      cfDrag = { active: true, layerId: id, startX: e.clientX, startY: e.clientY, panX: l.panX, panY: l.panY, w: r.width, h: r.height };
-    };
-    window.addEventListener('mousemove', e => {
-      if (!cfDrag.active) return;
-      const l = cfState.layers.find(x => x.id === cfDrag.layerId);
-      if (!l) return;
-      l.panX = Math.max(-80, Math.min(80, cfDrag.panX + ((e.clientX - cfDrag.startX) / cfDrag.w) * 100));
-      l.panY = Math.max(-80, Math.min(80, cfDrag.panY + ((e.clientY - cfDrag.startY) / cfDrag.h) * 100));
-      cfApplyDomTransform(cfDrag.layerId, l);
-    });
-    window.addEventListener('mouseup', () => (cfDrag.active = false));
-    function cfApplyDomTransform(id, l) {
-      document.querySelectorAll(`.cf-slot[data-cf-id="${id}"] img`).forEach(img => {
-        img.style.transform = `translate(calc(-50% + ${l.panX}%),calc(-50% + ${l.panY}%)) rotate(${l.rotation}deg) scale(${l.zoom})`;
-      });
-    }
-
-    window.cfAdjustZoom = function (d) { cfState.zoom = Math.max(0.4, Math.min(2.2, Math.round((cfState.zoom + d) * 10) / 10)); cfRenderPreview(); };
-    window.cfResetZoom = function () { cfState.zoom = 1; cfRenderPreview(); };
-    window.cfOpenResetModal = function () { document.getElementById('cf-reset-modal').classList.add('open'); };
-    window.cfCloseResetModal = function () { document.getElementById('cf-reset-modal').classList.remove('open'); };
-    window.cfExecuteReset = function () {
-      cfState.layers = []; cfState.zoom = 1;
-      document.getElementById('cf-custom-paper-box').style.display = 'none';
-      cfSyncInputs(); cfRenderAll(); cfCloseResetModal(); cfToast('Layout Cetak Foto direset');
-    };
-
-    window.cfHandlePrint = function () {
-      if (!cfState.layers.length) return cfToast('Tambahkan foto terlebih dahulu');
-      const pages = cfPackPages();
-      const pxPerMm = 3.7795275591;
-      const sheets = pages.map(page => `
-        <div class="sheet">${page.placements.map(slot => {
+      function cfImgStyle(layer, wMm, hMm, pxPerMm) {
+        const rot = (layer.rotation || 0) % 360, r90 = rot === 90 || rot === 270, boxW = wMm * pxPerMm, boxH = hMm * pxPerMm;
+        const natW = r90 ? layer.naturalHeight : layer.naturalWidth, natH = r90 ? layer.naturalWidth : layer.naturalHeight;
+        const aspect = natW / natH, bAspect = boxW / boxH;
+        let elW, elH;
+        if (!r90) { if (aspect > bAspect) { elH = boxH; elW = boxH * aspect; } else { elW = boxW; elH = boxW / aspect; } }
+        else { if (aspect > bAspect) { elW = boxH; elH = boxH * aspect; } else { elH = boxW; elW = Math.max(boxW, boxW / aspect); } }
+        return `width:${elW}px;height:${elH}px;transform:translate(calc(-50% + ${layer.panX}%),calc(-50% + ${layer.panY}%)) rotate(${rot}deg) scale(${layer.zoom});`;
+      }
+      window.cfRenderPreview = () => {
+        const pages = cfPackPages(), empty = document.getElementById('cf-preview-empty'), area = document.getElementById('cf-print-area');
+        const total = pages.reduce((s, p) => s + p.placements.length, 0);
+        document.getElementById('cf-page-badge').textContent = `${pages.length} Halaman`; document.getElementById('cf-photo-badge').textContent = `${total} Foto Terpasang`; document.getElementById('cf-zoom-text').textContent = Math.round(cfState.zoom * 100) + '%';
+        if (!pages.length) { empty.style.display = 'flex'; area.style.display = 'none'; area.innerHTML = ''; return; }
+        empty.style.display = 'none'; area.style.display = 'flex';
+        const scale = Math.min(Math.max(260, area.clientWidth - 48) / cfState.paperWidthMm, 3.2) * cfState.zoom;
+        area.innerHTML = pages.map(page => `<div class="cf-sheet" style="width:${cfState.paperWidthMm * scale}px;height:${cfState.paperHeightMm * scale}px">${page.placements.map(slot => {
+          const b = slot.borderMm, pw = slot.w - b * 2, ph = slot.h - b * 2;
+          const gClass = cfState.guides === 'dashed' ? 'cf-guide-dashed' : cfState.guides === 'solid' ? 'cf-guide-solid' : '';
+          const cutter = cfState.guides === 'cutter' ? '<span class="cf-cm cf-cm-tl"></span><span class="cf-cm cf-cm-tr"></span><span class="cf-cm cf-cm-bl"></span><span class="cf-cm cf-cm-br"></span>' : '';
+          return `<div class="cf-slot ${gClass}" data-cf-id="${slot.layer.id}" style="left:${(slot.xMm / cfState.paperWidthMm) * 100}%;top:${(slot.yMm / cfState.paperHeightMm) * 100}%;width:${(slot.w / cfState.paperWidthMm) * 100}%;height:${(slot.h / cfState.paperHeightMm) * 100}%" onwheel="cfWheel(event,'${slot.layer.id}')" onmousedown="cfStartDrag(event,'${slot.layer.id}')"><div style="position:absolute;overflow:hidden;left:${(b / slot.w) * 100}%;top:${(b / slot.h) * 100}%;width:${(pw / slot.w) * 100}%;height:${(ph / slot.h) * 100}%"><img src="${slot.layer.src}" style="${cfImgStyle(slot.layer, pw, ph, scale)}" alt="" /></div>${cutter}</div>`;
+        }).join('')}</div>`).join('');
+      };
+      window.cfWheel = (e, id) => { e.preventDefault(); const l = cfState.layers.find(x => x.id === id); if (!l) return; l.zoom = Math.max(0.5, Math.min(4, Math.round((l.zoom + (e.deltaY < 0 ? 0.08 : -0.08)) * 100) / 100)); cfApplyDomTransform(id, l); };
+      window.cfStartDrag = (e, id) => { if (e.button !== 0) return; e.preventDefault(); const l = cfState.layers.find(x => x.id === id); if (!l) return; const r = e.currentTarget.getBoundingClientRect(); cfDrag = { active: true, layerId: id, startX: e.clientX, startY: e.clientY, panX: l.panX, panY: l.panY, w: r.width, h: r.height }; };
+      window.addEventListener('mousemove', e => { if (!cfDrag.active) return; const l = cfState.layers.find(x => x.id === cfDrag.layerId); if (!l) return; l.panX = Math.max(-80, Math.min(80, cfDrag.panX + ((e.clientX - cfDrag.startX) / cfDrag.w) * 100)); l.panY = Math.max(-80, Math.min(80, cfDrag.panY + ((e.clientY - cfDrag.startY) / cfDrag.h) * 100)); cfApplyDomTransform(cfDrag.layerId, l); });
+      window.addEventListener('mouseup', () => (cfDrag.active = false));
+      function cfApplyDomTransform(id, l) { document.querySelectorAll(`.cf-slot[data-cf-id="${id}"] img`).forEach(img => { img.style.transform = `translate(calc(-50% + ${l.panX}%),calc(-50% + ${l.panY}%)) rotate(${l.rotation}deg) scale(${l.zoom})`; }); }
+      window.cfAdjustZoom = d => { cfState.zoom = Math.max(0.4, Math.min(2.2, Math.round((cfState.zoom + d) * 10) / 10)); cfRenderPreview(); };
+      window.cfResetZoom = () => { cfState.zoom = 1; cfRenderPreview(); };
+      window.cfOpenResetModal = () => document.getElementById('cf-reset-modal').classList.add('open');
+      window.cfCloseResetModal = () => document.getElementById('cf-reset-modal').classList.remove('open');
+      window.cfExecuteReset = () => { cfState.layers = []; cfState.zoom = 1; document.getElementById('cf-custom-paper-box').style.display = 'none'; cfSyncInputs(); cfRenderAll(); cfCloseResetModal(); cfToast('Layout Cetak Foto direset'); };
+      window.cfHandlePrint = () => {
+        if (!cfState.layers.length) return cfToast('Tambahkan foto terlebih dahulu');
+        const pages = cfPackPages(), pxPerMm = 3.7795275591;
+        const sheets = pages.map(page => `<div class="sheet">${page.placements.map(slot => {
           const b = slot.borderMm, pw = slot.w - b * 2, ph = slot.h - b * 2;
           const out = cfState.guides === 'dashed' ? 'outline:0.3mm dashed #64748b;' : cfState.guides === 'solid' ? 'outline:0.3mm solid #141414;' : '';
           const cm = cfState.guides === 'cutter' ? '<span class="cm tl"></span><span class="cm tr"></span><span class="cm bl"></span><span class="cm br"></span>' : '';
           return `<div class="slot" style="left:${slot.xMm}mm;top:${slot.yMm}mm;width:${slot.w}mm;height:${slot.h}mm;${out}"><div class="inner" style="left:${b}mm;top:${b}mm;width:${pw}mm;height:${ph}mm"><img src="${slot.layer.src}" style="${cfImgStyle(slot.layer, pw, ph, pxPerMm)}" /></div>${cm}</div>`;
         }).join('')}</div>`).join('');
-      const old = document.getElementById('cf-print-frame');
-      if (old) old.remove();
-      const frame = document.createElement('iframe');
-      frame.id = 'cf-print-frame';
-      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-      document.body.appendChild(frame);
-      const doc = frame.contentWindow.document;
-      doc.write(`<!DOCTYPE html><html><head><style>@page{size:${cfState.paperWidthMm}mm ${cfState.paperHeightMm}mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact}.sheet{position:relative;width:${cfState.paperWidthMm}mm;height:${cfState.paperHeightMm}mm;page-break-after:always;overflow:hidden}.slot{position:absolute}.inner{position:absolute;overflow:hidden}.inner img{position:absolute;top:50%;left:50%;transform-origin:center;max-width:none;max-height:none}.cm{position:absolute;width:2.2mm;height:2.2mm}.tl{top:0;left:0;border-top:.4mm solid #141414;border-left:.4mm solid #141414}.tr{top:0;right:0;border-top:.4mm solid #141414;border-right:.4mm solid #141414}.bl{bottom:0;left:0;border-bottom:.4mm solid #141414;border-left:.4mm solid #141414}.br{bottom:0;right:0;border-bottom:.4mm solid #141414;border-right:.4mm solid #141414}</style></head><body>${sheets}</body></html>`);
-      doc.close();
-      setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
-    };
-
-    function cfRenderAll() { cfRenderLayers(); cfRenderPreview(); }
-    window.initCetakFotoOnce = function () {
-      if (!cfInitialized) {
-        cfInitialized = true;
-        if (window.lucide) lucide.createIcons();
-        cfSyncInputs();
-        cfRenderAll();
-      } else {
-        cfRenderPreview();
-      }
-    };
-  })();
-</script>
+        const old = document.getElementById('cf-print-frame'); if (old) old.remove();
+        const frame = document.createElement('iframe'); frame.id = 'cf-print-frame'; frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(frame);
+        const doc = frame.contentWindow.document;
+        doc.write(`<!DOCTYPE html><html><head><style>@page{size:${cfState.paperWidthMm}mm ${cfState.paperHeightMm}mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact}.sheet{position:relative;width:${cfState.paperWidthMm}mm;height:${cfState.paperHeightMm}mm;page-break-after:always;overflow:hidden}.slot{position:absolute}.inner{position:absolute;overflow:hidden}.inner img{position:absolute;top:50%;left:50%;transform-origin:center;max-width:none;max-height:none}.cm{position:absolute;width:2.2mm;height:2.2mm}.tl{top:0;left:0;border-top:.4mm solid #141414;border-left:.4mm solid #141414}.tr{top:0;right:0;border-top:.4mm solid #141414;border-right:.4mm solid #141414}.bl{bottom:0;left:0;border-bottom:.4mm solid #141414;border-left:.4mm solid #141414}.br{bottom:0;right:0;border-bottom:.4mm solid #141414;border-right:.4mm solid #141414}</style></head><body>${sheets}</body></html>`);
+        doc.close(); setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 250);
+      };
+      function cfRenderAll() { cfRenderLayers(); cfRenderPreview(); }
+      window.initCetakFotoOnce = () => { if (!cfInitialized) { cfInitialized = true; if (window.lucide) lucide.createIcons(); cfSyncInputs(); cfRenderAll(); } else cfRenderPreview(); };
+    })();
+  </script>
 </body>
 </html>

@@ -1880,6 +1880,7 @@
             if (currentMainView === 'online') renderOnlineView();
             if (currentMainView === 'riwayat') renderRiwayatView();
             if (currentMainView === 'pelanggan') renderPelangganView();
+            if (currentMainView === 'dashboard') updateDashboardStats();
             if (selectedRiwayatId === invoiceId && !document.getElementById('riwayatModal').classList.contains('hidden')) {
                 openRiwayatModal(invoiceId);
             }
@@ -2839,10 +2840,14 @@
 
             let todayRev = 0, monthRev = 0, kasRiil = 0, piutang = 0, piutangCnt = 0;
             salesHistory.forEach(tx => {
+                const isCompletedOrder = normalizeOrderStage(tx.orderStage) === COMPLETED_ORDER_STAGE;
                 const paid = tx.paidAmount ?? tx.total; const rem = tx.remainingAmount ?? 0;
-                kasRiil += paid;
+                // Uang masuk ke KAS hanya dihitung apabila progres pesanan sudah Terkirim / Selesai
+                if (isCompletedOrder) {
+                    kasRiil += paid;
+                    if (tx.isoDate === todayISO) todayRev += paid;
+                }
                 if (tx.paymentStatus === 'DP' && rem > 0) { piutang += rem; piutangCnt++; }
-                if (tx.isoDate === todayISO) todayRev += paid;
                 if (tx.isoDate && tx.isoDate.startsWith(monthPrefix)) monthRev += tx.total;
             });
 
@@ -2883,7 +2888,13 @@
                 const n = parseInt(rangeVal, 10);
                 for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(now.getDate() - i); const k = d.toISOString().split('T')[0]; paidMap[k] = 0; remMap[k] = 0; }
             }
-            filtered.forEach(tx => { const k = tx.isoDate || todayISO; paidMap[k] = (paidMap[k] || 0) + (tx.paidAmount ?? tx.total); remMap[k] = (remMap[k] || 0) + (tx.remainingAmount ?? 0); });
+            filtered.forEach(tx => {
+                const k = tx.isoDate || todayISO;
+                if (normalizeOrderStage(tx.orderStage) === COMPLETED_ORDER_STAGE) {
+                    paidMap[k] = (paidMap[k] || 0) + (tx.paidAmount ?? tx.total);
+                }
+                remMap[k] = (remMap[k] || 0) + (tx.remainingAmount ?? 0);
+            });
             const dates = Object.keys(paidMap).sort();
             renderSalesTrendChart(dates.map(d => d.split('-').reverse().slice(0,2).join('/')), dates.map(d => paidMap[d]), dates.map(d => remMap[d]));
             renderCategoryDoughnutChart(catMap);

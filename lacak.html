@@ -341,23 +341,22 @@
         function formatLogText(rawText) {
             return String(rawText || '').replace(/TMP-[A-Za-z0-9_-]+/gi, 'Belum ada');
         }
-
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function getExpeditionTrackingInfo(deliveryMethod) {
+        function getExpeditionTrackingInfo(deliveryMethod, trackingNumber) {
             const method = String(deliveryMethod || '').trim().toLowerCase();
+            const resi = String(trackingNumber || '').trim();
+            const encodedResi = encodeURIComponent(resi);
+
             if (method.includes('j&t') || method.includes('jnt')) {
-                return { name: 'J&T Express', url: 'https://www.jet.co.id/track' };
+                return {
+                    name: 'J&T Express',
+                    url: resi ? `https://jet.co.id/track?bills=${encodedResi}` : 'https://jet.co.id/track'
+                };
             }
             if (method.includes('shopee')) {
-                return { name: 'Shopee Express', url: 'https://spx.co.id/' };
+                return {
+                    name: 'Shopee Express',
+                    url: resi ? `https://spx.co.id/track?${encodedResi}` : 'https://spx.co.id/'
+                };
             }
             const label = String(deliveryMethod || 'Ekspedisi').trim() || 'Ekspedisi';
             return { name: label, url: '' };
@@ -365,8 +364,9 @@
 
         function buildExpeditionLogText(order, rawText) {
             const baseText = formatLogText(rawText || 'Pesanan sedang dalam perjalanan pengiriman ekspedisi.');
-            const resi = String(order?.trackingNumber || '').trim() || 'Belum ada';
-            const exp = getExpeditionTrackingInfo(order?.deliveryMethod);
+            const rawResi = String(order?.trackingNumber || '').trim();
+            const resi = rawResi || 'Belum ada';
+            const exp = getExpeditionTrackingInfo(order?.deliveryMethod, rawResi);
 
             if (baseText.toLowerCase().includes('dengan nomor resi')) {
                 return baseText;
@@ -420,6 +420,15 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&apos;');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function buildNotaSvgString(order) {

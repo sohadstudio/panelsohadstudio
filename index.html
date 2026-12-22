@@ -1331,7 +1331,8 @@
                 orderId: txData.orderId || '',
                 deliveryMethod: txData.deliveryMethod || 'Ambil Ditempat',
                 trackingNumber: txData.trackingNumber || '',
-                orderStage: normalizeOrderStage(txData.orderStage)
+                orderStage: normalizeOrderStage(txData.orderStage),
+                stockDeducted: Boolean(txData.stockDeducted)
             });
             fetch(APPS_SCRIPT_URL, {
                 method: 'POST', mode: 'no-cors',
@@ -1757,7 +1758,8 @@
                 dateStr, isoDate, createdAt: new Date().toISOString(), items: itemsList, total,
                 paymentStatus: paySummary.status, paidAmount: paySummary.paidAmount, remainingAmount: paySummary.remainingAmount,
                 deliveryMethod: getDeliveryMethod(), trackingNumber: getTrackingNumber(),
-                orderStage: 'Antri'
+                orderStage: 'Antri',
+                stockDeducted: false
             };
             salesHistory.unshift(newRecord);
             persistSalesHistory();
@@ -1795,10 +1797,39 @@
         function updateOrderStage(invoiceId, nextStage) {
             const idx = salesHistory.findIndex(tx => tx.id === invoiceId);
             if (idx === -1) return;
-            salesHistory[idx].orderStage = normalizeOrderStage(nextStage);
-            salesHistory[idx].stageUpdatedAt = new Date().toISOString();
+            const tx = salesHistory[idx];
+            const prevStage = normalizeOrderStage(tx.orderStage);
+            const normalizedNext = normalizeOrderStage(nextStage);
+
+            let stockChanged = false;
+            let stockNote = '';
+
+            // Kurangi stok saat masuk ke status "Terkirim / Selesai" (hanya untuk barang ber-stok, bukan Unlimited/Jasa)
+            if (prevStage !== COMPLETED_ORDER_STAGE && normalizedNext === COMPLETED_ORDER_STAGE && !tx.stockDeducted) {
+                const deductedItems = adjustProductStockForOrder(tx.items || [], -1);
+                tx.stockDeducted = true;
+                if (deductedItems > 0) {
+                    stockChanged = true;
+                    stockNote = ' • Stok berkurang';
+                }
+            } else if (prevStage === COMPLETED_ORDER_STAGE && normalizedNext !== COMPLETED_ORDER_STAGE && tx.stockDeducted) {
+                // Kembalikan stok jika status dibatalkan dari "Terkirim / Selesai" ke tahap sebelumnya
+                const restoredItems = adjustProductStockForOrder(tx.items || [], 1);
+                tx.stockDeducted = false;
+                if (restoredItems > 0) {
+                    stockChanged = true;
+                    stockNote = ' • Stok dikembalikan';
+                }
+            }
+
+            tx.orderStage = normalizedNext;
+            tx.stageUpdatedAt = new Date().toISOString();
             persistSalesHistory();
-            kirimNotaKeSheet(salesHistory[idx]);
+            if (stockChanged) {
+                persistProducts();
+                if (currentMainView === 'stok') renderStokView();
+            }
+            kirimNotaKeSheet(tx);
             if (currentMainView === 'status') renderStatusBoard();
             if (currentMainView === 'online') renderOnlineView();
             if (currentMainView === 'riwayat') renderRiwayatView();
@@ -1806,7 +1837,32 @@
             if (selectedRiwayatId === invoiceId && !document.getElementById('riwayatModal').classList.contains('hidden')) {
                 openRiwayatModal(invoiceId);
             }
-            showToast(`Status ${getReceiptInvoiceDisplay(salesHistory[idx].source, salesHistory[idx].orderId, invoiceId)} → ${salesHistory[idx].orderStage}`);
+            showToast(`Status ${getReceiptInvoiceDisplay(tx.source, tx.orderId, invoiceId)} → ${tx.orderStage}${stockNote}`);
+        }
+
+        // Menyesuaikan stok produk berdasarkan item pesanan (direction: -1 untuk kurangi, +1 untuk kembalikan)
+        function adjustProductStockForOrder(items, direction) {
+            if (!Array.isArray(items) || items.length === 0) return 0;
+            let affectedCount = 0;
+
+            items.forEach(item => {
+                const qty = Math.max(0, Number(item.qty) || 0);
+                if (qty <= 0) return;
+
+                const prod = products.find(p =>
+                    (item.sku && item.sku !== 'CUSTOM' && String(p.sku || p.id).toUpperCase() === String(item.sku).toUpperCase()) ||
+                    (p.name && item.name && p.name.toUpperCase() === item.name.toUpperCase())
+                );
+                if (!prod) return;
+
+                const isUnlimited = prod.stock === null || prod.stock === undefined || prod.stock === 'Unlimited' || (prod.category || '').toLowerCase().includes('jasa');
+                if (isUnlimited || typeof prod.stock !== 'number' || isNaN(prod.stock)) return;
+
+                prod.stock = Math.max(0, prod.stock + (direction * qty));
+                affectedCount++;
+            });
+
+            return affectedCount;
         }
 
         function renderOnlineView() {
@@ -1930,7 +1986,7 @@
             }).join('');
         }
 
-        function openRiwayatModal(id) {
+        function openRiwayatModal(id, readOnly = false) {
             selectedRiwayatId = id;
             const tx = salesHistory.find(item => item.id === id);
             if (!tx) return;
@@ -1987,8 +2043,14 @@
                     ${isExpedition ? `<div><b>No. Resi:</b> <span class="font-mono font-normal">${escapeHtml(tx.trackingNumber || '-')}</span></div>` : ''}
                     <div><b>Total Berat:</b> <span class="num-geist font-normal text-[#010101]">${totalWeightLabel}</span></div>
                     ${tx.buyerNote ? `<div><b>Catatan Pembeli:</b> ${escapeHtml(tx.buyerNote)}</div>` : ''}
+                    <div class="pt-2 mt-1 border-t border-gray-100 flex items-center justify-between gap-2">
+                        <b class="shrink-0">Progres Pesanan:</b>
+                        <select onchange="updateOrderStage('${escapeHtml(tx.id)}', this.value)" class="flex-1 max-w-[230px] bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#010101] focus:outline-none focus:ring-2 focus:ring-brand">
+                            ${ORDER_STAGES.map(st => `<option value="${escapeHtml(st)}" ${st === normalizeOrderStage(tx.orderStage) ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+                        </select>
+                    </div>
                 </div>
-                ${isExpedition ? `
+                ${!readOnly && isExpedition ? `
                 <div>
                     <div id="editResiBtnWrap">
                         <button type="button" onclick="toggleEditResiForm(true)" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
@@ -2019,9 +2081,13 @@
                         </div>
                     </div>
                 </div>
-                <div id="addOrderItemBtnWrap">
+                ${!readOnly ? `
+                <div id="addOrderItemBtnWrap" class="space-y-2">
                     <button type="button" onclick="toggleAddOrderItemForm(true)" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-pen-to-square"></i> Ubah Pesanan
+                    </button>
+                    <button type="button" onclick="hapusRiwayatNota('${escapeHtml(tx.id)}')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-trash"></i> Hapus Pesanan
                     </button>
                 </div>
                 <div id="addOrderItemFormWrap" class="hidden bg-white p-3.5 rounded-xl border border-gray-200 space-y-3 text-sm">
@@ -2070,6 +2136,7 @@
                         <i class="fa-brands fa-whatsapp"></i> Copy Teks
                     </button>
                 </div>
+                ` : ''}
             `;
             const modal = document.getElementById('riwayatModal');
             modal.classList.remove('hidden');
@@ -2261,6 +2328,9 @@
                                         </select>
                                         ${nextStage ? `<button type="button" onclick="updateOrderStage('${escapeHtml(tx.id)}', '${escapeHtml(nextStage)}')" title="Lanjut ke ${escapeHtml(nextStage)}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded">→</button>` : ''}
                                     </div>
+                                    <button type="button" onclick="openRiwayatModal('${escapeHtml(tx.id)}', true)" class="w-full mt-1 bg-white hover:bg-gray-100 text-[#010101] border border-gray-300 text-xs font-bold py-1.5 rounded-md transition flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-eye text-[11px]"></i> Lihat Pesanan
+                                    </button>
                                 </div>
                             `).join('')}
                         </div>
@@ -2287,6 +2357,9 @@
                                 ${ORDER_STAGES.map(st => `<option value="${escapeHtml(st)}" ${st === COMPLETED_ORDER_STAGE ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
                             </select>
                         </div>
+                        <button type="button" onclick="openRiwayatModal('${escapeHtml(tx.id)}', true)" class="w-full mt-1 bg-white hover:bg-emerald-50 text-[#010101] border border-emerald-200 text-xs font-bold py-1.5 rounded-md transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-eye text-[11px]"></i> Lihat Pesanan
+                        </button>
                     </div>
                 `).join('');
             }
@@ -2543,13 +2616,23 @@
             document.getElementById('deleteConfirmText').innerHTML = `Yakin ingin menghapus pesanan <b>${escapeHtml(displayNo)}</b>?`;
             const btn = document.getElementById('confirmDeleteProductBtn');
             btn.onclick = () => {
+                // Kembalikan stok barang jika nota ini sebelumnya sudah memotong stok (status Terkirim / Selesai)
+                let stockRestoredMsg = '';
+                if (tx.stockDeducted || normalizeOrderStage(tx.orderStage) === COMPLETED_ORDER_STAGE) {
+                    const restoredCount = adjustProductStockForOrder(tx.items || [], 1);
+                    if (restoredCount > 0) {
+                        persistProducts();
+                        if (currentMainView === 'stok') renderStokView();
+                        stockRestoredMsg = ' & stok dikembalikan';
+                    }
+                }
                 salesHistory = salesHistory.filter(i => i.id !== id);
                 persistSalesHistory();
                 hapusNotaDiSheet(id);
                 closeDeleteConfirmModal();
                 closeRiwayatModal();
                 renderRiwayatView();
-                showToast(`Pesanan ${displayNo} dihapus.`);
+                showToast(`Pesanan ${displayNo} dihapus${stockRestoredMsg}.`);
             };
             const modal = document.getElementById('deleteConfirmModal');
             modal.classList.remove('hidden');

@@ -864,6 +864,39 @@
         </div>
     </div>
 
+    <!-- MODAL UBAH DATA PELANGGAN -->
+    <div id="customerEditModal" onclick="if(event.target===this) closeCustomerEditModal()" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#010101] text-white flex items-center justify-between">
+                <span class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-user-pen text-emerald-400"></i> Ubah Data Pelanggan</span>
+                <button type="button" onclick="closeCustomerEditModal()" class="text-gray-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="simpanUbahPelanggan(event)" class="p-5 space-y-3 text-sm">
+                <input type="hidden" id="editCustOldKey">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nama Pembeli</label>
+                    <input type="text" id="editCustName" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nomor WhatsApp</label>
+                    <input type="tel" id="editCustPhone" oninput="this.value = this.value.replace(/[^0-9]/g, '');" class="w-full border border-gray-300 rounded-lg px-3 py-2 num-geist focus:outline-none focus:ring-2 focus:ring-brand" placeholder="08xx...">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Email</label>
+                    <input type="email" id="editCustEmail" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand" placeholder="nama@email.com...">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Alamat</label>
+                    <textarea id="editCustAddress" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand resize-y" placeholder="Alamat lengkap pelanggan..."></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCustomerEditModal()" class="px-4 py-2 rounded-lg border border-gray-300 font-bold text-gray-700 hover:bg-gray-50">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#010101] hover:bg-gray-800 text-white font-bold">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="directPrintArea" class="hidden"></div>
 
     <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-brand text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 text-sm font-medium">
@@ -2026,7 +2059,7 @@
                 const email = (tx.customerEmail || '').trim();
                 const address = (tx.customerAddress || '').trim();
                 const key = `${name.toLowerCase()}|${phone}|${email.toLowerCase()}`;
-                if (!map.has(key)) map.set(key, { name, phone, email, address, totalOrder: 0, totalDebt: 0, lastSource: tx.source || 'Kasir Toko' });
+                if (!map.has(key)) map.set(key, { key, name, phone, email, address, totalOrder: 0, totalDebt: 0, lastSource: tx.source || 'Kasir Toko' });
                 const entry = map.get(key);
                 if (!entry.address && address) entry.address = address;
                 entry.totalOrder += 1;
@@ -2034,7 +2067,61 @@
             });
             const list = Array.from(map.values()).filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.address.toLowerCase().includes(q));
             if (!list.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">Belum ada data pelanggan.</td></tr>`; return; }
-            tbody.innerHTML = list.map(c => `<tr class="hover:bg-gray-50"><td class="px-4 py-3 font-bold">${escapeHtml(c.name)}</td><td class="px-4 py-3 num-geist">${escapeHtml(c.phone)}</td><td class="px-4 py-3 text-gray-600">${escapeHtml(c.email || '-')}</td><td class="px-4 py-3 text-gray-600">${escapeHtml(c.address || '-')}</td><td class="px-4 py-3 text-center"><span class="bg-gray-100 num-geist font-extrabold text-xs px-2.5 py-0.5 rounded-full">${c.totalOrder}</span></td><td class="px-4 py-3 text-right num-geist font-extrabold ${c.totalDebt > 0 ? 'text-red-600' : 'text-emerald-700'}">Rp ${c.totalDebt.toLocaleString('id-ID')}</td><td class="px-4 py-3 text-center"><button type="button" onclick="isiPelangganKeKasir('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','${encodeURIComponent(c.email)}','${encodeURIComponent(c.address)}','${encodeURIComponent(c.lastSource)}')" class="bg-[#010101] text-white text-xs font-bold px-3 py-1 rounded">Order Lagi</button></td></tr>`).join('');
+            tbody.innerHTML = list.map(c => `<tr class="hover:bg-gray-50"><td class="px-4 py-3 font-bold">${escapeHtml(c.name)}</td><td class="px-4 py-3 num-geist">${escapeHtml(c.phone)}</td><td class="px-4 py-3 text-gray-600">${escapeHtml(c.email || '-')}</td><td class="px-4 py-3 text-gray-600">${escapeHtml(c.address || '-')}</td><td class="px-4 py-3 text-center"><span class="bg-gray-100 num-geist font-extrabold text-xs px-2.5 py-0.5 rounded-full">${c.totalOrder}</span></td><td class="px-4 py-3 text-right num-geist font-extrabold ${c.totalDebt > 0 ? 'text-red-600' : 'text-emerald-700'}">Rp ${c.totalDebt.toLocaleString('id-ID')}</td><td class="px-4 py-3 text-center whitespace-nowrap space-x-1"><button type="button" onclick="openCustomerEditModal('${encodeURIComponent(c.key)}','${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','${encodeURIComponent(c.email)}','${encodeURIComponent(c.address)}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded">Ubah</button><button type="button" onclick="isiPelangganKeKasir('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','${encodeURIComponent(c.email)}','${encodeURIComponent(c.address)}','${encodeURIComponent(c.lastSource)}')" class="bg-[#010101] hover:bg-gray-800 text-white text-xs font-bold px-3 py-1 rounded">Order Lagi</button></td></tr>`).join('');
+        }
+        function openCustomerEditModal(encKey, encName, encPhone, encEmail, encAddress) {
+            const modal = document.getElementById('customerEditModal');
+            if (!modal) return;
+            const phone = decodeURIComponent(encPhone || '');
+            document.getElementById('editCustOldKey').value = decodeURIComponent(encKey || '');
+            document.getElementById('editCustName').value = decodeURIComponent(encName || '');
+            document.getElementById('editCustPhone').value = phone === '-' ? '' : phone;
+            document.getElementById('editCustEmail').value = decodeURIComponent(encEmail || '');
+            document.getElementById('editCustAddress').value = decodeURIComponent(encAddress || '');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeCustomerEditModal() {
+            const modal = document.getElementById('customerEditModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function simpanUbahPelanggan(e) {
+            e.preventDefault();
+            const oldKey = document.getElementById('editCustOldKey').value;
+            const newName = document.getElementById('editCustName').value.trim();
+            const newPhone = document.getElementById('editCustPhone').value.trim() || '-';
+            const newEmail = document.getElementById('editCustEmail').value.trim();
+            const newAddress = document.getElementById('editCustAddress').value.trim();
+            if (!newName) return;
+
+            let updatedCount = 0;
+            salesHistory.forEach(tx => {
+                const name = (tx.customerName || 'Pelanggan Umum').trim();
+                const phone = (tx.customerPhone || '-').trim();
+                const email = (tx.customerEmail || '').trim();
+                const key = `${name.toLowerCase()}|${phone}|${email.toLowerCase()}`;
+                if (key === oldKey) {
+                    tx.customerName = newName;
+                    tx.customerPhone = newPhone;
+                    tx.customerEmail = newEmail;
+                    tx.customerAddress = newAddress;
+                    kirimNotaKeSheet(tx);
+                    updatedCount++;
+                }
+            });
+
+            if (updatedCount > 0) {
+                persistSalesHistory();
+                renderPelangganView();
+                if (currentMainView === 'riwayat') renderRiwayatView();
+                if (currentMainView === 'hutang') renderHutangView();
+                if (currentMainView === 'online') renderOnlineView();
+                if (currentMainView === 'status') renderStatusBoard();
+                showToast(`Data pelanggan "${newName}" diperbarui (${updatedCount} pesanan).`);
+            }
+            closeCustomerEditModal();
         }
         function isiPelangganKeKasir(n, p, e, a, s) {
             clearFormWithoutConfirm(); setOrderSource(decodeURIComponent(s || 'Kasir Toko'));

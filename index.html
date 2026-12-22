@@ -631,19 +631,31 @@
                             <option value="TikTok Shop">TikTok Shop</option>
                             <option value="Lazada">Lazada</option>
                         </select>
-                        <input type="text" id="statusSearchInput" oninput="renderStatusBoard()" placeholder="Cari nomor pesanan, nama, layanan..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <input type="text" id="statusSearchInput" oninput="renderStatusBoard()" placeholder="Cari nomor pesanan, nama, item..." class="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     </div>
                 </div>
 
-                <!-- 4 Kolom Aktif -->
-                <div id="statusBoardGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
+                <!-- 4 Kotak Progres Aktif -->
+                <div id="statusBoardGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
 
-                <!-- Bagian 5. Terkirim / Selesai di Bawah -->
+                <!-- Bagian 5. Sedang Dikirim Expedisi di Atas Terkirim / Selesai -->
                 <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden space-y-3">
                     <div class="flex items-center justify-between bg-[#010101] text-white px-4 py-2.5">
                         <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                            <h3 class="text-sm font-extrabold text-white">5. Terkirim / Selesai</h3>
+                            <i class="fa-solid fa-truck-fast text-white"></i>
+                            <h3 class="text-sm font-extrabold text-white">5. Sedang Dikirim Expedisi</h3>
+                        </div>
+                        <span id="shippingCountBadge" class="bg-red-600 text-white text-xs num-geist font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="shippingOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 px-4 pb-4"></div>
+                </div>
+
+                <!-- Bagian 6. Terkirim / Selesai di Bawah -->
+                <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden space-y-3">
+                    <div class="flex items-center justify-between bg-[#010101] text-white px-4 py-2.5">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-white"></i>
+                            <h3 class="text-sm font-extrabold text-white">6. Terkirim / Selesai</h3>
                         </div>
                         <span id="completedCountBadge" class="bg-emerald-600 text-white text-xs num-geist font-extrabold px-2.5 py-0.5 rounded-full">0</span>
                     </div>
@@ -850,23 +862,32 @@
         const MARKETPLACE_SOURCES = ['Shopee', 'TikTok Shop', 'Lazada'];
         const ONLINE_SOURCES = ['Website', 'WhatsApp', 'Shopee', 'TikTok Shop', 'Lazada'];
         const EMAIL_SOURCES = ['Kasir Toko', 'Website', 'WhatsApp', 'Shopee', 'TikTok Shop', 'Lazada'];
+        const DELIVERY_OPTIONS_BY_SOURCE = {
+            'Kasir Toko': ['Ambil Ditempat', 'J&T Express', 'Shopee Express'],
+            'WhatsApp': ['Ambil Ditempat', 'J&T Express', 'Shopee Express'],
+            'Website': ['Ambil Ditempat', 'J&T Express', 'Shopee Express'],
+            'Shopee': ['Shopee Express', 'J&T Express', 'Ambil Ditempat'],
+            'TikTok Shop': ['J&T Express', 'Shopee Express', 'Ambil Ditempat'],
+            'Lazada': ['J&T Express', 'Shopee Express', 'Ambil Ditempat']
+        };
         const ORDER_STAGES = [
             'Antri',
             'Diterima',
             'Proses Desain / Cetak',
             'Siap Ambil / Kirim',
+            'Sedang Dikirim Expedisi',
             'Terkirim / Selesai'
         ];
         const ACTIVE_ORDER_STAGES = ORDER_STAGES.slice(0, 4);
+        const SHIPPING_ORDER_STAGE = 'Sedang Dikirim Expedisi';
         const COMPLETED_ORDER_STAGE = 'Terkirim / Selesai';
-
-        const DELIVERY_OPTIONS_BY_SOURCE = {
-            'Kasir Toko': ['Ambil Ditempat'],
-            'WhatsApp': ['Ambil Ditempat', 'J&T Express'],
-            'Website': ['Ambil Ditempat', 'J&T Express'],
-            'Shopee': ['Shopee Express'],
-            'TikTok Shop': ['J&T Express'],
-            'Lazada': ['J&T Express']
+        const STAGE_ICONS = {
+            'Antri': 'fa-solid fa-clock',
+            'Diterima': 'fa-solid fa-inbox',
+            'Proses Desain / Cetak': 'fa-solid fa-wand-magic-sparkles',
+            'Siap Ambil / Kirim': 'fa-solid fa-box-open',
+            'Sedang Dikirim Expedisi': 'fa-solid fa-truck-fast',
+            'Terkirim / Selesai': 'fa-solid fa-circle-check'
         };
 
         const VIEW_TITLES = {
@@ -984,6 +1005,22 @@
 
         function isOnlineSource(source) {
             return ONLINE_SOURCES.includes((source || '').trim());
+        }
+
+        function isExpeditionDelivery(deliveryMethod) {
+            const method = (deliveryMethod || '').trim().toLowerCase();
+            return method === 'j&t express' || method === 'shopee express';
+        }
+
+        function getNextOrderStageForTx(tx, currentStage) {
+            const stage = normalizeOrderStage(currentStage);
+            if (stage === 'Siap Ambil / Kirim') {
+                return isExpeditionDelivery(tx?.deliveryMethod)
+                    ? SHIPPING_ORDER_STAGE
+                    : COMPLETED_ORDER_STAGE;
+            }
+            const idx = ORDER_STAGES.indexOf(stage);
+            return (idx >= 0 && idx < ORDER_STAGES.length - 1) ? ORDER_STAGES[idx + 1] : null;
         }
 
         function isApiConfigured() {
@@ -2513,6 +2550,7 @@
 
         function renderStatusBoard() {
             const grid = document.getElementById('statusBoardGrid');
+            const shippingGrid = document.getElementById('shippingOrdersGrid');
             const completedGrid = document.getElementById('completedOrdersGrid');
             const sourceFilter = document.getElementById('statusSourceFilter').value;
             const q = document.getElementById('statusSearchInput').value.trim().toLowerCase();
@@ -2525,15 +2563,20 @@
 
             grid.innerHTML = ACTIVE_ORDER_STAGES.map((stage, sIdx) => {
                 const cards = filtered.filter(tx => normalizeOrderStage(tx.orderStage) === stage);
-                const nextStage = ORDER_STAGES[sIdx + 1] || null;
+                const stageIcon = STAGE_ICONS[stage] || 'fa-solid fa-list-check';
                 return `
                     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col gap-2.5 min-h-[380px] shadow-2xs">
                         <div class="flex items-center justify-between bg-[#010101] text-white px-3.5 py-2.5">
-                            <span class="text-sm font-extrabold text-white">${sIdx + 1}. ${escapeHtml(stage)}</span>
+                            <span class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i class="${stageIcon} text-white"></i>
+                                <span>${sIdx + 1}. ${escapeHtml(stage)}</span>
+                            </span>
                             <span class="bg-red-600 text-white text-xs num-geist font-extrabold px-2 py-0.5 rounded-full">${cards.length}</span>
                         </div>
                         <div class="space-y-2.5 flex-1 px-3.5 pb-3.5">
-                            ${cards.length === 0 ? `<div class="text-xs text-gray-400 text-center py-10">Tidak ada pesanan</div>` : cards.map(tx => `
+                            ${cards.length === 0 ? `<div class="text-xs text-gray-400 text-center py-10">Tidak ada pesanan</div>` : cards.map(tx => {
+                                const nextStage = getNextOrderStageForTx(tx, stage);
+                                return `
                                 <div class="border border-gray-200 rounded-lg p-3 bg-slate-50/70 space-y-1.5">
                                     <div class="flex items-center justify-between gap-1">
                                         <span class="text-xs font-mono font-bold text-gray-700 truncate">${escapeHtml(getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id))}</span>
@@ -2551,11 +2594,39 @@
                                         <i class="fa-solid fa-eye text-[11px]"></i> Lihat Pesanan
                                     </button>
                                 </div>
-                            `).join('')}
+                            `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
             }).join('');
+
+            const shippingCards = filtered.filter(tx => normalizeOrderStage(tx.orderStage) === SHIPPING_ORDER_STAGE);
+            document.getElementById('shippingCountBadge').innerText = shippingCards.length;
+
+            if (shippingCards.length === 0) {
+                shippingGrid.innerHTML = `<div class="col-span-full text-xs text-gray-400 text-center py-6">Belum ada pesanan yang sedang dikirim expedisi.</div>`;
+            } else {
+                shippingGrid.innerHTML = shippingCards.map(tx => `
+                    <div class="border border-sky-200 rounded-lg p-3 bg-sky-50/50 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-mono font-bold text-gray-800 truncate">${escapeHtml(getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id))}</span>
+                            <span class="text-xs font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded shrink-0">${escapeHtml(tx.source || 'Kasir')}</span>
+                        </div>
+                        <div class="text-sm font-extrabold text-[#010101] truncate">${escapeHtml(tx.customerName)}</div>
+                        <div class="text-sm num-geist font-bold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <select onchange="updateOrderStage('${escapeHtml(tx.id)}', this.value)" class="flex-1 text-xs border border-gray-300 rounded px-2 py-1 bg-white font-semibold">
+                                ${ORDER_STAGES.map(st => `<option value="${escapeHtml(st)}" ${st === SHIPPING_ORDER_STAGE ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+                            </select>
+                            <button type="button" onclick="updateOrderStage('${escapeHtml(tx.id)}', '${escapeHtml(COMPLETED_ORDER_STAGE)}')" title="Lanjut ke ${escapeHtml(COMPLETED_ORDER_STAGE)}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded">→</button>
+                        </div>
+                        <button type="button" onclick="openRiwayatModal('${escapeHtml(tx.id)}', true)" class="w-full mt-1 bg-white hover:bg-sky-50 text-[#010101] border border-sky-200 text-xs font-bold py-1.5 rounded-md transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-eye text-[11px]"></i> Lihat Pesanan
+                        </button>
+                    </div>
+                `).join('');
+            }
 
             const completedCards = filtered.filter(tx => normalizeOrderStage(tx.orderStage) === COMPLETED_ORDER_STAGE);
             document.getElementById('completedCountBadge').innerText = completedCards.length;

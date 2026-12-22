@@ -1108,7 +1108,7 @@
 
         function getReceiptInvoiceDisplay(source = currentOrderSource, marketOrderId = getOrderId(), fallbackId = getActiveInvoiceId()) {
             if (isMarketplaceSource(source)) {
-                return (marketOrderId || '').trim() || 'ID-MARKETPLACE';
+                return (marketOrderId || '').trim() || '-';
             }
             return fallbackId;
         }
@@ -1771,9 +1771,16 @@
                         stockChanged = true;
                     }
 
+                    const marketOrderCode = getOrderId();
+                    const nextId = isMarketplaceSource(currentOrderSource)
+                        ? (marketOrderCode || existingTx.id)
+                        : existingTx.id;
+
                     salesHistory[idx] = {
                         ...existingTx,
-                        source: currentOrderSource, orderId: getOrderId(), customerName, customerEmail, buyerNote, customerPhone,
+                        id: nextId,
+                        previousOrderCode: nextId !== existingTx.id ? existingTx.id : '',
+                        source: currentOrderSource, orderId: marketOrderCode, customerName, customerEmail, buyerNote, customerPhone,
                         dateStr, isoDate, items: itemsList, total,
                         paymentStatus: paySummary.status, paidAmount: paySummary.paidAmount, remainingAmount: paySummary.remainingAmount,
                         deliveryMethod: getDeliveryMethod(), trackingNumber: getTrackingNumber(),
@@ -1781,14 +1788,17 @@
                         stockDeducted: wasDeducted,
                         updatedAt: new Date().toISOString()
                     };
+                    activeLoadedInvoiceId = nextId;
                     persistSalesHistory();
                     if (stockChanged) {
                         persistProducts();
                         if (currentMainView === 'stok') renderStokView();
                     }
                     kirimNotaKeSheet(salesHistory[idx]);
+                    delete salesHistory[idx].previousOrderCode;
+                    persistSalesHistory();
                     lastSavedSignature = signature;
-                    if (showFeedback) showToast(`Pesanan ${getReceiptInvoiceDisplay(currentOrderSource, getOrderId(), activeLoadedInvoiceId)} diperbarui!`);
+                    if (showFeedback) showToast(`Pesanan ${getReceiptInvoiceDisplay(currentOrderSource, marketOrderCode, nextId)} diperbarui!`);
                     return salesHistory[idx];
                 }
             }
@@ -1798,9 +1808,14 @@
                 return salesHistory[0];
             }
 
+            const marketOrderCode = getOrderId();
+            const recordId = isMarketplaceSource(currentOrderSource)
+                ? (marketOrderCode || `TMP-${Date.now()}`)
+                : getActiveInvoiceId();
+
             const newRecord = {
-                id: getActiveInvoiceId(),
-                source: currentOrderSource, orderId: getOrderId(), customerName, customerEmail, buyerNote, customerPhone,
+                id: recordId,
+                source: currentOrderSource, orderId: marketOrderCode, customerName, customerEmail, buyerNote, customerPhone,
                 dateStr, isoDate, createdAt: new Date().toISOString(), items: itemsList, total,
                 paymentStatus: paySummary.status, paidAmount: paySummary.paidAmount, remainingAmount: paySummary.remainingAmount,
                 deliveryMethod: getDeliveryMethod(), trackingNumber: getTrackingNumber(),
@@ -2106,13 +2121,21 @@
                 <div>
                     <div id="editResiBtnWrap">
                         <button type="button" onclick="toggleEditResiForm(true)" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-pen-to-square"></i> Ubah Resi
+                            <i class="fa-solid fa-pen-to-square"></i> Ubah No. Pesanan / No. Resi
                         </button>
                     </div>
-                    <div id="editResiFormWrap" class="hidden bg-white p-3.5 rounded-xl border border-gray-200 space-y-2">
-                        <label class="block text-xs font-bold uppercase text-gray-600">Input Nomor Resi</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="modalResiInput" value="${escapeHtml(tx.trackingNumber || '')}" placeholder="Contoh: SPXID012345678 / JP1234567890..." class="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
+                    <div id="editResiFormWrap" class="hidden bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">No. Pesanan</label>
+                                <input type="text" id="modalOrderIdInput" value="${escapeHtml(tx.orderId || (String(tx.id || '').startsWith('TMP-') ? '' : tx.id || ''))}" placeholder="Kosongkan jika belum ada..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">No. Resi</label>
+                                <input type="text" id="modalResiInput" value="${escapeHtml(tx.trackingNumber || '')}" placeholder="Contoh: SPXID012345678..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2">
                             <button type="button" onclick="saveResiFromModal('${escapeHtml(tx.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-lg text-sm shrink-0">Simpan</button>
                             <button type="button" onclick="toggleEditResiForm(false)" class="bg-gray-200 hover:bg-gray-300 text-[#010101] font-bold px-3 py-2 rounded-lg text-sm shrink-0">Batal</button>
                         </div>
@@ -2363,7 +2386,7 @@
             btnWrap.classList.toggle('hidden', show);
             formWrap.classList.toggle('hidden', !show);
             if (show) {
-                const input = document.getElementById('modalResiInput');
+                const input = document.getElementById('modalOrderIdInput') || document.getElementById('modalResiInput');
                 if (input) { input.focus(); input.select(); }
             }
         }
@@ -2371,16 +2394,53 @@
         function saveResiFromModal(invoiceId) {
             const idx = salesHistory.findIndex(item => item.id === invoiceId);
             if (idx === -1) return;
-            const input = document.getElementById('modalResiInput');
-            const newResi = input ? input.value.trim() : '';
-            salesHistory[idx].trackingNumber = newResi;
-            salesHistory[idx].updatedAt = new Date().toISOString();
+            const orderInput = document.getElementById('modalOrderIdInput');
+            const resiInput = document.getElementById('modalResiInput');
+            const currentTx = salesHistory[idx];
+            const oldDisplayNo = getReceiptInvoiceDisplay(currentTx.source, currentTx.orderId, currentTx.id);
+            const newOrderId = orderInput ? orderInput.value.trim() : (currentTx.orderId || '');
+            const newResi = resiInput ? resiInput.value.trim() : '';
+
+            const previousId = currentTx.id;
+            const isMarketplace = isMarketplaceSource(currentTx.source);
+            const nextId = isMarketplace
+                ? (newOrderId || (String(previousId).startsWith('TMP-') ? previousId : `TMP-${Date.now()}`))
+                : (newOrderId || previousId);
+
+            if (nextId !== previousId && salesHistory.some((item, i) => i !== idx && item.id === nextId)) {
+                showToast(`No. Pesanan ${nextId} sudah digunakan pada pesanan lain!`, 'error');
+                if (orderInput) orderInput.focus();
+                return;
+            }
+
+            currentTx.previousOrderCode = previousId;
+            currentTx.id = nextId;
+            currentTx.orderId = newOrderId;
+            currentTx.trackingNumber = newResi;
+            currentTx.updatedAt = new Date().toISOString();
+
+            if (activeLoadedInvoiceId === previousId) {
+                activeLoadedInvoiceId = nextId;
+                const bannerText = document.getElementById('loadedInvoiceIdText');
+                if (bannerText) bannerText.innerText = getReceiptInvoiceDisplay(currentTx.source, currentTx.orderId, currentTx.id);
+            }
+
             persistSalesHistory();
-            kirimNotaKeSheet(salesHistory[idx]);
+            kirimNotaKeSheet(currentTx);
+            delete currentTx.previousOrderCode;
+            persistSalesHistory();
+
             if (currentMainView === 'online') renderOnlineView();
             if (currentMainView === 'riwayat') renderRiwayatView();
-            openRiwayatModal(invoiceId);
-            showToast(newResi ? `No. Resi diperbarui: ${newResi}` : 'No. Resi dikosongkan.');
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'pelanggan') renderPelangganView();
+            openRiwayatModal(nextId);
+
+            const newDisplayNo = getReceiptInvoiceDisplay(currentTx.source, currentTx.orderId, currentTx.id);
+            const changes = [];
+            if (oldDisplayNo !== newDisplayNo) changes.push(`No. Pesanan: ${newDisplayNo}`);
+            if (newResi) changes.push(`No. Resi: ${newResi}`);
+            showToast(changes.length ? `Diperbarui (${changes.join(' • ')})` : 'No. Pesanan / No. Resi diperbarui.');
         }
 
         function closeRiwayatModal() {

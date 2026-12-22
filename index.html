@@ -1974,7 +1974,7 @@
             }
             tbody.innerHTML = filtered.map(tx => {
                 const itemsText = (tx.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
-                return `<tr onclick="openRiwayatModal('${escapeHtml(tx.id)}')" class="hover:bg-gray-50 cursor-pointer">
+                return `<tr onclick="openRiwayatModal('${escapeHtml(tx.id)}', true)" class="hover:bg-gray-50 cursor-pointer">
                     <td class="px-4 py-3 font-bold">${escapeHtml(tx.source)}</td>
                     <td class="px-4 py-3 font-mono text-xs font-bold">${escapeHtml(getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id))}</td>
                     <td class="px-4 py-3 font-mono text-xs">${escapeHtml(tx.trackingNumber || '-')}</td>
@@ -2075,6 +2075,7 @@
                     </div>
                 </div>
 
+                ${readOnly ? '' : `
                 <div>
                     <button type="button" id="btnToggleModalResi" onclick="toggleModalResiForm()" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
                         <i class="fa-solid fa-pen-to-square"></i>
@@ -2090,7 +2091,7 @@
                             <button type="button" onclick="simpanEditOrderDanResi('${escapeHtml(tx.id)}', ${readOnly})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Simpan Resi</button>
                         </div>
                     </div>
-                </div>
+                </div>`}
 
                 ${dpSection}
 
@@ -2138,11 +2139,10 @@
                     </button>
                 </div>
 
-                ${readOnly ? '' : `
                 <button type="button" onclick="hapusRiwayatNota('${escapeHtml(tx.id)}')" class="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-trash"></i>
                     <span>Hapus Pesanan</span>
-                </button>`}
+                </button>
             `;
             modal.classList.remove('hidden');
             modal.classList.add('flex');

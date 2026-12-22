@@ -1997,6 +1997,8 @@
             const isDP = tx.paymentStatus === 'DP' && rem > 0;
             const stage = normalizeOrderStage(tx.orderStage);
             const items = Array.isArray(tx.items) ? tx.items : [];
+            const deliveryMethod = tx.deliveryMethod || 'Ambil Ditempat';
+            const isPickup = deliveryMethod.trim().toLowerCase() === 'ambil ditempat';
 
             let totalWeight = 0;
             items.forEach(it => {
@@ -2052,6 +2054,7 @@
                             </div>
                             <span class="text-xs font-semibold text-gray-500 num-geist shrink-0">${escapeHtml(tx.dateStr || '-')}</span>
                         </div>
+                        ${isPickup ? '' : `
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="font-bold text-[#010101] shrink-0">No. Resi:</span>
                             ${tx.trackingNumber ? `
@@ -2059,13 +2062,13 @@
                                 <span class="truncate">${escapeHtml(tx.trackingNumber)}</span>
                                 <i class="fa-regular fa-copy text-[10px] shrink-0"></i>
                             </button>` : `<span class="font-mono text-gray-500">-</span>`}
-                        </div>
+                        </div>`}
                     </div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Pelanggan:</span> <span class="text-gray-800">${escapeHtml(tx.customerName || 'Pelanggan Umum')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">No. WA:</span> <span class="num-geist text-gray-800">${escapeHtml(tx.customerPhone || '-')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Email:</span> <span class="text-gray-800">${escapeHtml(tx.customerEmail || '-')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Sumber:</span> <span class="text-gray-800">${escapeHtml(tx.source || 'Kasir Toko')}</span></div>
-                    <div class="text-sm"><span class="font-bold text-[#010101]">Pengambilan:</span> <span class="text-gray-800">${escapeHtml(tx.deliveryMethod || 'Ambil Ditempat')}</span></div>
+                    <div class="text-sm"><span class="font-bold text-[#010101]">${isPickup ? 'Pengambilan' : 'Ekspedisi'}:</span> <span class="text-gray-800">${escapeHtml(deliveryMethod)}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Total Berat:</span> <span class="num-geist text-gray-800">${escapeHtml(weightLabel)}</span></div>
                 </div>
 
@@ -2294,6 +2297,8 @@
         function closeRiwayatModal() { const modal = document.getElementById('riwayatModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
         function formatReceiptTextFromData(tx) {
             const displayNo = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
+            const deliveryMethod = tx.deliveryMethod || 'Ambil Ditempat';
+            const isPickup = deliveryMethod.trim().toLowerCase() === 'ambil ditempat';
             const lines = [
                 `*SOHAD STUDIO*`,
                 `No. Pesanan: ${displayNo}`,
@@ -2302,8 +2307,10 @@
                 `No. WA: ${tx.customerPhone || '-'}`,
                 tx.customerEmail ? `Email: ${tx.customerEmail}` : null,
                 `Sumber: ${tx.source || 'Kasir Toko'}`,
-                `Pengambilan: ${tx.deliveryMethod || 'Ambil Ditempat'}`,
-                tx.trackingNumber ? `No. Resi: ${tx.trackingNumber}` : null,
+                isPickup
+                    ? `Pengambilan: Ambil Ditempat (Silakan ambil ke studio)`
+                    : `Pengiriman: ${deliveryMethod}`,
+                (!isPickup && tx.trackingNumber) ? `No. Resi: ${tx.trackingNumber}` : null,
                 `Progres: ${normalizeOrderStage(tx.orderStage)}`,
                 `------------------------------`
             ].filter(Boolean);

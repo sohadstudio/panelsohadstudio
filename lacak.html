@@ -342,6 +342,43 @@
             return String(rawText || '').replace(/TMP-[A-Za-z0-9_-]+/gi, 'Belum ada');
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getExpeditionTrackingInfo(deliveryMethod) {
+            const method = String(deliveryMethod || '').trim().toLowerCase();
+            if (method.includes('j&t') || method.includes('jnt')) {
+                return { name: 'J&T Express', url: 'https://www.jet.co.id/track' };
+            }
+            if (method.includes('shopee')) {
+                return { name: 'Shopee Express', url: 'https://spx.co.id/' };
+            }
+            const label = String(deliveryMethod || 'Ekspedisi').trim() || 'Ekspedisi';
+            return { name: label, url: '' };
+        }
+
+        function buildExpeditionLogText(order, rawText) {
+            const baseText = formatLogText(rawText || 'Pesanan sedang dalam perjalanan pengiriman ekspedisi.');
+            const resi = String(order?.trackingNumber || '').trim() || 'Belum ada';
+            const exp = getExpeditionTrackingInfo(order?.deliveryMethod);
+
+            if (baseText.toLowerCase().includes('dengan nomor resi')) {
+                return baseText;
+            }
+
+            const webPart = exp.url
+                ? `<a href="${escapeHtml(exp.url)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#010101] hover:text-sky-700">${escapeHtml(exp.name)}</a>`
+                : `<span class="font-bold text-[#010101]">${escapeHtml(exp.name)}</span>`;
+
+            return `${escapeHtml(baseText)}, Dengan nomor resi : <span class="font-mono font-bold text-[#010101]">${escapeHtml(resi)}</span>, Silahkan cek pesanan anda di Web ${webPart}.`;
+        }
+
         function getDisplayCode(order) {
             if (!order) return '-';
             const mId = String(order.orderId || '').trim();
@@ -612,6 +649,11 @@
             timelineEl.innerHTML = logs.map((log, idx) => {
                 const isLatest = idx === 0;
                 const isLast = idx === logs.length - 1;
+                const stageName = log.stage || currentStage;
+                const isShippingLog = stageName.toLowerCase().includes('sedang dikirim expedisi') || stageName.toLowerCase().includes('dikirim');
+                const descHtml = isShippingLog
+                    ? buildExpeditionLogText(order, log.text)
+                    : escapeHtml(formatLogText(log.text || ''));
                 return `
                     <div class="flex gap-3 relative">
                         <div class="flex flex-col items-center">
@@ -622,8 +664,8 @@
                             <div class="text-[11px] font-semibold text-gray-500 num-geist">
                                 ${formatLogDate(log.date)} <span class="mx-1 text-gray-300">|</span> ${log.time || '--:--'}
                             </div>
-                            <div class="text-sm font-extrabold text-[#010101] mt-0.5">${log.stage || currentStage}</div>
-                            <div class="text-xs text-gray-600 mt-0.5">${formatLogText(log.text || '')}</div>
+                            <div class="text-sm font-extrabold text-[#010101] mt-0.5">${escapeHtml(stageName)}</div>
+                            <div class="text-xs text-gray-600 mt-0.5">${descHtml}</div>
                         </div>
                     </div>
                 `;

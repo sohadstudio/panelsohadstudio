@@ -26,6 +26,7 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
     <style>
         html, body {
             font-family: 'Geist', sans-serif;
@@ -55,7 +56,7 @@
         .nota-sohad {
             font-family: 'Geist', sans-serif;
             color: #010101;
-            background: #fff;
+            background: #ffffff;
             width: 105mm;
             min-height: 148mm;
             padding: 6mm;
@@ -63,6 +64,28 @@
             margin: 0 auto;
             position: relative;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        #notaExportOffscreenWrap {
+            position: fixed;
+            left: -10000px;
+            top: 0;
+            width: 397px;
+            background: #ffffff;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 1;
+            overflow: visible;
+        }
+        .nota-sohad-export {
+            font-family: 'Geist', sans-serif;
+            color: #010101;
+            background: #ffffff;
+            width: 397px;
+            min-height: 559px;
+            padding: 23px;
+            box-sizing: border-box;
+            box-shadow: none;
+            margin: 0;
         }
         .table-sohad { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 8.5pt; }
         .table-sohad th {
@@ -486,50 +509,20 @@
                         </div>
 
                         <div class="p-4 sm:p-5 overflow-x-auto flex justify-center items-center">
-                            <div class="nota-sohad" id="notaA6" style="padding-top: 7mm;">
-                                <div class="flex justify-between items-start pb-1">
-                                    <div class="w-7/12 flex flex-col items-start justify-center pr-2">
-                                        <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Logo Nota Sohad Studio" style="height: 37px !important; width: auto !important; max-width: 100% !important; max-height: none !important;" class="block object-contain object-left">
-                                    </div>
-                                    <div style="margin-top: -5px !important;" class="w-5/12 text-[7.5pt] font-normal space-y-1">
-                                        <div class="flex items-end leading-none"><span class="w-12">a.n.</span><span class="mr-1">:</span><span id="previewAN" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block font-extrabold truncate"></span></div>
-                                        <div class="flex items-end leading-none"><span class="w-12">No. WA</span><span class="mr-1">:</span><span id="previewWA" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate"></span></div>
-                                        <div class="flex items-end leading-none"><span class="w-12">Tanggal</span><span class="mr-1">:</span><span id="previewTgl" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate"></span></div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-between border-t border-b border-[#010101] py-0.5 px-1.5 mt-1 text-[8pt] font-extrabold bg-gray-100">
-                                    <span>NO. PESANAN</span><span id="previewInvoiceNo" class="font-mono tracking-wider font-extrabold">SHD2611180001</span>
-                                </div>
-                                <div class="hidden flex items-center justify-between border-b border-[#010101] py-0.5 px-1 text-[7.5pt] font-bold bg-gray-50">
-                                    <span>PENGAMBILAN</span><span id="previewDeliveryMethod">Ambil Ditempat</span>
-                                </div>
-                                <table class="table-sohad">
-                                    <thead><tr><th style="width:10%;">QTY</th><th style="width:50%;">KETERANGAN</th><th style="width:20%;">HARGA</th><th style="width:20%;">JUMLAH</th></tr></thead>
-                                    <tbody id="notaTableBody"></tbody>
-                                </table>
-                                <div class="mt-1.5 space-y-1">
-                                    <div class="flex justify-between items-center">
-                                        <div id="previewStatusBadge" class="border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100">STATUS: LUNAS</div>
-                                        <div class="flex items-center"><span class="font-extrabold text-[9pt] mr-2">TOTAL</span><div class="border border-[#010101] rounded px-2 py-0.5 text-[9.5pt] num-geist font-extrabold min-w-[90px] text-right bg-gray-50" id="previewTotal">0</div></div>
-                                    </div>
-                                    <div id="previewDPBox" class="hidden border border-[#010101] rounded px-2 py-1 bg-gray-50 text-[7.5pt] font-extrabold space-y-0.5">
-                                        <div class="flex justify-between"><span>DP / DIBAYAR</span><span id="previewDPPaid" class="num-geist">0</span></div>
-                                        <div class="flex justify-between border-t border-dotted border-[#010101] pt-0.5"><span>SISA / KURANG</span><span id="previewDPRemaining" class="num-geist">0</span></div>
-                                    </div>
-                                </div>
-                                <div class="mt-2 space-y-1.5">
-                                    <div class="bg-[#010101] text-white text-center py-0.5 text-[7.35pt] font-extrabold tracking-wider uppercase rounded-sm">Pesanan yang sudah disetujui tidak dapat dikembalikan</div>
-                                    <div class="border border-[#010101] rounded-md py-0.5 px-2 flex items-center justify-between text-[7.5pt] font-extrabold">
-                                        <span>LAYANAN ONLINE 24 JAM VIA WA</span>
-                                        <div class="flex items-center gap-1 text-[9pt] num-geist"><i class="fa-brands fa-whatsapp text-[11pt]"></i><span>0851 1131 1421</span></div>
-                                    </div>
-                                    <div class="flex justify-between items-center text-[7pt] font-bold pt-0.5 px-0.5">
-                                        <div class="flex items-center gap-1"><i class="fa-regular fa-envelope"></i><span>sohadstudio@gmail.com</span></div>
-                                        <div class="flex items-center gap-1"><i class="fa-brands fa-instagram"></i><span>sohadstudio.id</span></div>
-                                        <div class="flex items-center gap-1"><i class="fa-brands fa-tiktok"></i><span>sohadstudio.id</span></div>
-                                    </div>
-                                </div>
+                            <div class="nota-sohad" id="notaA6">
+                                <!-- Konten Nota dirender oleh buildNotaMarkup() -->
                             </div>
+                        </div>
+
+                        <div class="px-4 py-3 bg-white border-t border-gray-300 grid grid-cols-2 gap-2">
+                            <button type="button" onclick="printNotaKasir()" class="bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 px-3 rounded-lg text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-xs">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Print Nota</span>
+                            </button>
+                            <button type="button" id="btnDownloadPngKasir" onclick="unduhNotaPNG(null, this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-lg text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-xs">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Unduh PNG</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -898,6 +891,11 @@
     </div>
 
     <div id="directPrintArea" class="hidden"></div>
+
+    <!-- NODE EKSPOR OFFSCREEN (ZERO DRIFT) -->
+    <div id="notaExportOffscreenWrap" aria-hidden="true">
+        <div id="notaExportNode" class="nota-sohad nota-sohad-export"></div>
+    </div>
 
     <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-brand text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 text-sm font-medium">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
@@ -1609,149 +1607,250 @@
         }
         function filterProducts() { searchQuery = document.getElementById('searchProduct').value; renderProducts(); }
 
-        function updateReceiptHeader() {
-            document.getElementById('previewAN').innerText = document.getElementById('inputName').value.trim() || '';
-            document.getElementById('previewWA').innerText = document.getElementById('inputPhone').value.trim() || '';
-            document.getElementById('previewTgl').innerText = getTodayIndoDate();
-            document.getElementById('previewInvoiceNo').innerText = getReceiptInvoiceDisplay(currentOrderSource, getOrderId(), getActiveInvoiceId());
-            const previewDelivery = document.getElementById('previewDeliveryMethod');
-            if (previewDelivery) previewDelivery.innerText = getDeliveryMethod();
-        }
-        function renderReceipt() {
-            const tbody = document.getElementById('notaTableBody');
-            tbody.innerHTML = '';
-            document.getElementById('previewInvoiceNo').innerText = getReceiptInvoiceDisplay(currentOrderSource, getOrderId(), getActiveInvoiceId());
-            let itemsTotal = 0;
+        const NOTA_LOGO_URL = 'https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png';
+
+        function getCurrentDraftNotaData() {
+            const items = [];
             for (let key in cart) {
-                const item = cart[key]; const jumlah = item.price * item.qty; itemsTotal += jumlah;
-                const tr = document.createElement('tr'); tr.className = 'hover:bg-gray-50 group';
-                tr.innerHTML = `<td class="text-center num-geist">${item.qty}</td><td><div class="flex justify-between items-center"><span>${escapeHtml(item.name)}</span><button onclick="removeCartItem('${escapeHtml(key)}')" class="no-print-in-receipt text-red-500 text-[9px] hidden group-hover:inline-block ml-1"><i class="fa-solid fa-xmark"></i></button></div></td><td class="text-right num-geist">${item.price > 0 ? item.price.toLocaleString('id-ID') : ''}</td><td class="text-right num-geist">${jumlah > 0 ? jumlah.toLocaleString('id-ID') : ''}</td>`;
-                tbody.appendChild(tr);
+                items.push({
+                    name: cart[key].name,
+                    price: Number(cart[key].price) || 0,
+                    qty: Number(cart[key].qty) || 0
+                });
             }
             const shippingFee = getShippingFeeAmount();
-            if (shippingFee > 0 && shippingFeeMode === 'GABUNG') {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `<td class="text-center num-geist">1</td><td>ONGKOS KIRIM</td><td class="text-right num-geist">${shippingFee.toLocaleString('id-ID')}</td><td class="text-right num-geist">${shippingFee.toLocaleString('id-ID')}</td>`;
-                tbody.appendChild(tr);
-            }
+            const itemsTotal = items.reduce((s, i) => s + (i.price * i.qty), 0);
             const grandTotal = itemsTotal + (shippingFeeMode === 'GABUNG' ? shippingFee : 0);
             const paySummary = getPaymentSummary(grandTotal);
-            const labelSisa = document.getElementById('labelSisaKurang');
-            if (labelSisa) labelSisa.innerText = 'Rp ' + paySummary.remainingAmount.toLocaleString('id-ID');
-            const statusBadgeEl = document.getElementById('previewStatusBadge');
-            const dpBoxEl = document.getElementById('previewDPBox');
-            if (paymentStatusMode === 'DP' && paySummary.status === 'DP') {
-                statusBadgeEl.innerText = 'BELUM LUNAS (DP)';
-                statusBadgeEl.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
-                dpBoxEl.classList.remove('hidden');
-                document.getElementById('previewDPPaid').innerText = 'Rp ' + paySummary.paidAmount.toLocaleString('id-ID');
-                document.getElementById('previewDPRemaining').innerText = 'Rp ' + paySummary.remainingAmount.toLocaleString('id-ID');
-            } else if (paymentStatusMode === 'COD' && paySummary.status === 'COD') {
-                statusBadgeEl.innerText = 'STATUS: COD';
-                statusBadgeEl.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
-                dpBoxEl.classList.add('hidden');
-            } else {
-                statusBadgeEl.innerText = 'STATUS: LUNAS';
-                statusBadgeEl.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100 text-[#010101]';
-                dpBoxEl.classList.add('hidden');
-            }
-            const targetMinRows = (paymentStatusMode === 'DP' && paySummary.status === 'DP') ? 9 : 11;
-            while (tbody.children.length < targetMinRows) { const tr = document.createElement('tr'); tr.innerHTML = `<td></td><td></td><td></td><td></td>`; tbody.appendChild(tr); }
-            document.getElementById('previewTotal').innerText = grandTotal > 0 ? grandTotal.toLocaleString('id-ID') : '0';
-        }
-
-        function formatReceiptTextFromData(data) {
-            const notaNo = getReceiptInvoiceDisplay(data.source, data.orderId, data.id);
-            let baris = ['*SOHAD STUDIO* - PESANAN', 'No. Pesanan : ' + notaNo, 'Sumber      : ' + (data.source || 'Kasir Toko')];
-            baris.push('----------------------------------------', 'a.n. : ' + (data.customerName || '-'), 'No. WA : ' + (data.customerPhone || '-'));
-            if (data.customerEmail) baris.push('Email : ' + data.customerEmail);
-            if (data.customerAddress) baris.push('Alamat : ' + data.customerAddress);
-            baris.push('Tanggal : ' + (data.dateStr || '-'), 'Status Order : ' + normalizeOrderStage(data.orderStage), 'Pengiriman : ' + (data.deliveryMethod || 'Ambil Ditempat'));
-            if (data.trackingNumber) baris.push('No. Resi : ' + data.trackingNumber);
-            if (data.buyerNote) baris.push('Catatan : ' + data.buyerNote);
-            baris.push('----------------------------------------', 'RINCIAN PESANAN:');
-            (data.items || []).forEach(i => baris.push(`- ${i.qty}x ${i.name} @${i.price.toLocaleString('id-ID')} = Rp ${(i.qty * i.price).toLocaleString('id-ID')}`));
-            baris.push('----------------------------------------', `*TOTAL : Rp ${(data.total || 0).toLocaleString('id-ID')}*`);
-            if (data.paymentStatus === 'DP') baris.push(`DP / Dibayar : Rp ${(data.paidAmount || 0).toLocaleString('id-ID')}`, `*SISA / KURANG : Rp ${(data.remainingAmount || 0).toLocaleString('id-ID')}*`, 'Status : *BELUM LUNAS (DP)*');
-            else if (data.paymentStatus === 'COD') baris.push('Status : *COD (Bayar di Tempat)*');
-            else baris.push('Status : *LUNAS*');
-            baris.push('----------------------------------------', 'Layanan Online 24 Jam WA: 0851 1131 1421');
-            return baris.join('\n').trim();
-        }
-        function copyToClipboard(teks, msg) {
-            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(teks).then(() => showToast(msg)).catch(() => fallbackCopy(teks, msg));
-            else fallbackCopy(teks, msg);
-        }
-        function fallbackCopy(text, msg) {
-            const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-999999px';
-            document.body.appendChild(ta); ta.focus(); ta.select();
-            try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('Gagal menyalin.', 'error'); }
-            document.body.removeChild(ta);
-        }
-
-        function clearFormWithoutConfirm() {
-            cart = {}; activeLoadedInvoiceId = null; lastSavedSignature = ''; lastWarnedDebtKey = '';
-            document.getElementById('loadedInvoiceBanner').classList.add('hidden');
-            ['inputName', 'inputEmail', 'inputPhone', 'inputAddress', 'inputOrderId', 'inputTrackingNumber', 'inputBuyerNote', 'customItemName', 'customItemPrice', 'searchProduct', 'inputDPAmount', 'inputShippingFee'].forEach(id => {
-                const el = document.getElementById(id); if (el) el.value = '';
-            });
-            const noteToggle = document.getElementById('toggleBuyerNoteSwitch');
-            if (noteToggle) { noteToggle.checked = false; toggleBuyerNoteField(false); }
-            setShippingFeeMode('GABUNG');
-            setOrderSource('Kasir Toko'); setPaymentMode('LUNAS');
-            searchQuery = ''; currentCategory = 'Semua';
-            currentDraftInvoiceId = generateInvoiceId();
-            renderCategoryTabs(); renderProducts(); updateReceiptHeader(); renderReceipt();
-        }
-        function buatNotaBaruDariBanner() { clearFormWithoutConfirm(); showToast('Siap membuat pesanan baru.'); }
-        function parseIndoDateToISO(dateStr) {
-            if (!dateStr) return new Date().toISOString().split('T')[0];
-            const p = dateStr.split('/');
-            return (p.length === 3 && p[2].length === 4) ? `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}` : new Date().toISOString().split('T')[0];
-        }
-        function simpanTransaksiKeRiwayat(showFeedback = true) {
-            const keys = Object.keys(cart);
-            if (keys.length === 0) { if (showFeedback) showToast('Pilih minimal 1 item layanan!', 'error'); return null; }
-            const customerName = document.getElementById('inputName').value.trim() || 'Pelanggan Umum';
-            const customerEmail = getCustomerEmail();
-            const customerAddress = getCustomerAddress();
-            const buyerNote = getBuyerNote();
-            const customerPhone = document.getElementById('inputPhone').value.trim() || '-';
-            const dateStr = getTodayIndoDate();
-            const isoDate = parseIndoDateToISO(dateStr);
-            const itemsList = keys.map(k => {
-                const it = cart[k];
-                const matchedProd = products.find(p => String(p.id) === String(k) || (it.sku && String(p.sku).toUpperCase() === String(it.sku).toUpperCase()));
-                return { sku: it.sku || k, name: it.name, category: it.category || 'Lainnya', price: it.price, qty: it.qty, weight: Number(it.weight ?? matchedProd?.weight ?? 0) || 0, subtotal: it.price * it.qty };
-            });
-            const shippingFee = getShippingFeeAmount();
-            const total = itemsList.reduce((s, i) => s + i.subtotal, 0) + (shippingFeeMode === 'GABUNG' ? shippingFee : 0);
-            const paySummary = getPaymentSummary(total);
-            const marketOrderCode = getOrderId();
-            const recordId = isMarketplaceSource(currentOrderSource) ? (marketOrderCode || `TMP-${Date.now()}`) : getActiveInvoiceId();
-            const paymentMethod = currentOrderSource === 'Website' && paySummary.status === 'LUNAS' ? (document.getElementById('websitePaymentSelect')?.value || 'Transfer Bank BSI') : paySummary.status;
-
-            const newRecord = {
-                id: recordId, source: currentOrderSource, orderId: marketOrderCode, customerName, customerEmail, customerAddress, buyerNote, customerPhone,
-                dateStr, isoDate, createdAt: new Date().toISOString(), items: itemsList, total, shippingFee, shippingFeeMode,
-                paymentStatus: paySummary.status, paymentMethod, paidAmount: paySummary.paidAmount, remainingAmount: paySummary.remainingAmount,
-                deliveryMethod: getDeliveryMethod(), trackingNumber: getTrackingNumber(), orderStage: 'Antri', stockDeducted: false
+            return {
+                id: getActiveInvoiceId(),
+                source: currentOrderSource,
+                orderId: getOrderId(),
+                customerName: document.getElementById('inputName')?.value.trim() || '',
+                customerPhone: document.getElementById('inputPhone')?.value.trim() || '',
+                dateStr: getTodayIndoDate(),
+                deliveryMethod: getDeliveryMethod(),
+                items,
+                shippingFee,
+                shippingFeeMode,
+                total: grandTotal,
+                paymentStatus: paySummary.status,
+                paidAmount: paySummary.paidAmount,
+                remainingAmount: paySummary.remainingAmount
             };
-            salesHistory.unshift(newRecord);
-            persistSalesHistory(); kirimNotaKeSheet(newRecord);
-            activeLoadedInvoiceId = newRecord.id;
-            document.getElementById('loadedInvoiceIdText').innerText = getReceiptInvoiceDisplay(newRecord.source, newRecord.orderId, newRecord.id);
-            document.getElementById('loadedInvoiceBanner').classList.remove('hidden');
-            if (showFeedback) showToast(`Pesanan ${getReceiptInvoiceDisplay(newRecord.source, newRecord.orderId, newRecord.id)} disimpan!`);
-            return newRecord;
-        }
-        function simpanDanBaru() {
-            const saved = simpanTransaksiKeRiwayat(false); if (!saved) return;
-            clearFormWithoutConfirm();
-            showToast(`Pesanan ${getReceiptInvoiceDisplay(saved.source, saved.orderId, saved.id)} tersimpan! Siap transaksi baru.`);
         }
 
-        function persistSalesHistory() { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(salesHistory)); updateNavBadges(); }
+        function buildNotaMarkup(data, options = {}) {
+            const isPreviewInteractive = Boolean(options.interactive);
+            const displayNo = getReceiptInvoiceDisplay(data.source, data.orderId, data.id);
+            const items = Array.isArray(data.items) ? data.items : [];
+            const shippingFee = Number(data.shippingFee) || 0;
+            const shipMode = data.shippingFeeMode || 'GABUNG';
+            const total = Number(data.total) || 0;
+            const payStatus = data.paymentStatus || 'LUNAS';
+            const paidAmount = Number(data.paidAmount) || 0;
+            const remainingAmount = Number(data.remainingAmount) || 0;
+
+            let rowsHtml = '';
+            let rowCount = 0;
+            if (isPreviewInteractive) {
+                for (let key in cart) {
+                    const item = cart[key];
+                    const jumlah = item.price * item.qty;
+                    rowCount++;
+                    rowsHtml += `<tr class="hover:bg-gray-50 group">
+                        <td class="text-center num-geist" style="font-family:'Geist',sans-serif;">${item.qty}</td>
+                        <td style="font-family:'Geist',sans-serif;"><div class="flex justify-between items-center"><span>${escapeHtml(item.name)}</span><button onclick="removeCartItem('${escapeHtml(key)}')" class="no-print-in-receipt text-red-500 text-[9px] hidden group-hover:inline-block ml-1"><i class="fa-solid fa-xmark"></i></button></div></td>
+                        <td class="text-right num-geist" style="font-family:'Geist',sans-serif;">${item.price > 0 ? item.price.toLocaleString('id-ID') : ''}</td>
+                        <td class="text-right num-geist" style="font-family:'Geist',sans-serif;">${jumlah > 0 ? jumlah.toLocaleString('id-ID') : ''}</td>
+                    </tr>`;
+                }
+            } else {
+                items.forEach(item => {
+                    const jumlah = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                    rowCount++;
+                    rowsHtml += `<tr>
+                        <td class="text-center num-geist" style="font-family:'Geist',sans-serif;">${item.qty}</td>
+                        <td style="font-family:'Geist',sans-serif;"><span>${escapeHtml(item.name)}</span></td>
+                        <td class="text-right num-geist" style="font-family:'Geist',sans-serif;">${item.price > 0 ? Number(item.price).toLocaleString('id-ID') : ''}</td>
+                        <td class="text-right num-geist" style="font-family:'Geist',sans-serif;">${jumlah > 0 ? jumlah.toLocaleString('id-ID') : ''}</td>
+                    </tr>`;
+                });
+            }
+
+            if (shippingFee > 0 && shipMode === 'GABUNG') {
+                rowCount++;
+                rowsHtml += `<tr>
+                    <td class="text-center num-geist" style="font-family:'Geist',sans-serif;">1</td>
+                    <td style="font-family:'Geist',sans-serif;">ONGKOS KIRIM</td>
+                    <td class="text-right num-geist" style="font-family:'Geist',sans-serif;">${shippingFee.toLocaleString('id-ID')}</td>
+                    <td class="text-right num-geist" style="font-family:'Geist',sans-serif;">${shippingFee.toLocaleString('id-ID')}</td>
+                </tr>`;
+            }
+
+            const isDP = payStatus === 'DP' && remainingAmount > 0;
+            const targetMinRows = isDP ? 9 : 11;
+            while (rowCount < targetMinRows) {
+                rowCount++;
+                rowsHtml += `<tr><td></td><td></td><td></td><td></td></tr>`;
+            }
+
+            let statusText = 'STATUS: LUNAS';
+            let statusClass = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100 text-[#010101]';
+            if (isDP) {
+                statusText = 'BELUM LUNAS (DP)';
+                statusClass = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
+            } else if (payStatus === 'COD') {
+                statusText = 'STATUS: COD';
+                statusClass = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
+            } else if (payStatus === 'BATAL / RETUR') {
+                statusText = 'STATUS: RETUR / BATAL';
+                statusClass = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
+            }
+
+            const dpBoxHtml = isDP ? `
+                <div class="border border-[#010101] rounded px-2 py-1 bg-gray-50 text-[7.5pt] font-extrabold space-y-0.5" style="font-family:'Geist',sans-serif;">
+                    <div class="flex justify-between"><span>DP / DIBAYAR</span><span class="num-geist">Rp ${paidAmount.toLocaleString('id-ID')}</span></div>
+                    <div class="flex justify-between border-t border-dotted border-[#010101] pt-0.5"><span>SISA / KURANG</span><span class="num-geist">Rp ${remainingAmount.toLocaleString('id-ID')}</span></div>
+                </div>` : '';
+
+            return `
+                <div class="flex justify-between items-center pb-1.5" style="font-family:'Geist',sans-serif; color:#010101;">
+                    <div class="w-7/12 flex flex-col items-start justify-center pr-2">
+                        <img src="${NOTA_LOGO_URL}" crossorigin="anonymous" alt="Logo Nota Sohad Studio" style="height: 52px; width: auto; max-width: 100%; object-fit: contain; object-position: left center; display: block;">
+                    </div>
+                    <div class="w-5/12 text-[7.5pt] font-normal space-y-1">
+                        <div class="flex items-end leading-none"><span class="w-12">a.n.</span><span class="mr-1">:</span><span class="border-b border-dotted border-[#010101] flex-1 h-[12px] block font-extrabold truncate">${escapeHtml(data.customerName || '')}</span></div>
+                        <div class="flex items-end leading-none"><span class="w-12">No. WA</span><span class="mr-1">:</span><span class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate">${escapeHtml(data.customerPhone && data.customerPhone !== '-' ? data.customerPhone : '')}</span></div>
+                        <div class="flex items-end leading-none"><span class="w-12">Tanggal</span><span class="mr-1">:</span><span class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate">${escapeHtml(data.dateStr || getTodayIndoDate())}</span></div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-b border-[#010101] py-0.5 px-1.5 mt-1 text-[8pt] font-extrabold bg-gray-100" style="color:#010101;">
+                    <span style="font-family:'Geist',sans-serif;">NO. PESANAN</span>
+                    <span class="font-mono tracking-wider font-extrabold" style="font-family:'Geist Mono',monospace;">${escapeHtml(displayNo)}</span>
+                </div>
+                <table class="table-sohad" style="font-family:'Geist',sans-serif; color:#010101;">
+                    <thead><tr><th style="width:10%;">QTY</th><th style="width:50%;">KETERANGAN</th><th style="width:20%;">HARGA</th><th style="width:20%;">JUMLAH</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="mt-1.5 space-y-1" style="font-family:'Geist',sans-serif; color:#010101;">
+                    <div class="flex justify-between items-center">
+                        <div class="${statusClass}">${statusText}</div>
+                        <div class="flex items-center">
+                            <span class="font-extrabold text-[9pt] mr-2">TOTAL</span>
+                            <div class="border border-[#010101] rounded px-2 py-0.5 text-[9.5pt] num-geist font-extrabold min-w-[90px] text-right bg-gray-50">${total > 0 ? total.toLocaleString('id-ID') : '0'}</div>
+                        </div>
+                    </div>
+                    ${dpBoxHtml}
+                </div>
+                <div class="mt-2 space-y-1.5" style="font-family:'Geist',sans-serif; color:#010101;">
+                    <div class="bg-[#010101] text-white text-center py-0.5 text-[7.35pt] font-extrabold tracking-wider uppercase rounded-sm">Pesanan yang sudah disetujui tidak dapat dikembalikan</div>
+                    <div class="border border-[#010101] rounded-md py-0.5 px-2 flex items-center justify-between text-[7.5pt] font-extrabold">
+                        <span>LAYANAN ONLINE 24 JAM VIA WA</span>
+                        <div class="flex items-center gap-1 text-[9pt] num-geist"><i class="fa-brands fa-whatsapp text-[11pt]"></i><span>0851 1131 1421</span></div>
+                    </div>
+                    <div class="flex justify-between items-center text-[7pt] font-bold pt-0.5 px-0.5">
+                        <div class="flex items-center gap-1"><i class="fa-regular fa-envelope"></i><span>sohadstudio@gmail.com</span></div>
+                        <div class="flex items-center gap-1"><i class="fa-brands fa-instagram"></i><span>sohadstudio.id</span></div>
+                        <div class="flex items-center gap-1"><i class="fa-brands fa-tiktok"></i><span>sohadstudio.id</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function syncNotaNodes(data = null) {
+            const notaData = data || getCurrentDraftNotaData();
+            const previewEl = document.getElementById('notaA6');
+            const exportEl = document.getElementById('notaExportNode');
+            if (previewEl) previewEl.innerHTML = buildNotaMarkup(notaData, { interactive: true });
+            if (exportEl) exportEl.innerHTML = buildNotaMarkup(notaData, { interactive: false });
+        }
+
+        function updateReceiptHeader() {
+            syncNotaNodes();
+        }
+        function renderReceipt() {
+            const notaData = getCurrentDraftNotaData();
+            const labelSisa = document.getElementById('labelSisaKurang');
+            if (labelSisa) labelSisa.innerText = 'Rp ' + notaData.remainingAmount.toLocaleString('id-ID');
+            syncNotaNodes(notaData);
+        }
+        function printNotaKasir() {
+            document.body.classList.remove('printing-modal-nota');
+            syncNotaNodes();
+            window.print();
+        }
+        async function waitForImagesLoaded(container) {
+            const imgs = Array.from(container.querySelectorAll('img'));
+            await Promise.all(imgs.map(img => new Promise((resolve, reject) => {
+                if (img.complete) {
+                    if (img.naturalWidth > 0) resolve();
+                    else reject(new Error('Gambar logo gagal dimuat (CORS atau URL tidak tersedia).'));
+                    return;
+                }
+                const timer = setTimeout(() => reject(new Error('Waktu tunggu pemuatan logo habis.')), 10000);
+                img.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+                img.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Gambar logo gagal dimuat (CORS atau URL tidak tersedia).')); }, { once: true });
+            })));
+        }
+        async function unduhNotaPNG(invoiceId = null, btnEl = null) {
+            const originalHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses...</span>`;
+            }
+            try {
+                if (typeof window.htmlToImage === 'undefined') {
+                    throw new Error('Library html-to-image belum termuat. Periksa koneksi internet Anda.');
+                }
+                let notaData;
+                if (invoiceId) {
+                    notaData = salesHistory.find(i => i.id === invoiceId);
+                    if (!notaData) throw new Error('Data pesanan tidak ditemukan.');
+                } else {
+                    notaData = getCurrentDraftNotaData();
+                }
+
+                const exportNode = document.getElementById('notaExportNode');
+                if (!exportNode) throw new Error('Node ekspor offscreen tidak ditemukan.');
+
+                exportNode.innerHTML = buildNotaMarkup(notaData, { interactive: false });
+
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                await waitForImagesLoaded(exportNode);
+
+                const dataUrl = await window.htmlToImage.toPng(exportNode, {
+                    pixelRatio: 3,
+                    backgroundColor: '#ffffff',
+                    cacheBust: true,
+                    skipFonts: false
+                });
+
+                const displayNo = getReceiptInvoiceDisplay(notaData.source, notaData.orderId, notaData.id)
+                    .replace(/[^a-zA-Z0-9_-]/g, '_');
+                const link = document.createElement('a');
+                link.download = `Nota_${displayNo || 'SohadStudio'}.png`;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Nota PNG berhasil diunduh!');
+            } catch (err) {
+                console.error('Gagal unduh PNG:', err);
+                showToast(`Gagal mengunduh PNG: ${err?.message || 'Terjadi kesalahan'}`, 'error');
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = originalHtml;
+                }
+            }
+        }
+        function persistSalesHistory() {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(salesHistory));
+            updateNavBadges();
+        }
         function updateNavBadges() {
             const antriCount = salesHistory.filter(tx => normalizeOrderStage(tx.orderStage) === 'Antri').length;
             const returnCount = salesHistory.filter(tx => normalizeOrderStage(tx.orderStage) === RETURNED_ORDER_STAGE).length;
@@ -1770,234 +1869,239 @@
             if (navH) navH.innerText = hutangSet.size;
             if (tabDP) tabDP.innerText = salesHistory.filter(tx => tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0 && normalizeOrderStage(tx.orderStage) !== RETURNED_ORDER_STAGE).length;
         }
-
-        function adjustProductStockForOrder(items, direction) {
-            if (!Array.isArray(items) || items.length === 0) return 0;
-            let affectedCount = 0;
-            items.forEach(item => {
-                const qty = Math.max(0, Number(item.qty) || 0); if (qty <= 0) return;
-                const prod = products.find(p => (item.sku && item.sku !== 'CUSTOM' && String(p.sku || p.id).toUpperCase() === String(item.sku).toUpperCase()) || (p.name && item.name && p.name.toUpperCase() === item.name.toUpperCase()));
-                if (!prod) return;
-                const isUnlimited = prod.stock === null || prod.stock === undefined || prod.stock === 'Unlimited' || (prod.category || '').toLowerCase().includes('jasa');
-                if (isUnlimited || typeof prod.stock !== 'number' || isNaN(prod.stock)) return;
-                prod.stock = Math.max(0, prod.stock + (direction * qty)); affectedCount++;
-            });
-            return affectedCount;
-        }
-
-        function updateOrderStage(invoiceId, nextStage) {
-            const idx = salesHistory.findIndex(tx => tx.id === invoiceId);
-            if (idx === -1) return;
-            const tx = salesHistory[idx];
-            const prevStage = normalizeOrderStage(tx.orderStage);
-            const normalizedNext = normalizeOrderStage(nextStage);
-
-            if (normalizedNext === RETURNED_ORDER_STAGE && hasDigitalInItems(tx.items || [])) {
-                const displayNo = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
-                document.getElementById('deleteConfirmText').innerHTML = `Pesanan <b>${escapeHtml(displayNo)}</b> adalah <b>Barang Digital</b>. Produk digital tidak masuk ke menu Barang Return — yakin ingin menghapus riwayat pesanan ini?`;
-                const btn = document.getElementById('confirmDeleteProductBtn');
-                btn.onclick = () => {
-                    salesHistory = salesHistory.filter(i => i.id !== invoiceId);
-                    persistSalesHistory(); hapusNotaDiSheet(invoiceId);
-                    closeDeleteConfirmModal(); closeRiwayatModal();
-                    if (currentMainView === 'status') renderStatusBoard();
-                    if (currentMainView === 'online') renderOnlineView();
-                    if (currentMainView === 'riwayat') renderRiwayatView();
-                    if (currentMainView === 'return') renderReturnView();
-                    if (currentMainView === 'hutang') renderHutangView();
-                    if (currentMainView === 'pelanggan') renderPelangganView();
-                    if (currentMainView === 'dashboard') updateDashboardStats();
-                    showToast(`Riwayat pesanan digital ${displayNo} dihapus.`);
-                };
-                const modal = document.getElementById('deleteConfirmModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
-                return;
-            }
-
-            let stockChanged = false;
-            if (prevStage !== COMPLETED_ORDER_STAGE && normalizedNext === COMPLETED_ORDER_STAGE && !tx.stockDeducted) {
-                if (adjustProductStockForOrder(tx.items || [], -1) > 0) stockChanged = true;
-                tx.stockDeducted = true;
-                if (tx.paymentStatus === 'COD') { tx.paymentStatus = 'LUNAS'; tx.paidAmount = tx.total; tx.remainingAmount = 0; }
-            } else if (prevStage === COMPLETED_ORDER_STAGE && normalizedNext !== COMPLETED_ORDER_STAGE && tx.stockDeducted) {
-                if (adjustProductStockForOrder(tx.items || [], 1) > 0) stockChanged = true;
-                tx.stockDeducted = false;
-            }
-            if (normalizedNext === RETURNED_ORDER_STAGE) tx.paymentStatus = 'BATAL / RETUR';
-
-            tx.orderStage = normalizedNext; tx.stageUpdatedAt = new Date().toISOString();
-            persistSalesHistory();
-            if (stockChanged) { persistProducts(); if (currentMainView === 'stok') renderStokView(); }
-            kirimNotaKeSheet(tx);
-            if (currentMainView === 'status') renderStatusBoard();
-            if (currentMainView === 'online') renderOnlineView();
-            if (currentMainView === 'riwayat') renderRiwayatView();
-            if (currentMainView === 'return') renderReturnView();
-            if (currentMainView === 'hutang') renderHutangView();
-            if (currentMainView === 'pelanggan') renderPelangganView();
-            if (currentMainView === 'dashboard') updateDashboardStats();
-            showToast(`Status ${getReceiptInvoiceDisplay(tx.source, tx.orderId, invoiceId)} → ${tx.orderStage}`);
-        }
-
-        function renderOnlineView() {
-            const channelFilter = document.getElementById('onlineChannelFilter').value;
-            const q = document.getElementById('onlineSearchInput').value.trim().toLowerCase();
-            const onlineList = salesHistory.filter(tx => isOnlineSource(tx.source));
-            const channels = ['Website', 'WhatsApp', 'Shopee', 'TikTok Shop', 'Lazada'];
-            document.getElementById('onlineSummaryCards').innerHTML = channels.map(ch => `<div class="bg-white p-3.5 rounded-xl border border-gray-200"><div class="text-xs font-bold text-gray-600 uppercase">${escapeHtml(ch)}</div><div class="text-2xl num-geist font-extrabold text-[#010101] mt-1">${onlineList.filter(tx => tx.source === ch).length}</div></div>`).join('') + `<div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200"><div class="text-xs font-bold text-blue-700 uppercase">Total Online</div><div class="text-2xl num-geist font-extrabold text-blue-900 mt-1">${onlineList.length}</div></div>`;
-            const filtered = onlineList.filter(tx => (channelFilter === 'ALL' || tx.source === channelFilter) && (!q || tx.id.toLowerCase().includes(q) || (tx.orderId || '').toLowerCase().includes(q) || (tx.trackingNumber || '').toLowerCase().includes(q) || tx.customerName.toLowerCase().includes(q)));
-            const tbody = document.getElementById('onlineTableBody');
-            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">Belum ada pesanan online.</td></tr>`; return; }
-            tbody.innerHTML = filtered.map(tx => {
-                const orderDisplay = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
-                const resiDisplay = (tx.trackingNumber || '').trim();
-                return `<tr class="hover:bg-gray-50"><td class="px-4 py-3"><span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(tx.source)}</span></td><td class="px-4 py-3 font-mono">${escapeHtml(orderDisplay)}</td><td class="px-4 py-3 font-mono">${escapeHtml(resiDisplay || '-')}</td><td class="px-4 py-3 font-bold">${escapeHtml(tx.customerName)}</td><td class="px-4 py-3 num-geist">${escapeHtml(tx.customerPhone)}</td><td class="px-4 py-3 text-xs">${(tx.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}`).join('<br>')}</td><td class="px-4 py-3 text-right num-geist font-extrabold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</td></tr>`;
-            }).join('');
-        }
-
         function setRiwayatStatusFilter(status, btnEl) {
-            riwayatStatusFilter = status;
-            document.querySelectorAll('.riwayat-status-tab').forEach(btn => btn.className = 'riwayat-status-tab bg-white border border-gray-300 text-[#010101] hover:bg-gray-100 font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5');
-            if (btnEl) btnEl.className = 'riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5';
+            riwayatStatusFilter = status || 'ALL';
+            document.querySelectorAll('.riwayat-status-tab').forEach(btn => {
+                const active = btn.getAttribute('data-status') === riwayatStatusFilter;
+                btn.className = active
+                    ? 'riwayat-status-tab bg-brand text-white font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5'
+                    : 'riwayat-status-tab bg-white border border-gray-300 text-[#010101] font-bold px-3.5 py-1.5 rounded-lg text-sm flex items-center gap-1.5';
+            });
             renderRiwayatView();
         }
         function resetFilterRiwayat() {
-            document.getElementById('searchRiwayatInput').value = '';
-            document.getElementById('riwayatSourceFilter').value = 'ALL';
-            document.getElementById('filterRiwayatDate').value = '';
-            setRiwayatStatusFilter('ALL', document.querySelector('.riwayat-status-tab[data-status="ALL"]'));
+            const searchEl = document.getElementById('searchRiwayatInput');
+            const sourceEl = document.getElementById('riwayatSourceFilter');
+            const dateEl = document.getElementById('filterRiwayatDate');
+            if (searchEl) searchEl.value = '';
+            if (sourceEl) sourceEl.value = 'ALL';
+            if (dateEl) dateEl.value = '';
+            const allBtn = document.querySelector('.riwayat-status-tab[data-status="ALL"]');
+            setRiwayatStatusFilter('ALL', allBtn);
+        }
+        function formatDateInputToIndo(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return '';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
         }
         function renderRiwayatView() {
             const container = document.getElementById('riwayatListContainer');
-            const keyword = document.getElementById('searchRiwayatInput').value.trim().toLowerCase();
-            const sourceFilter = document.getElementById('riwayatSourceFilter').value;
-            const dateFilter = document.getElementById('filterRiwayatDate').value;
-            const filtered = salesHistory.filter(tx => (riwayatStatusFilter === 'ALL' || (tx.paymentStatus || 'LUNAS') === riwayatStatusFilter) && (sourceFilter === 'ALL' || (tx.source || 'Kasir Toko') === sourceFilter) && (!dateFilter || tx.isoDate === dateFilter) && (!keyword || tx.id.toLowerCase().includes(keyword) || tx.customerName.toLowerCase().includes(keyword)));
-            if (!filtered.length) { container.innerHTML = `<div class="col-span-full py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-200">Belum ada riwayat pesanan ditemukan.</div>`; return; }
+            if (!container) return;
+            const q = (document.getElementById('searchRiwayatInput')?.value || '').trim().toLowerCase();
+            const sourceFilter = document.getElementById('riwayatSourceFilter')?.value || 'ALL';
+            const dateFilter = formatDateInputToIndo(document.getElementById('filterRiwayatDate')?.value || '');
+
+            const filtered = salesHistory.filter(tx => {
+                if (sourceFilter !== 'ALL' && (tx.source || 'Kasir Toko') !== sourceFilter) return false;
+                if (dateFilter && (tx.dateStr || '') !== dateFilter) return false;
+                const rem = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - (tx.paidAmount || 0)) : 0)) || 0;
+                const isDP = tx.paymentStatus === 'DP' && rem > 0;
+                if (riwayatStatusFilter === 'LUNAS' && isDP) return false;
+                if (riwayatStatusFilter === 'DP' && !isDP) return false;
+                if (q) {
+                    const hay = `${tx.id || ''} ${tx.orderId || ''} ${tx.trackingNumber || ''} ${tx.customerName || ''} ${tx.customerEmail || ''} ${tx.customerPhone || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-dashed border-gray-300 p-10 text-center text-gray-500 text-sm font-semibold">Tidak ada riwayat pesanan yang cocok.</div>`;
+                return;
+            }
+
             container.innerHTML = filtered.map(tx => {
-                const isDP = tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0;
                 const displayNo = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
-                return `<div onclick="openRiwayatModal('${escapeHtml(tx.id)}')" class="p-4 rounded-xl border border-gray-200 bg-white hover:border-[#010101] hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-2"><div class="flex items-start justify-between gap-2"><span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-[#010101] text-white">${escapeHtml(displayNo)}</span><div class="text-sm num-geist font-extrabold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</div></div><div><h4 class="font-extrabold text-sm text-[#010101] truncate">${escapeHtml(tx.customerName)}</h4><p class="text-xs text-gray-600">${escapeHtml(tx.customerPhone)}</p></div><div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded-full">${escapeHtml(tx.source || 'Kasir Toko')}</span><span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-2 py-0.5 rounded-full">${escapeHtml(normalizeOrderStage(tx.orderStage))}</span>${isDP ? `<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded-full">Belum Lunas</span>` : `<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2 py-0.5 rounded-full">${escapeHtml(tx.paymentStatus || 'LUNAS')}</span>`}</div></div>`;
+                const rem = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - (tx.paidAmount || 0)) : 0)) || 0;
+                const isDP = tx.paymentStatus === 'DP' && rem > 0;
+                const stage = normalizeOrderStage(tx.orderStage);
+                const badgePay = isDP
+                    ? `<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded">DP / Kurang Rp ${rem.toLocaleString('id-ID')}</span>`
+                    : (tx.paymentStatus === 'COD'
+                        ? `<span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-2 py-0.5 rounded">COD</span>`
+                        : `<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2 py-0.5 rounded">LUNAS</span>`);
+                return `
+                    <div onclick="openRiwayatModal('${escapeHtml(tx.id)}')" class="bg-white rounded-xl border border-gray-200 hover:border-brand hover:shadow-md p-4 cursor-pointer transition flex flex-col justify-between gap-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-mono font-bold text-gray-500 truncate">${escapeHtml(displayNo)}</div>
+                                <div class="text-sm font-extrabold text-[#010101] truncate mt-0.5">${escapeHtml(tx.customerName || 'Pelanggan Umum')}</div>
+                            </div>
+                            <span class="text-xs font-bold bg-gray-100 text-gray-700 px-2 py-0.5 rounded shrink-0">${escapeHtml(tx.source || 'Kasir Toko')}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">${badgePay}<span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${escapeHtml(stage)}</span></div>
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                            <span class="text-gray-500 num-geist">${escapeHtml(tx.dateStr || '-')}</span>
+                            <span class="text-sm num-geist font-extrabold text-[#010101]">Rp ${Number(tx.total || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>`;
             }).join('');
         }
-
-        function openRiwayatModal(id, readOnly = false) {
-            selectedRiwayatId = id;
-            const tx = salesHistory.find(item => item.id === id); if (!tx) return;
-            const displayNo = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
-            const hasResi = isExpeditionDelivery(tx.deliveryMethod);
-            const resiText = (tx.trackingNumber || '').trim();
-
-            let totalWeightGr = 0;
-            (tx.items || []).forEach(item => {
-                const matchedProd = products.find(p => (item.sku && String(p.sku).toUpperCase() === String(item.sku).toUpperCase()) || (p.name && item.name && p.name.toUpperCase() === item.name.toUpperCase()));
-                const w = Number(item.weight ?? matchedProd?.weight ?? 0) || 0;
-                totalWeightGr += w * (Number(item.qty) || 0);
-            });
-            const weightDisplay = totalWeightGr >= 1000
-                ? `${totalWeightGr.toLocaleString('id-ID')} gr (${(totalWeightGr / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} kg)`
-                : `${totalWeightGr.toLocaleString('id-ID')} gr`;
-
-            const remAmount = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - (tx.paidAmount || 0)) : 0)) || 0;
-            const isBelumLunas = tx.paymentStatus === 'DP' && remAmount > 0 && normalizeOrderStage(tx.orderStage) !== RETURNED_ORDER_STAGE;
-
-            const rowsHtml = (tx.items || []).map(item => `<tr class="border-b border-gray-200 text-sm"><td class="py-2 text-center num-geist font-bold">${item.qty}</td><td class="py-2 font-semibold">${escapeHtml(item.name)}</td><td class="py-2 text-right num-geist">${item.price.toLocaleString('id-ID')}</td><td class="py-2 text-right num-geist font-bold">${(item.qty * item.price).toLocaleString('id-ID')}</td></tr>`).join('');
-            document.getElementById('riwayatModalBody').innerHTML = `
-                <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <b>No. Pesanan:</b>
-                            <button type="button" onclick="copyToClipboard('${escapeHtml(displayNo)}', 'No. Pesanan disalin!')" title="Klik untuk menyalin" class="font-mono font-bold text-xs border border-[#010101] rounded px-2.5 py-0.5 bg-gray-50 hover:bg-[#010101] hover:text-white transition inline-flex items-center gap-1.5">
-                                <span>${escapeHtml(displayNo)}</span>
-                                <i class="fa-regular fa-copy text-[11px]"></i>
-                            </button>
-                        </div>
-                        <span class="num-geist text-gray-600 text-xs">${escapeHtml(tx.dateStr)}</span>
-                    </div>
-                    <div><b>Pelanggan:</b> ${escapeHtml(tx.customerName)}</div>
-                    <div><b>No. WA:</b> <span class="num-geist">${escapeHtml(tx.customerPhone)}</span></div>
-                    <div><b>Email:</b> ${escapeHtml(tx.customerEmail || '-')}</div>
-                    <div><b>Alamat:</b> ${escapeHtml(tx.customerAddress || '-')}</div>
-                    <div><b>Total Berat:</b> <span class="num-geist font-bold">${escapeHtml(weightDisplay)}</span></div>
-                    <div><b>Sumber:</b> ${escapeHtml(tx.source || 'Kasir Toko')}</div>
-                    <div><b>Pengiriman:</b> ${escapeHtml(tx.deliveryMethod || 'Ambil Ditempat')}</div>
-                    ${hasResi ? `
-                    <div class="flex flex-wrap items-center gap-2">
-                        <b>No. Resi:</b>
-                        ${resiText
-                            ? `<button type="button" onclick="copyToClipboard('${escapeHtml(resiText)}', 'No. Resi disalin!')" title="Klik untuk menyalin" class="font-mono font-bold text-xs border border-[#010101] rounded px-2.5 py-0.5 bg-gray-50 hover:bg-[#010101] hover:text-white transition inline-flex items-center gap-1.5"><span>${escapeHtml(resiText)}</span><i class="fa-regular fa-copy text-[11px]"></i></button>`
-                            : `<span class="font-mono text-xs text-gray-500 border border-[#010101]/40 rounded px-2 py-0.5">Belum diisi</span>`
-                        }
-                    </div>` : ''}
-                    ${tx.buyerNote ? `<div><b>Catatan:</b> ${escapeHtml(tx.buyerNote)}</div>` : ''}
-                    <div class="pt-2.5 border-t space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <b>Progres Pesanan:</b>
-                            <select onchange="updateOrderStage('${escapeHtml(tx.id)}', this.value)" class="flex-1 max-w-[230px] bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
-                                ${ORDER_STAGES.map(st => `<option value="${escapeHtml(st)}" ${st === normalizeOrderStage(tx.orderStage) ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                ${!readOnly ? `
-                <div class="space-y-2">
-                    <div id="modalEditOrderResiContainer" class="hidden bg-white border border-gray-200 rounded-xl p-4 space-y-2.5">
-                        <div class="grid grid-cols-1 ${hasResi ? 'sm:grid-cols-2' : ''} gap-2">
-                            <div>
-                                <label class="block text-[11px] font-bold uppercase text-gray-600 mb-1">Ubah No. Pesanan</label>
-                                <input type="text" id="modalEditOrderNo" value="${escapeHtml(isMarketplaceSource(tx.source) ? (tx.orderId || '') : (tx.id || ''))}" placeholder="No. Pesanan..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
-                            </div>
-                            ${hasResi ? `
-                            <div>
-                                <label class="block text-[11px] font-bold uppercase text-gray-600 mb-1">Ubah No. Resi</label>
-                                <input type="text" id="modalEditResi" value="${escapeHtml(resiText)}" placeholder="Masukkan No. Resi..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
-                            </div>` : ''}
-                        </div>
-                        <div class="flex gap-2">
-                            <button type="button" onclick="toggleModalEditOrderResi()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50 transition">Batal</button>
-                            <button type="button" onclick="simpanEditOrderDanResi('${escapeHtml(tx.id)}', ${readOnly ? 'true' : 'false'})" class="flex-1 bg-[#010101] hover:bg-gray-800 text-white text-xs font-bold py-2 rounded-lg transition">
-                                Simpan Perubahan
-                            </button>
-                        </div>
-                    </div>
-                    <button type="button" id="btnToggleEditOrderResi" onclick="toggleModalEditOrderResi()" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-xs">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <span>Ubah No. Pesanan${hasResi ? ' & No. Resi' : ''}</span>
-                    </button>
-                </div>` : ''}
-                ${(!readOnly && isBelumLunas) ? `
-                <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 space-y-2.5 text-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-amber-900 flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Pembayaran Belum Lunas (DP)</span>
-                        <span class="text-xs num-geist font-bold text-amber-900">Dibayar: Rp ${(Number(tx.paidAmount) || 0).toLocaleString('id-ID')}</span>
-                    </div>
-                    <div class="flex items-center justify-between bg-white border border-amber-200 rounded-lg px-3 py-2">
-                        <span class="text-xs font-bold uppercase text-gray-600">Sisa / Kurang</span>
-                        <span class="num-geist font-extrabold text-red-600 text-base">Rp ${remAmount.toLocaleString('id-ID')}</span>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="number" id="modalAngsurAmount" min="1" max="${remAmount}" placeholder="Nominal angsuran (Rp)" class="flex-1 bg-white border border-amber-300 rounded-lg px-3 py-2 text-sm num-geist font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        <button type="button" onclick="angsurPesanan('${escapeHtml(tx.id)}', ${readOnly ? 'true' : 'false'})" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap transition">Angsur Nominal</button>
-                        <button type="button" onclick="lunasiPesanan('${escapeHtml(tx.id)}', ${readOnly ? 'true' : 'false'})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap transition">Lunasi</button>
-                    </div>
-                </div>` : ''}
-                <div class="bg-white p-4 rounded-xl border border-gray-200">
-                    <table class="w-full"><thead><tr class="text-xs uppercase text-gray-600 border-b"><th class="py-1.5">Qty</th><th class="py-1.5 text-left">Item</th><th class="py-1.5 text-right">Harga</th><th class="py-1.5 text-right">Jumlah</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-                    <div class="mt-3 pt-2.5 border-t flex justify-between font-extrabold text-base text-emerald-700"><span>TOTAL</span><span class="num-geist">Rp ${tx.total.toLocaleString('id-ID')}</span></div>
-                </div>
-                ${!readOnly ? `<div class="grid grid-cols-2 gap-2"><button type="button" onclick="printNotaLangsung('${escapeHtml(tx.id)}')" class="bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm">Cetak Nota</button><button type="button" onclick="copyRiwayatText('${escapeHtml(tx.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Copy Teks</button></div><button type="button" onclick="hapusRiwayatNota('${escapeHtml(tx.id)}')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm">Hapus Pesanan</button>` : ''}
-            `;
-            const modal = document.getElementById('riwayatModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
-        }
-        function toggleModalEditOrderResi() {
-            const container = document.getElementById('modalEditOrderResiContainer');
-            const btnToggle = document.getElementById('btnToggleEditOrderResi');
-            if (!container) return;
-            const isOpening = container.classList.contains('hidden');
-            container.classList.toggle('hidden', !isOpening);
-            if (btnToggle) btnToggle.classList.toggle('hidden', isOpening);
-            if (isOpening) {
-                document.getElementById('modalEditOrderNo')?.focus();
+        function renderOnlineView() {
+            const tbody = document.getElementById('onlineTableBody');
+            const summaryEl = document.getElementById('onlineSummaryCards');
+            if (!tbody) return;
+            const channelFilter = document.getElementById('onlineChannelFilter')?.value || 'ALL';
+            const q = (document.getElementById('onlineSearchInput')?.value || '').trim().toLowerCase();
+            const onlineOrders = salesHistory.filter(tx => isOnlineSource(tx.source));
+            if (summaryEl) {
+                summaryEl.innerHTML = ['ALL', ...ONLINE_SOURCES].map(ch => {
+                    const count = ch === 'ALL' ? onlineOrders.length : onlineOrders.filter(o => o.source === ch).length;
+                    return `<div class="bg-white p-3 rounded-xl border border-gray-200 shadow-2xs"><div class="text-xs font-bold text-gray-500 uppercase">${ch === 'ALL' ? 'Total Online' : escapeHtml(ch)}</div><div class="text-xl num-geist font-extrabold text-[#010101] mt-1">${count}</div></div>`;
+                }).join('');
             }
+            const filtered = onlineOrders.filter(tx => {
+                if (channelFilter !== 'ALL' && tx.source !== channelFilter) return false;
+                if (q) {
+                    const hay = `${tx.id || ''} ${tx.orderId || ''} ${tx.trackingNumber || ''} ${tx.customerName || ''} ${tx.customerEmail || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">Belum ada pesanan online.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(tx => {
+                const itemsText = (tx.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
+                return `<tr onclick="openRiwayatModal('${escapeHtml(tx.id)}')" class="hover:bg-gray-50 cursor-pointer">
+                    <td class="px-4 py-3 font-bold">${escapeHtml(tx.source)}</td>
+                    <td class="px-4 py-3 font-mono text-xs font-bold">${escapeHtml(getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id))}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${escapeHtml(tx.trackingNumber || '-')}</td>
+                    <td class="px-4 py-3"><div class="font-bold">${escapeHtml(tx.customerName || '-')}</div><div class="text-xs text-gray-500">${escapeHtml(tx.customerEmail || '')}</div></td>
+                    <td class="px-4 py-3 num-geist">${escapeHtml(tx.customerPhone || '-')}</td>
+                    <td class="px-4 py-3 text-xs text-gray-700 max-w-xs truncate">${escapeHtml(itemsText || '-')}</td>
+                    <td class="px-4 py-3 text-right num-geist font-extrabold">Rp ${Number(tx.total || 0).toLocaleString('id-ID')}</td>
+                </tr>`;
+            }).join('');
+        }
+        function openRiwayatModal(invoiceId, readOnly = false) {
+            const tx = salesHistory.find(i => i.id === invoiceId);
+            const modal = document.getElementById('riwayatModal');
+            const body = document.getElementById('riwayatModalBody');
+            if (!tx || !modal || !body) return;
+            selectedRiwayatId = invoiceId;
+            const rem = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - (tx.paidAmount || 0)) : 0)) || 0;
+            const isDP = tx.paymentStatus === 'DP' && rem > 0;
+            const itemsRows = (tx.items || []).map(i => `<div class="flex justify-between text-xs py-1 border-b border-gray-100"><span><b>${i.qty}x</b> ${escapeHtml(i.name)}</span><span class="num-geist font-bold">Rp ${(Number(i.price) * Number(i.qty)).toLocaleString('id-ID')}</span></div>`).join('');
+            const dpSection = isDP ? `
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                    <div class="flex justify-between text-xs font-bold"><span>Dibayar: Rp ${Number(tx.paidAmount || 0).toLocaleString('id-ID')}</span><span class="text-red-600">Sisa: Rp ${rem.toLocaleString('id-ID')}</span></div>
+                    <div class="flex gap-2">
+                        <input type="number" id="modalAngsurAmount" min="1" placeholder="Nominal angsuran..." class="flex-1 bg-white border border-amber-300 rounded-lg px-3 py-1.5 text-xs num-geist font-bold">
+                        <button type="button" onclick="angsurPesanan('${escapeHtml(tx.id)}', ${readOnly})" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Angsur</button>
+                        <button type="button" onclick="lunasiPesanan('${escapeHtml(tx.id)}', ${readOnly})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Lunasi</button>
+                    </div>
+                </div>` : '';
+            body.innerHTML = `
+                <div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2 text-sm">
+                    <div class="flex justify-between items-center"><span class="font-mono font-bold text-xs text-gray-500">${escapeHtml(getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id))}</span><span class="text-xs font-bold bg-gray-100 px-2 py-0.5 rounded">${escapeHtml(tx.source || 'Kasir Toko')}</span></div>
+                    <div class="font-extrabold text-base text-[#010101]">${escapeHtml(tx.customerName || 'Pelanggan Umum')}</div>
+                    <div class="text-xs text-gray-600">${escapeHtml(tx.customerPhone || '-')} ${tx.customerEmail ? '• ' + escapeHtml(tx.customerEmail) : ''}</div>
+                    <div class="text-xs text-gray-600">${escapeHtml(tx.customerAddress || '-')}</div>
+                    <div class="pt-2">${itemsRows}</div>
+                    <div class="flex justify-between items-center pt-2 font-extrabold text-base"><span>TOTAL</span><span class="num-geist">Rp ${Number(tx.total || 0).toLocaleString('id-ID')}</span></div>
+                </div>
+                ${dpSection}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    ${isMarketplaceSource(tx.source) ? `<div><label class="block font-bold text-gray-600 mb-1">No. Pesanan Marketplace</label><input type="text" id="modalEditOrderNo" value="${escapeHtml(tx.orderId || '')}" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 font-mono"></div>` : ''}
+                    <div class="${isMarketplaceSource(tx.source) ? '' : 'sm:col-span-2'}"><label class="block font-bold text-gray-600 mb-1">Nomor Resi</label><input type="text" id="modalEditResi" value="${escapeHtml(tx.trackingNumber || '')}" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 font-mono"></div>
+                </div>
+                <div class="flex flex-wrap justify-between gap-2 pt-1">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="simpanEditOrderDanResi('${escapeHtml(tx.id)}', ${readOnly})" class="bg-[#010101] hover:bg-gray-800 text-white text-xs font-bold px-3 py-2 rounded-lg">Simpan Resi</button>
+                        <button type="button" onclick="printNotaLangsung('${escapeHtml(tx.id)}')" class="bg-gray-200 hover:bg-gray-300 text-[#010101] text-xs font-bold px-3 py-2 rounded-lg"><i class="fa-solid fa-print mr-1"></i>Print</button>
+                        <button type="button" onclick="unduhNotaPNG('${escapeHtml(tx.id)}', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fa-solid fa-download mr-1"></i>PNG</button>
+                    </div>
+                    ${readOnly ? '' : `<button type="button" onclick="hapusRiwayatNota('${escapeHtml(tx.id)}')" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-2 rounded-lg"><i class="fa-solid fa-trash mr-1"></i>Hapus</button>`}
+                </div>`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function adjustProductStockForOrder(items, multiplier = -1) {
+            if (!Array.isArray(items)) return;
+            items.forEach(item => {
+                const prod = products.find(p => (item.sku && String(p.sku).toUpperCase() === String(item.sku).toUpperCase()) || p.name === item.name);
+                if (!prod || prod.stock === null || prod.stock === 'Unlimited') return;
+                if (typeof prod.stock === 'number' && !isNaN(prod.stock)) {
+                    prod.stock = Math.max(0, prod.stock + (Number(item.qty) || 0) * multiplier);
+                }
+            });
+        }
+        function updateOrderStage(invoiceId, newStage) {
+            const idx = salesHistory.findIndex(item => item.id === invoiceId);
+            if (idx === -1) return;
+            const tx = salesHistory[idx];
+            const prevStage = normalizeOrderStage(tx.orderStage);
+            const targetStage = normalizeOrderStage(newStage);
+            tx.orderStage = targetStage;
+            if (targetStage === COMPLETED_ORDER_STAGE && !tx.stockDeducted) {
+                adjustProductStockForOrder(tx.items || [], -1);
+                tx.stockDeducted = true;
+                persistProducts();
+            } else if (prevStage === COMPLETED_ORDER_STAGE && targetStage !== COMPLETED_ORDER_STAGE && tx.stockDeducted) {
+                adjustProductStockForOrder(tx.items || [], 1);
+                tx.stockDeducted = false;
+                persistProducts();
+            }
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'return') renderReturnView();
+            if (currentMainView === 'riwayat') renderRiwayatView();
+            if (currentMainView === 'hutang') renderHutangView();
+            showToast(`Status pesanan diubah ke "${targetStage}".`);
+        }
+        function clearFormWithoutConfirm() {
+            cart = {};
+            activeLoadedInvoiceId = null;
+            currentDraftInvoiceId = generateInvoiceId();
+            ['inputName', 'inputEmail', 'inputPhone', 'inputAddress', 'inputOrderId', 'inputTrackingNumber', 'inputShippingFee', 'inputDPAmount', 'inputBuyerNote'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const toggleNote = document.getElementById('toggleBuyerNoteSwitch');
+            if (toggleNote) { toggleNote.checked = false; toggleBuyerNoteField(false); }
+            document.getElementById('loadedInvoiceBanner')?.classList.add('hidden');
+            setPaymentMode('LUNAS');
+            renderProducts();
+            updateReceiptHeader();
+            renderReceipt();
+        }
+        function buatNotaBaruDariBanner() { clearFormWithoutConfirm(); showToast('Siap membuat nota baru.'); }
+        function simpanDanBaru() {
+            const draft = getCurrentDraftNotaData();
+            if (!draft.items || draft.items.length === 0) {
+                showToast('Tambahkan minimal 1 produk terlebih dahulu.', 'error');
+                return;
+            }
+            const tx = {
+                ...draft,
+                customerEmail: getCustomerEmail(),
+                customerAddress: getCustomerAddress(),
+                buyerNote: getBuyerNote(),
+                trackingNumber: getTrackingNumber(),
+                orderStage: 'Antri',
+                stockDeducted: false,
+                createdAt: new Date().toISOString()
+            };
+            const existingIdx = salesHistory.findIndex(i => i.id === tx.id);
+            if (existingIdx !== -1) salesHistory[existingIdx] = { ...salesHistory[existingIdx], ...tx };
+            else salesHistory.unshift(tx);
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            clearFormWithoutConfirm();
+            showToast(`Pesanan ${getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id)} disimpan!`);
         }
         function simpanEditOrderDanResi(invoiceId, readOnly = false) {
             const idx = salesHistory.findIndex(item => item.id === invoiceId);
@@ -2007,8 +2111,6 @@
             const resiEl = document.getElementById('modalEditResi');
             if (isMarketplaceSource(tx.source)) {
                 tx.orderId = newOrderNo;
-            } else if (newOrderNo) {
-                tx.id = newOrderNo;
             }
             if (resiEl) {
                 tx.trackingNumber = resiEl.value.trim();
@@ -2063,7 +2165,15 @@
         }
         function closeRiwayatModal() { const modal = document.getElementById('riwayatModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
         function copyRiwayatText(id) { const tx = salesHistory.find(i => i.id === id); if (tx) copyToClipboard(formatReceiptTextFromData(tx), 'Teks disalin!'); }
-        function printNotaLangsung(invoiceId) { document.body.classList.add('printing-modal-nota'); setTimeout(() => window.print(), 100); }
+        function printNotaLangsung(invoiceId) {
+            const tx = salesHistory.find(i => i.id === invoiceId);
+            const area = document.getElementById('directPrintArea');
+            if (tx && area) {
+                area.innerHTML = `<div class="nota-sohad" id="directPrintNotaA6">${buildNotaMarkup(tx, { interactive: false })}</div>`;
+            }
+            document.body.classList.add('printing-modal-nota');
+            setTimeout(() => window.print(), 120);
+        }
         function hapusRiwayatNota(id) {
             const tx = salesHistory.find(i => i.id === id); if (!tx) return;
             document.getElementById('deleteConfirmText').innerHTML = `Yakin ingin menghapus pesanan <b>${escapeHtml(tx.id)}</b>?`;

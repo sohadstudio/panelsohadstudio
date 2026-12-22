@@ -2029,7 +2029,7 @@
                 </tr>`
                 : '';
 
-            const dpSection = isDP ? `
+            const dpSection = (!readOnly && isDP) ? `
                 <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
                     <div class="flex justify-between text-xs font-bold"><span>Dibayar: Rp ${Number(tx.paidAmount || 0).toLocaleString('id-ID')}</span><span class="text-red-600">Sisa: Rp ${rem.toLocaleString('id-ID')}</span></div>
                     <div class="flex gap-2">
@@ -2067,12 +2067,6 @@
                     <div class="text-sm"><span class="font-bold text-[#010101]">Sumber:</span> <span class="text-gray-800">${escapeHtml(tx.source || 'Kasir Toko')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Pengambilan:</span> <span class="text-gray-800">${escapeHtml(tx.deliveryMethod || 'Ambil Ditempat')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Total Berat:</span> <span class="num-geist text-gray-800">${escapeHtml(weightLabel)}</span></div>
-                    <div class="pt-2 flex items-center justify-between gap-3 border-t border-gray-100">
-                        <label for="modalOrderStageSelect" class="font-bold text-[#010101] text-sm shrink-0">Progres Pesanan:</label>
-                        <select id="modalOrderStageSelect" onchange="updateOrderStage('${escapeHtml(tx.id)}', this.value)" class="flex-1 max-w-[210px] bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm font-bold text-[#010101] focus:outline-none focus:ring-2 focus:ring-brand">
-                            ${ORDER_STAGES.map(st => `<option value="${escapeHtml(st)}" ${st === stage ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
-                        </select>
-                    </div>
                 </div>
 
                 ${readOnly ? '' : `
@@ -2124,6 +2118,7 @@
                     </div>
                 </div>
 
+                ${readOnly ? '' : `
                 <div class="grid grid-cols-3 gap-2">
                     <button type="button" onclick="printNotaLangsung('${escapeHtml(tx.id)}')" class="bg-[#010101] hover:bg-gray-800 text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs">
                         <i class="fa-solid fa-print"></i>
@@ -2142,7 +2137,7 @@
                 <button type="button" onclick="hapusRiwayatNota('${escapeHtml(tx.id)}')" class="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-trash"></i>
                     <span>Hapus Pesanan</span>
-                </button>
+                </button>`}
             `;
             modal.classList.remove('hidden');
             modal.classList.add('flex');

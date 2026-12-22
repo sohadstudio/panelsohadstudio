@@ -3,12 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lacak Pesanan — Sohad Studio</title>
+    <title>Lacak Pesanan Sohad Studio</title>
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/sohadstudio/aset/main/Favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html-to-image untuk ekspor PNG identik -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" crossorigin="anonymous"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -19,12 +24,12 @@
                     },
                     colors: {
                         brand: '#010101',
+                        sohad: '#010101',
                     }
                 }
             }
         }
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         html, body {
             font-family: 'Geist', sans-serif;
@@ -33,40 +38,38 @@
             margin: 0;
             padding: 0;
         }
-        .font-mono { font-family: 'Geist Mono', monospace; }
+        .font-mono, .font-mono-order { font-family: 'Geist Mono', monospace; }
         .num-geist { font-family: 'Geist', sans-serif; font-variant-numeric: tabular-nums; }
 
-        .nota-sohad {
-            font-family: 'Geist', sans-serif;
+        /* Container Nota tetap presisi untuk preview & ekspor PNG */
+        #notaCanvas {
+            width: 520px;
+            background-color: #ffffff;
             color: #010101;
-            background: #fff;
-            width: 105mm;
-            min-height: 148mm;
-            padding: 7mm 6mm 6mm;
+            padding: 28px 26px 24px 26px;
             box-sizing: border-box;
-            margin: 0 auto;
-            position: relative;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
         }
-        .table-sohad {
+        .nota-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 4px;
-            font-size: 8.5pt;
         }
-        .table-sohad th {
+        .nota-table th {
             background-color: #bebebe;
-            border: 1px solid #010101;
-            padding: 3.5px 3px;
-            text-align: center;
+            border: 1.5px solid #010101;
+            padding: 8px 6px;
+            font-size: 13px;
             font-weight: 800;
+            text-align: center;
             text-transform: uppercase;
+            letter-spacing: 0.02em;
         }
-        .table-sohad td {
-            border: 1px solid #010101;
-            padding: 3px 4.5px;
-            height: 19px;
+        .nota-table td {
+            border: 1.5px solid #010101;
+            padding: 7px 8px;
+            font-size: 13.5px;
             font-weight: 700;
+            height: 31px;
+            vertical-align: middle;
         }
     </style>
 </head>
@@ -149,7 +152,7 @@
             <p id="emptyStateText" class="text-sm font-bold text-gray-700">Masukkan Nomor Pesanan lalu tekan Lacak untuk melihat progres.</p>
         </section>
 
-        <!-- Hasil Pelacakan + Preview Nota A6 -->
+        <!-- Hasil Pelacakan + Preview Nota -->
         <section id="resultSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-2">
 
             <!-- Kolom Kiri -->
@@ -200,7 +203,7 @@
                 </div>
             </div>
 
-            <!-- Kolom Kanan: Preview Nota A6 -->
+            <!-- Kolom Kanan: Preview Nota (diambil dari Generator Nota Sohad Studio) -->
             <div class="lg:col-span-5 flex flex-col items-center">
                 <div class="bg-slate-200 rounded-2xl border border-gray-300 w-full overflow-hidden shadow-lg flex flex-col">
                     <div class="bg-[#010101] text-white px-4 py-2.5 flex items-center justify-between gap-2 text-sm font-semibold">
@@ -211,58 +214,112 @@
                         <button
                             type="button"
                             id="btnDownloadNota"
-                            onclick="downloadNotaImage()"
+                            onclick="downloadNotaPNG()"
                             class="bg-white hover:bg-gray-100 disabled:bg-gray-300 text-[#010101] font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0"
                         >
                             <i id="btnDownloadNotaIcon" class="fa-solid fa-download"></i>
-                            <span id="btnDownloadNotaText">Unduh Nota</span>
+                            <span id="btnDownloadNotaText">Unduh Nota (PNG)</span>
                         </button>
                     </div>
 
-                    <div class="p-4 sm:p-5 overflow-x-auto flex justify-center items-center">
-                        <div class="nota-sohad" id="notaA6" style="padding-top: 7mm;">
-                            <div class="flex justify-between items-start pb-1">
-                                <div class="w-7/12 flex flex-col items-start justify-center pr-2">
-                                    <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png" alt="Logo Nota Sohad Studio" style="height: 37px !important; width: auto !important; max-width: 100% !important;" class="block object-contain object-left">
-                                </div>
-                                <div style="margin-top: -5px !important;" class="w-5/12 text-[7.5pt] font-normal space-y-1">
-                                    <div class="flex items-end leading-none"><span class="w-12">a.n.</span><span class="mr-1">:</span><span id="notaName" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block font-extrabold truncate"></span></div>
-                                    <div class="flex items-end leading-none"><span class="w-12">No. WA</span><span class="mr-1">:</span><span id="notaPhone" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate"></span></div>
-                                    <div class="flex items-end leading-none"><span class="w-12">Tanggal</span><span class="mr-1">:</span><span id="notaDate" class="border-b border-dotted border-[#010101] flex-1 h-[12px] block num-geist truncate"></span></div>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between border-t border-b border-[#010101] py-0.5 px-1.5 mt-1 text-[8pt] font-extrabold bg-gray-100">
-                                <span>NO. PESANAN</span><span id="notaCode" class="font-mono tracking-wider font-extrabold">-</span>
-                            </div>
-                            <table class="table-sohad">
-                                <thead>
-                                    <tr>
-                                        <th style="width:10%;">QTY</th>
-                                        <th style="width:50%;">KETERANGAN</th>
-                                        <th style="width:20%;">HARGA</th>
-                                        <th style="width:20%;">JUMLAH</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="notaBody"></tbody>
-                            </table>
-                            <div class="mt-1.5 space-y-1">
-                                <div class="flex justify-between items-center">
-                                    <div id="notaPayBadge" class="border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100">STATUS: LUNAS</div>
-                                    <div class="flex items-center">
-                                        <span class="font-extrabold text-[9pt] mr-2">TOTAL</span>
-                                        <div id="notaTotal" class="border border-[#010101] rounded px-2 py-0.5 text-[9.5pt] num-geist font-extrabold min-w-[90px] text-right bg-gray-50">0</div>
+                    <div class="p-4 sm:p-5 overflow-hidden flex justify-center items-start">
+                        <div id="notaScaleWrapper" class="relative mx-auto overflow-hidden">
+                            <div id="notaCanvas" class="shadow-lg shrink-0 origin-top-left">
+                                <!-- HEADER: LOGO & INFO PELANGGAN -->
+                                <div class="flex items-center justify-between gap-4 pb-3">
+                                    <div class="w-[54%] flex items-center">
+                                        <img src="https://raw.githubusercontent.com/sohadstudio/aset/main/Logo%20Secondary%20Horizontal%20Transparan.png"
+                                             alt="Sohad Studio"
+                                             crossorigin="anonymous"
+                                             class="h-[52px] w-auto object-contain object-left block"
+                                             onerror="this.style.display='none'">
+                                    </div>
+                                    <div class="w-[46%] text-[12.5px] leading-snug space-y-1">
+                                        <div class="flex items-end">
+                                            <span class="w-[54px] shrink-0 font-normal">a.n.</span>
+                                            <span class="mr-1.5 font-normal">:</span>
+                                            <span id="viewName" class="border-b border-dotted border-[#010101] flex-1 min-h-[16px] font-bold truncate"></span>
+                                        </div>
+                                        <div class="flex items-end">
+                                            <span class="w-[54px] shrink-0 font-normal">No. WA</span>
+                                            <span class="mr-1.5 font-normal">:</span>
+                                            <span id="viewWA" class="border-b border-dotted border-[#010101] flex-1 min-h-[16px] font-normal truncate"></span>
+                                        </div>
+                                        <div class="flex items-end">
+                                            <span class="w-[54px] shrink-0 font-normal">Tanggal</span>
+                                            <span class="mr-1.5 font-normal">:</span>
+                                            <span id="viewDate" class="border-b border-dotted border-[#010101] flex-1 min-h-[16px] font-normal truncate"></span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div id="notaDpBox" class="hidden border border-[#010101] rounded px-2 py-1 bg-gray-50 text-[7.5pt] font-extrabold space-y-0.5">
-                                    <div class="flex justify-between"><span>DP / DIBAYAR</span><span id="notaPaid" class="num-geist">0</span></div>
-                                    <div class="flex justify-between border-t border-dotted border-[#010101] pt-0.5"><span>SISA / KURANG</span><span id="notaRemaining" class="num-geist">0</span></div>
+
+                                <!-- BARIS NO. PESANAN -->
+                                <div class="flex items-center justify-between border-t-[1.5px] border-b-[1.5px] border-[#010101] bg-[#f1f2f4] px-2 py-1.5 text-[13.5px] font-extrabold mb-2">
+                                    <span>NO. PESANAN</span>
+                                    <span id="viewOrderNo" class="font-mono-order tracking-wide">-</span>
                                 </div>
-                            </div>
-                            <div class="mt-2 space-y-1.5">
-                                <div class="bg-[#010101] text-white text-center py-0.5 text-[7.35pt] font-extrabold tracking-wider uppercase rounded-sm">Pesanan yang sudah disetujui tidak dapat dikembalikan</div>
-                                <div class="border border-[#010101] rounded-md py-0.5 px-2 flex items-center justify-between text-[7.5pt] font-extrabold">
+
+                                <!-- TABEL ITEM -->
+                                <table class="nota-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 11%;">QTY</th>
+                                            <th style="width: 49%;">KETERANGAN</th>
+                                            <th style="width: 20%;">HARGA</th>
+                                            <th style="width: 20%;">JUMLAH</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="viewTableBody"></tbody>
+                                </table>
+
+                                <!-- STATUS & TOTAL -->
+                                <div class="mt-3.5 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <div id="viewStatus" class="border-[1.5px] border-[#010101] rounded-md px-3 py-1.5 text-[13px] font-extrabold bg-[#f1f2f4] uppercase tracking-wide">
+                                            STATUS: LUNAS
+                                        </div>
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="text-[14.5px] font-extrabold">TOTAL</span>
+                                            <div id="viewTotal" class="border-[1.5px] border-[#010101] rounded-md px-3 py-1 text-[15px] font-extrabold min-w-[115px] text-right bg-[#f9fafb]">
+                                                0
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Box DP / Sisa (muncul otomatis jika status DP) -->
+                                    <div id="viewDpBox" class="hidden border-[1.5px] border-[#010101] rounded-md px-3 py-1.5 bg-[#f9fafb] text-[12.5px] font-extrabold space-y-0.5">
+                                        <div class="flex justify-between"><span>DP / DIBAYAR</span><span id="viewPaid" class="num-geist">Rp 0</span></div>
+                                        <div class="flex justify-between border-t border-dotted border-[#010101] pt-0.5"><span>SISA / KURANG</span><span id="viewRemaining" class="num-geist">Rp 0</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- BANNER KEBIJAKAN -->
+                                <div class="mt-3 bg-[#010101] text-white text-center font-extrabold text-[12.5px] tracking-normal py-1.5 px-3 rounded-[4px] uppercase whitespace-nowrap">
+                                    PESANAN YANG SUDAH DISETUJUI TIDAK DAPAT DIKEMBALIKAN
+                                </div>
+
+                                <!-- LAYANAN ONLINE -->
+                                <div class="mt-2.5 border-[1.5px] border-[#010101] rounded-lg px-3 py-1.5 flex items-center justify-between text-[13px] font-extrabold">
                                     <span>LAYANAN ONLINE 24 JAM VIA WA</span>
-                                    <span class="num-geist text-[9pt]">0851 1131 1421</span>
+                                    <span class="flex items-center gap-1.5 text-[14.5px]">
+                                        <i class="fa-brands fa-whatsapp text-[17px]"></i>
+                                        <span>0851 1131 1421</span>
+                                    </span>
+                                </div>
+
+                                <!-- FOOTER KONTAK -->
+                                <div class="mt-2.5 px-1 flex items-center justify-between text-[12px] font-bold">
+                                    <span class="flex items-center gap-1.5">
+                                        <i class="fa-regular fa-envelope text-[13.5px]"></i>
+                                        <span>sohadstudio@gmail.com</span>
+                                    </span>
+                                    <span class="flex items-center gap-1.5">
+                                        <i class="fa-brands fa-instagram text-[13.5px]"></i>
+                                        <span>sohadstudio.id</span>
+                                    </span>
+                                    <span class="flex items-center gap-1.5">
+                                        <i class="fa-brands fa-tiktok text-[13px]"></i>
+                                        <span>sohadstudio.id</span>
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -324,8 +381,12 @@
             }
         }
 
+        function formatRupiah(num) {
+            return Number(num || 0).toLocaleString('id-ID');
+        }
+
         function formatRp(num) {
-            return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+            return 'Rp ' + formatRupiah(num);
         }
 
         function formatLogDate(raw) {
@@ -341,6 +402,7 @@
         function formatLogText(rawText) {
             return String(rawText || '').replace(/TMP-[A-Za-z0-9_-]+/gi, 'Belum ada');
         }
+
         function getExpeditionTrackingInfo(deliveryMethod, trackingNumber) {
             const method = String(deliveryMethod || '').trim().toLowerCase();
             const resi = String(trackingNumber || '').trim();
@@ -413,15 +475,6 @@
             document.body.removeChild(ta);
         }
 
-        function escapeXml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&apos;');
-        }
-
         function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -431,104 +484,73 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function buildNotaSvgString(order) {
-            const code = getDisplayCode(order);
-            const isCOD = isCodOrder(order);
-            const isDP = isDpOrder(order);
-            const items = Array.isArray(order.items) ? order.items : [];
-            const minRows = isDP ? 9 : 11;
-            const rowCount = Math.max(items.length, minRows);
-            const rowH = 19;
+        /* Menyesuaikan skala preview nota agar pas & tidak terlalu besar di semua layar */
+        function fitNotaPreview() {
+            const wrapper = document.getElementById('notaScaleWrapper');
+            const canvas = document.getElementById('notaCanvas');
+            if (!wrapper || !canvas || !wrapper.parentElement) return;
 
-            const W = 397;
-            const padX = 22.68;
-            const padTop = 26.46;
-            const tblW = W - padX * 2;
-            const tableTop = 102;
-            const tableH = 22 + (rowCount * rowH);
-            const summaryTop = tableTop + tableH + 6;
-            const dpBoxH = isDP ? 36 : 0;
-            const footerTop = summaryTop + 26 + (isDP ? dpBoxH + 5 : 0) + 8;
-            const H = Math.max(559, footerTop + 65);
+            const parentStyle = window.getComputedStyle(wrapper.parentElement);
+            const padX = parseFloat(parentStyle.paddingLeft) + parseFloat(parentStyle.paddingRight);
+            const availableW = Math.max(240, wrapper.parentElement.clientWidth - padX);
+            const naturalW = 520;
+            const naturalH = canvas.offsetHeight || 620;
 
-            const total = Number(order.total) || 0;
-            const paid = Number(order.paidAmount ?? total) || 0;
-            const rem = isCOD ? 0 : (Number(order.remainingAmount ?? Math.max(0, total - paid)) || 0);
+            // Batasi skala maksimal 0.78 (~405px) agar preview tetap ringkas & rapi
+            const scale = Math.min(0.78, availableW / naturalW);
 
-            const qtyW = tblW * 0.10;
-            const descW = tblW * 0.50;
-            const priceW = tblW * 0.20;
-            const col1X = padX + qtyW;
-            const col3X = col1X + descW + priceW;
-
-            let rowsSvg = '';
-            for (let i = 0; i < rowCount; i++) {
-                const y = tableTop + 22 + (i * rowH);
-                const it = items[i];
-                const qtyVal = it ? (Number(it.qty) || 0) : '';
-                const nameVal = it ? (it.name || '-') : '';
-                const priceVal = it && (Number(it.price) || 0) > 0 ? Number(it.price).toLocaleString('id-ID') : '';
-                const subVal = it && ((Number(it.qty) || 0) * (Number(it.price) || 0)) > 0
-                    ? ((Number(it.qty) || 0) * (Number(it.price) || 0)).toLocaleString('id-ID')
-                    : '';
-
-                rowsSvg += `
-                    <line x1="${padX}" y1="${y + rowH}" x2="${W - padX}" y2="${y + rowH}" stroke="#010101" stroke-width="1"/>
-                    ${qtyVal !== '' ? `<text x="${padX + qtyW / 2}" y="${y + 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#010101">${escapeXml(qtyVal)}</text>` : ''}
-                    ${nameVal ? `<text x="${col1X + 6}" y="${y + 13}" text-anchor="start" font-size="10.5" font-weight="700" fill="#010101">${escapeXml(nameVal)}</text>` : ''}
-                    ${priceVal ? `<text x="${col3X - 5}" y="${y + 13}" text-anchor="end" font-size="10.5" font-weight="700" fill="#010101">${escapeXml(priceVal)}</text>` : ''}
-                    ${subVal ? `<text x="${W - padX - 5}" y="${y + 13}" text-anchor="end" font-size="10.5" font-weight="700" fill="#010101">${escapeXml(subVal)}</text>` : ''}
-                `;
-            }
-
-            const statusLabel = isDP ? 'BELUM LUNAS (DP)' : (isCOD ? 'STATUS: COD' : 'STATUS: LUNAS');
-            const badgeFill = (isDP || isCOD) ? '#010101' : '#f3f4f6';
-            const badgeText = (isDP || isCOD) ? '#ffffff' : '#010101';
-
-            const dpBoxSvg = isDP
-                ? `<g>
-                     <rect x="${padX}" y="${summaryTop + 26}" width="${tblW}" height="${dpBoxH}" rx="4" fill="#f9fafb" stroke="#010101" stroke-width="1"/>
-                     <text x="${padX + 8}" y="${summaryTop + 39.5}" font-size="9.5" font-weight="800" fill="#010101">DP / DIBAYAR</text>
-                     <text x="${W - padX - 8}" y="${summaryTop + 39.5}" text-anchor="end" font-size="9.5" font-weight="800" fill="#010101">${escapeXml(formatRp(paid))}</text>
-                     <text x="${padX + 8}" y="${summaryTop + 56.5}" font-size="9.5" font-weight="800" fill="#010101">SISA / KURANG</text>
-                     <text x="${W - padX - 8}" y="${summaryTop + 56.5}" text-anchor="end" font-size="9.5" font-weight="800" fill="#010101">${escapeXml(formatRp(rem))}</text>
-                   </g>`
-                : '';
-
-            return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
-  <text x="${padX}" y="${padTop + 22}" font-size="18" font-weight="800" fill="#010101">Sohad Studio</text>
-  <text x="${W - padX}" y="${padTop + 22}" text-anchor="end" font-size="10" font-weight="800" fill="#010101">${escapeXml(code)}</text>
-  <rect x="${padX}" y="${tableTop}" width="${tblW}" height="${tableH}" fill="#ffffff" stroke="#010101" stroke-width="1"/>
-  ${rowsSvg}
-  <rect x="${padX}" y="${summaryTop}" width="126" height="21" rx="3" fill="${badgeFill}" stroke="#010101" stroke-width="1"/>
-  <text x="${padX + 63}" y="${summaryTop + 14}" text-anchor="middle" font-size="9.2" font-weight="800" fill="${badgeText}">${escapeXml(statusLabel)}</text>
-  <text x="${W - padX - 6}" y="${summaryTop + 14.5}" text-anchor="end" font-size="11.5" font-weight="800" fill="#010101">TOTAL ${escapeXml(total.toLocaleString('id-ID'))}</text>
-  ${dpBoxSvg}
-  <rect x="${padX}" y="${footerTop}" width="${tblW}" height="22" rx="5" fill="#010101"/>
-  <text x="${W / 2}" y="${footerTop + 14.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">LAYANAN ONLINE 24 JAM VIA WA: 0851 1131 1421</text>
-</svg>`;
+            canvas.style.transform = `scale(${scale})`;
+            wrapper.style.width = `${Math.round(naturalW * scale)}px`;
+            wrapper.style.height = `${Math.round(naturalH * scale)}px`;
         }
 
-        function downloadNotaImage() {
+        /* Unduh Nota PNG Resolusi Tinggi menggunakan html-to-image (identik dengan Generator Nota) */
+        async function downloadNotaPNG() {
             if (!activeOrder) {
                 showToast('Muat pesanan terlebih dahulu.');
                 return;
             }
-            const code = getDisplayCode(activeOrder);
-            const safeCode = code.replace(/[^a-zA-Z0-9-_]/g, '_');
-            const svgString = buildNotaSvgString(activeOrder);
-            const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.download = `Nota-${safeCode}.svg`;
-            link.href = url;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast(`Nota ${code} berhasil diunduh!`);
+            const btn = document.getElementById('btnDownloadNota');
+            const icon = document.getElementById('btnDownloadNotaIcon');
+            const text = document.getElementById('btnDownloadNotaText');
+            const node = document.getElementById('notaCanvas');
+            const orderNo = (getDisplayCode(activeOrder) || 'NOTA').replace(/[^a-zA-Z0-9_-]/g, '');
+
+            btn.disabled = true;
+            if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
+            if (text) text.textContent = 'Menyiapkan PNG...';
+
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                const dataUrl = await htmlToImage.toPng(node, {
+                    quality: 1,
+                    pixelRatio: 3,
+                    width: 520,
+                    backgroundColor: '#ffffff',
+                    cacheBust: true,
+                    style: {
+                        margin: '0',
+                        boxShadow: 'none',
+                        transform: 'none'
+                    }
+                });
+                const link = document.createElement('a');
+                link.download = `Nota-${orderNo}.png`;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast(`Nota ${orderNo} berhasil diunduh!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal mengunduh PNG. Silakan coba lagi.');
+            } finally {
+                btn.disabled = false;
+                if (icon) icon.className = 'fa-solid fa-download';
+                if (text) text.textContent = 'Unduh Nota (PNG)';
+            }
         }
 
         async function handleSearchOrder(rawQuery) {
@@ -680,53 +702,67 @@
                 `;
             }).join('');
 
-            document.getElementById('notaName').textContent = order.customerName || '';
-            document.getElementById('notaPhone').textContent = order.customerPhone && order.customerPhone !== '-' ? order.customerPhone : '';
-            document.getElementById('notaDate').textContent = order.dateStr || '';
-            document.getElementById('notaCode').textContent = code;
+            /* Render Data ke Nota (#notaCanvas) */
+            document.getElementById('viewOrderNo').textContent = code;
+            document.getElementById('viewName').textContent = order.customerName || '';
+            document.getElementById('viewWA').textContent = order.customerPhone && order.customerPhone !== '-' ? order.customerPhone : '';
+            document.getElementById('viewDate').textContent = order.dateStr || '';
 
-            const tbody = document.getElementById('notaBody');
+            const tbody = document.getElementById('viewTableBody');
             const items = Array.isArray(order.items) ? order.items : [];
-            const rows = items.map(it => {
-                const qty = Number(it.qty) || 0;
-                const price = Number(it.price) || 0;
-                const sub = qty * price;
-                return `<tr>
-                    <td class="text-center num-geist">${qty}</td>
-                    <td>${it.name || '-'}</td>
-                    <td class="text-right num-geist">${price > 0 ? price.toLocaleString('id-ID') : ''}</td>
-                    <td class="text-right num-geist">${sub > 0 ? sub.toLocaleString('id-ID') : ''}</td>
-                </tr>`;
-            });
-            const minRows = isDP ? 9 : 11;
-            while (rows.length < minRows) {
-                rows.push('<tr><td></td><td></td><td></td><td></td></tr>');
-            }
-            tbody.innerHTML = rows.join('');
+            const MIN_ROWS = isDP ? 9 : 11;
+            let grandTotal = 0;
+            let rowsHtml = '';
 
-            const total = Number(order.total) || 0;
+            items.forEach(item => {
+                const qty = Number(item.qty) || 0;
+                const price = Number(item.price) || 0;
+                const jumlah = qty * price;
+                grandTotal += jumlah;
+                rowsHtml += `
+                    <tr>
+                        <td style="text-align:center;">${qty > 0 ? qty : ''}</td>
+                        <td style="text-align:left;">${escapeHtml(item.name || '-')}</td>
+                        <td style="text-align:right;">${price > 0 ? formatRupiah(price) : ''}</td>
+                        <td style="text-align:right;">${jumlah > 0 ? formatRupiah(jumlah) : ''}</td>
+                    </tr>
+                `;
+            });
+
+            const emptyCount = Math.max(0, MIN_ROWS - items.length);
+            for (let i = 0; i < emptyCount; i++) {
+                rowsHtml += `<tr><td></td><td></td><td></td><td></td></tr>`;
+            }
+            tbody.innerHTML = rowsHtml;
+
+            const total = Number(order.total ?? grandTotal) || 0;
             const paid = Number(order.paidAmount ?? total) || 0;
             const rem = isCOD ? 0 : (Number(order.remainingAmount ?? Math.max(0, total - paid)) || 0);
 
-            document.getElementById('notaTotal').textContent = total.toLocaleString('id-ID');
-            const notaPayBadge = document.getElementById('notaPayBadge');
-            const notaDpBox = document.getElementById('notaDpBox');
+            document.getElementById('viewTotal').textContent = formatRupiah(total);
+
+            const viewStatus = document.getElementById('viewStatus');
+            const viewDpBox = document.getElementById('viewDpBox');
             if (isDP) {
-                notaPayBadge.textContent = 'BELUM LUNAS (DP)';
-                notaPayBadge.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
-                notaDpBox.classList.remove('hidden');
-                document.getElementById('notaPaid').textContent = formatRp(paid);
-                document.getElementById('notaRemaining').textContent = formatRp(rem);
+                viewStatus.textContent = 'STATUS: DP';
+                viewStatus.className = 'border-[1.5px] border-[#010101] rounded-md px-3 py-1.5 text-[13px] font-extrabold bg-[#010101] text-white uppercase tracking-wide';
+                viewDpBox.classList.remove('hidden');
+                document.getElementById('viewPaid').textContent = formatRp(paid);
+                document.getElementById('viewRemaining').textContent = formatRp(rem);
             } else if (isCOD) {
-                notaPayBadge.textContent = 'STATUS: COD';
-                notaPayBadge.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-[#010101] text-white';
-                notaDpBox.classList.add('hidden');
+                viewStatus.textContent = 'STATUS: COD';
+                viewStatus.className = 'border-[1.5px] border-[#010101] rounded-md px-3 py-1.5 text-[13px] font-extrabold bg-[#010101] text-white uppercase tracking-wide';
+                viewDpBox.classList.add('hidden');
             } else {
-                notaPayBadge.textContent = 'STATUS: LUNAS';
-                notaPayBadge.className = 'border border-[#010101] rounded px-2 py-0.5 text-[7.5pt] font-extrabold uppercase tracking-wide bg-gray-100 text-[#010101]';
-                notaDpBox.classList.add('hidden');
+                viewStatus.textContent = 'STATUS: LUNAS';
+                viewStatus.className = 'border-[1.5px] border-[#010101] rounded-md px-3 py-1.5 text-[13px] font-extrabold bg-[#f1f2f4] text-[#010101] uppercase tracking-wide';
+                viewDpBox.classList.add('hidden');
             }
+
+            requestAnimationFrame(fitNotaPreview);
         }
+
+        window.addEventListener('resize', fitNotaPreview);
 
         window.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);

@@ -1884,24 +1884,101 @@
             selectedRiwayatId = id;
             const tx = salesHistory.find(item => item.id === id); if (!tx) return;
             const displayNo = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
+            const hasResi = isExpeditionDelivery(tx.deliveryMethod);
+            const resiText = (tx.trackingNumber || '').trim();
+
+            let totalWeightGr = 0;
+            (tx.items || []).forEach(item => {
+                const matchedProd = products.find(p => (item.sku && String(p.sku).toUpperCase() === String(item.sku).toUpperCase()) || (p.name && item.name && p.name.toUpperCase() === item.name.toUpperCase()));
+                const w = Number(item.weight ?? matchedProd?.weight ?? 0) || 0;
+                totalWeightGr += w * (Number(item.qty) || 0);
+            });
+            const weightDisplay = totalWeightGr >= 1000
+                ? `${totalWeightGr.toLocaleString('id-ID')} gr (${(totalWeightGr / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} kg)`
+                : `${totalWeightGr.toLocaleString('id-ID')} gr`;
+
+            const remAmount = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - (tx.paidAmount || 0)) : 0)) || 0;
+            const isBelumLunas = tx.paymentStatus === 'DP' && remAmount > 0 && normalizeOrderStage(tx.orderStage) !== RETURNED_ORDER_STAGE;
+
             const rowsHtml = (tx.items || []).map(item => `<tr class="border-b border-gray-200 text-sm"><td class="py-2 text-center num-geist font-bold">${item.qty}</td><td class="py-2 font-semibold">${escapeHtml(item.name)}</td><td class="py-2 text-right num-geist">${item.price.toLocaleString('id-ID')}</td><td class="py-2 text-right num-geist font-bold">${(item.qty * item.price).toLocaleString('id-ID')}</td></tr>`).join('');
             document.getElementById('riwayatModalBody').innerHTML = `
-                <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-2">
-                    <div class="flex justify-between"><b>No. Pesanan: <span class="font-mono font-normal">${escapeHtml(displayNo)}</span></b><span class="num-geist text-gray-600">${escapeHtml(tx.dateStr)}</span></div>
+                <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <b>No. Pesanan:</b>
+                            <button type="button" onclick="copyToClipboard('${escapeHtml(displayNo)}', 'No. Pesanan disalin!')" title="Klik untuk menyalin" class="font-mono font-bold text-xs border border-[#010101] rounded px-2.5 py-0.5 bg-gray-50 hover:bg-[#010101] hover:text-white transition inline-flex items-center gap-1.5">
+                                <span>${escapeHtml(displayNo)}</span>
+                                <i class="fa-regular fa-copy text-[11px]"></i>
+                            </button>
+                        </div>
+                        <span class="num-geist text-gray-600 text-xs">${escapeHtml(tx.dateStr)}</span>
+                    </div>
                     <div><b>Pelanggan:</b> ${escapeHtml(tx.customerName)}</div>
                     <div><b>No. WA:</b> <span class="num-geist">${escapeHtml(tx.customerPhone)}</span></div>
-                    ${tx.customerAddress ? `<div><b>Alamat:</b> ${escapeHtml(tx.customerAddress)}</div>` : ''}
+                    <div><b>Email:</b> ${escapeHtml(tx.customerEmail || '-')}</div>
+                    <div><b>Alamat:</b> ${escapeHtml(tx.customerAddress || '-')}</div>
+                    <div><b>Total Berat:</b> <span class="num-geist font-bold">${escapeHtml(weightDisplay)}</span></div>
                     <div><b>Sumber:</b> ${escapeHtml(tx.source || 'Kasir Toko')}</div>
                     <div><b>Pengiriman:</b> ${escapeHtml(tx.deliveryMethod || 'Ambil Ditempat')}</div>
-                    ${tx.trackingNumber ? `<div><b>No. Resi:</b> <span class="font-mono">${escapeHtml(tx.trackingNumber)}</span></div>` : ''}
+                    ${hasResi ? `
+                    <div class="flex flex-wrap items-center gap-2">
+                        <b>No. Resi:</b>
+                        ${resiText
+                            ? `<button type="button" onclick="copyToClipboard('${escapeHtml(resiText)}', 'No. Resi disalin!')" title="Klik untuk menyalin" class="font-mono font-bold text-xs border border-[#010101] rounded px-2.5 py-0.5 bg-gray-50 hover:bg-[#010101] hover:text-white transition inline-flex items-center gap-1.5"><span>${escapeHtml(resiText)}</span><i class="fa-regular fa-copy text-[11px]"></i></button>`
+                            : `<span class="font-mono text-xs text-gray-500 border border-[#010101]/40 rounded px-2 py-0.5">Belum diisi</span>`
+                        }
+                    </div>` : ''}
                     ${tx.buyerNote ? `<div><b>Catatan:</b> ${escapeHtml(tx.buyerNote)}</div>` : ''}
-                    <div class="pt-2 border-t flex items-center justify-between gap-2">
-                        <b>Progres Pesanan:</b>
-                        <select onchange="updateOrderStage('${escapeHtml(tx.id)}', this.value)" class="flex-1 max-w-[230px] bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
-                            ${ORDER_STAGES.map(st => `<option value="${escapeHtml(st)}" ${st === normalizeOrderStage(tx.orderStage) ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
-                        </select>
+                    <div class="pt-2.5 border-t space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <b>Progres Pesanan:</b>
+                            <select onchange="updateOrderStage('${escapeHtml(tx.id)}', this.value)" class="flex-1 max-w-[230px] bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                                ${ORDER_STAGES.map(st => `<option value="${escapeHtml(st)}" ${st === normalizeOrderStage(tx.orderStage) ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+                            </select>
+                        </div>
                     </div>
                 </div>
+                <div class="space-y-2">
+                    <div id="modalEditOrderResiContainer" class="hidden bg-white border border-gray-200 rounded-xl p-4 space-y-2.5">
+                        <div class="grid grid-cols-1 ${hasResi ? 'sm:grid-cols-2' : ''} gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase text-gray-600 mb-1">Ubah No. Pesanan</label>
+                                <input type="text" id="modalEditOrderNo" value="${escapeHtml(isMarketplaceSource(tx.source) ? (tx.orderId || '') : (tx.id || ''))}" placeholder="No. Pesanan..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
+                            ${hasResi ? `
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase text-gray-600 mb-1">Ubah No. Resi</label>
+                                <input type="text" id="modalEditResi" value="${escapeHtml(resiText)}" placeholder="Masukkan No. Resi..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>` : ''}
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="toggleModalEditOrderResi()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50 transition">Batal</button>
+                            <button type="button" onclick="simpanEditOrderDanResi('${escapeHtml(tx.id)}', ${readOnly ? 'true' : 'false'})" class="flex-1 bg-[#010101] hover:bg-gray-800 text-white text-xs font-bold py-2 rounded-lg transition">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleModalEditOrderResi()" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-xs">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Ubah No. Pesanan${hasResi ? ' & No. Resi' : ''}</span>
+                    </button>
+                </div>
+                ${isBelumLunas ? `
+                <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 space-y-2.5 text-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-amber-900 flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Pembayaran Belum Lunas (DP)</span>
+                        <span class="text-xs num-geist font-bold text-amber-900">Dibayar: Rp ${(Number(tx.paidAmount) || 0).toLocaleString('id-ID')}</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-white border border-amber-200 rounded-lg px-3 py-2">
+                        <span class="text-xs font-bold uppercase text-gray-600">Sisa / Kurang</span>
+                        <span class="num-geist font-extrabold text-red-600 text-base">Rp ${remAmount.toLocaleString('id-ID')}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="number" id="modalAngsurAmount" min="1" max="${remAmount}" placeholder="Nominal angsuran (Rp)" class="flex-1 bg-white border border-amber-300 rounded-lg px-3 py-2 text-sm num-geist font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="button" onclick="angsurPesanan('${escapeHtml(tx.id)}', ${readOnly ? 'true' : 'false'})" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap transition">Angsur Nominal</button>
+                        <button type="button" onclick="lunasiPesanan('${escapeHtml(tx.id)}', ${readOnly ? 'true' : 'false'})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap transition">Lunasi</button>
+                    </div>
+                </div>` : ''}
                 <div class="bg-white p-4 rounded-xl border border-gray-200">
                     <table class="w-full"><thead><tr class="text-xs uppercase text-gray-600 border-b"><th class="py-1.5">Qty</th><th class="py-1.5 text-left">Item</th><th class="py-1.5 text-right">Harga</th><th class="py-1.5 text-right">Jumlah</th></tr></thead><tbody>${rowsHtml}</tbody></table>
                     <div class="mt-3 pt-2.5 border-t flex justify-between font-extrabold text-base text-emerald-700"><span>TOTAL</span><span class="num-geist">Rp ${tx.total.toLocaleString('id-ID')}</span></div>
@@ -1909,6 +1986,76 @@
                 ${!readOnly ? `<div class="grid grid-cols-2 gap-2"><button type="button" onclick="printNotaLangsung('${escapeHtml(tx.id)}')" class="bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm">Cetak Nota</button><button type="button" onclick="copyRiwayatText('${escapeHtml(tx.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Copy Teks</button></div><button type="button" onclick="hapusRiwayatNota('${escapeHtml(tx.id)}')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm">Hapus Pesanan</button>` : ''}
             `;
             const modal = document.getElementById('riwayatModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function toggleModalEditOrderResi() {
+            const container = document.getElementById('modalEditOrderResiContainer');
+            if (!container) return;
+            container.classList.toggle('hidden');
+            if (!container.classList.contains('hidden')) {
+                document.getElementById('modalEditOrderNo')?.focus();
+            }
+        }
+        function simpanEditOrderDanResi(invoiceId, readOnly = false) {
+            const idx = salesHistory.findIndex(item => item.id === invoiceId);
+            if (idx === -1) return;
+            const tx = salesHistory[idx];
+            const newOrderNo = (document.getElementById('modalEditOrderNo')?.value || '').trim();
+            const resiEl = document.getElementById('modalEditResi');
+            if (isMarketplaceSource(tx.source)) {
+                tx.orderId = newOrderNo;
+            } else if (newOrderNo) {
+                tx.id = newOrderNo;
+            }
+            if (resiEl) {
+                tx.trackingNumber = resiEl.value.trim();
+            }
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            if (currentMainView === 'riwayat') renderRiwayatView();
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'online') renderOnlineView();
+            if (currentMainView === 'return') renderReturnView();
+            openRiwayatModal(tx.id, readOnly);
+            showToast('No. Pesanan & Resi berhasil diperbarui!');
+        }
+        function angsurPesanan(invoiceId, readOnly = false) {
+            const idx = salesHistory.findIndex(item => item.id === invoiceId);
+            if (idx === -1) return;
+            const tx = salesHistory[idx];
+            const amount = parseFloat(document.getElementById('modalAngsurAmount')?.value) || 0;
+            if (amount <= 0) { showToast('Masukkan nominal angsuran yang valid.', 'error'); return; }
+            const currentPaid = Number(tx.paidAmount) || 0;
+            const newPaid = Math.min(Number(tx.total) || 0, currentPaid + amount);
+            const newRemaining = Math.max(0, (Number(tx.total) || 0) - newPaid);
+            tx.paidAmount = newPaid;
+            tx.remainingAmount = newRemaining;
+            if (newRemaining <= 0) tx.paymentStatus = 'LUNAS';
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            if (currentMainView === 'riwayat') renderRiwayatView();
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'hutang') renderHutangView();
+            if (currentMainView === 'pelanggan') renderPelangganView();
+            if (currentMainView === 'dashboard') updateDashboardStats();
+            openRiwayatModal(tx.id, readOnly);
+            showToast(newRemaining <= 0 ? 'Pesanan telah LUNAS!' : `Angsuran Rp ${amount.toLocaleString('id-ID')} dicatat.`);
+        }
+        function lunasiPesanan(invoiceId, readOnly = false) {
+            const idx = salesHistory.findIndex(item => item.id === invoiceId);
+            if (idx === -1) return;
+            const tx = salesHistory[idx];
+            tx.paidAmount = Number(tx.total) || 0;
+            tx.remainingAmount = 0;
+            tx.paymentStatus = 'LUNAS';
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            if (currentMainView === 'riwayat') renderRiwayatView();
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'hutang') renderHutangView();
+            if (currentMainView === 'pelanggan') renderPelangganView();
+            if (currentMainView === 'dashboard') updateDashboardStats();
+            openRiwayatModal(tx.id, readOnly);
+            showToast('Pesanan berhasil dilunasi!');
         }
         function closeRiwayatModal() { const modal = document.getElementById('riwayatModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
         function copyRiwayatText(id) { const tx = salesHistory.find(i => i.id === id); if (tx) copyToClipboard(formatReceiptTextFromData(tx), 'Teks disalin!'); }

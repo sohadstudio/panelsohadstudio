@@ -1938,6 +1938,7 @@
                         </div>
                     </div>
                 </div>
+                ${!readOnly ? `
                 <div class="space-y-2">
                     <div id="modalEditOrderResiContainer" class="hidden bg-white border border-gray-200 rounded-xl p-4 space-y-2.5">
                         <div class="grid grid-cols-1 ${hasResi ? 'sm:grid-cols-2' : ''} gap-2">
@@ -1958,12 +1959,12 @@
                             </button>
                         </div>
                     </div>
-                    <button type="button" onclick="toggleModalEditOrderResi()" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-xs">
+                    <button type="button" id="btnToggleEditOrderResi" onclick="toggleModalEditOrderResi()" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-xs">
                         <i class="fa-solid fa-pen-to-square"></i>
                         <span>Ubah No. Pesanan${hasResi ? ' & No. Resi' : ''}</span>
                     </button>
-                </div>
-                ${isBelumLunas ? `
+                </div>` : ''}
+                ${(!readOnly && isBelumLunas) ? `
                 <div class="bg-amber-50 p-4 rounded-xl border border-amber-300 space-y-2.5 text-sm">
                     <div class="flex items-center justify-between">
                         <span class="font-extrabold text-amber-900 flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Pembayaran Belum Lunas (DP)</span>
@@ -1989,9 +1990,12 @@
         }
         function toggleModalEditOrderResi() {
             const container = document.getElementById('modalEditOrderResiContainer');
+            const btnToggle = document.getElementById('btnToggleEditOrderResi');
             if (!container) return;
-            container.classList.toggle('hidden');
-            if (!container.classList.contains('hidden')) {
+            const isOpening = container.classList.contains('hidden');
+            container.classList.toggle('hidden', !isOpening);
+            if (btnToggle) btnToggle.classList.toggle('hidden', isOpening);
+            if (isOpening) {
                 document.getElementById('modalEditOrderNo')?.focus();
             }
         }

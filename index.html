@@ -577,7 +577,7 @@
                         <thead class="bg-gray-50 text-gray-600 font-bold uppercase border-b border-gray-200">
                             <tr>
                                 <th class="px-4 py-3">Sumber</th><th class="px-4 py-3">No. Pesanan</th><th class="px-4 py-3">No. Resi</th>
-                                <th class="px-4 py-3">Penerima & Email</th><th class="px-4 py-3">Barang Dipesan</th><th class="px-4 py-3 text-right">Total</th>
+                                <th class="px-4 py-3">Penerima & Email</th><th class="px-4 py-3">No. WA</th><th class="px-4 py-3">Barang Dipesan</th><th class="px-4 py-3 text-right">Total</th>
                             </tr>
                         </thead>
                         <tbody id="onlineTableBody" class="divide-y divide-gray-100"></tbody>
@@ -1829,20 +1829,39 @@
 
             const tbody = document.getElementById('onlineTableBody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">Belum ada pesanan online.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">Belum ada pesanan online.</td></tr>`;
                 return;
             }
             tbody.innerHTML = filtered.map(tx => {
                 const orderDisplay = getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id);
+                const resiDisplay = (tx.trackingNumber || '').trim();
+                const rawPhone = (tx.customerPhone || '').trim();
+                const waDigits = rawPhone.replace(/[^0-9]/g, '');
+                const waFormatted = waDigits.startsWith('0') ? '62' + waDigits.slice(1) : (waDigits.startsWith('62') ? waDigits : (waDigits ? '62' + waDigits : ''));
+                const waText = encodeURIComponent('Hallo kak, Saya dari Sohad Studio');
+                const waHtml = waFormatted
+                    ? `<a href="https://wa.me/${waFormatted}?text=${waText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 num-geist text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-md transition"><i class="fa-brands fa-whatsapp"></i>${escapeHtml(rawPhone)}</a>`
+                    : `<span class="text-gray-400">-</span>`;
                 const itemsHtml = (tx.items || []).length > 0
                     ? tx.items.map(i => `<div class="text-xs text-gray-800 leading-snug"><span class="num-geist font-bold">${i.qty}x</span> ${escapeHtml(i.name)}</div>`).join('')
                     : '<span class="text-xs text-gray-400">-</span>';
                 return `
                 <tr class="hover:bg-gray-50">
                     <td class="px-4 py-3"><span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(tx.source)}</span></td>
-                    <td class="px-4 py-3 font-mono font-extrabold text-[#010101]">${escapeHtml(orderDisplay)}</td>
-                    <td class="px-4 py-3 font-mono text-gray-700">${escapeHtml(tx.trackingNumber || '-')}</td>
+                    <td class="px-4 py-3">
+                        <button type="button" onclick="copyToClipboard('${escapeHtml(orderDisplay)}', 'Nomor pesanan disalin!')" title="Klik untuk menyalin nomor pesanan" class="font-mono font-normal bg-gray-100 hover:bg-gray-200 active:scale-[0.98] border border-gray-300 text-[#010101] px-2.5 py-0.5 rounded-md transition cursor-pointer">
+                            ${escapeHtml(orderDisplay)}
+                        </button>
+                    </td>
+                    <td class="px-4 py-3">
+                        ${resiDisplay ? `
+                        <button type="button" onclick="copyToClipboard('${escapeHtml(resiDisplay)}', 'Nomor resi disalin!')" title="Klik untuk menyalin nomor resi" class="font-mono font-normal bg-gray-100 hover:bg-gray-200 active:scale-[0.98] border border-gray-300 text-[#010101] px-2.5 py-0.5 rounded-md transition cursor-pointer">
+                            ${escapeHtml(resiDisplay)}
+                        </button>
+                        ` : `<span class="font-mono text-gray-400">-</span>`}
+                    </td>
                     <td class="px-4 py-3"><div class="font-bold text-[#010101]">${escapeHtml(tx.customerName)}</div>${tx.customerEmail ? `<div class="text-xs text-gray-500">${escapeHtml(tx.customerEmail)}</div>` : ''}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${waHtml}</td>
                     <td class="px-4 py-3">${itemsHtml}</td>
                     <td class="px-4 py-3 text-right num-geist font-extrabold text-emerald-700">Rp ${tx.total.toLocaleString('id-ID')}</td>
                 </tr>
@@ -1933,6 +1952,17 @@
                 </tr>
             `;
             }).join('');
+            const editableItemsHtml = (tx.items || []).map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs">
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-[#010101] truncate">${escapeHtml(item.name)}</div>
+                        <div class="text-gray-600 num-geist">${item.qty}x @ Rp ${Number(item.price || 0).toLocaleString('id-ID')} = <span class="font-bold text-[#010101]">Rp ${((Number(item.qty) || 0) * (Number(item.price) || 0)).toLocaleString('id-ID')}</span></div>
+                    </div>
+                    <button type="button" onclick="hapusItemDariModal('${escapeHtml(tx.id)}', ${idx})" title="Hapus item ini" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold px-2.5 py-1.5 rounded-lg shrink-0 transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
             const totalWeightLabel = totalWeightGr >= 1000
                 ? `${totalWeightGr.toLocaleString('id-ID')} gr (${(totalWeightGr / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} kg)`
                 : `${totalWeightGr.toLocaleString('id-ID')} gr`;
@@ -1991,32 +2021,45 @@
                 </div>
                 <div id="addOrderItemBtnWrap">
                     <button type="button" onclick="toggleAddOrderItemForm(true)" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-plus"></i> Tambah Pesanan
+                        <i class="fa-solid fa-pen-to-square"></i> Ubah Pesanan
                     </button>
                 </div>
-                <div id="addOrderItemFormWrap" class="hidden bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5 text-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase text-gray-600">Tambah Item ke Nota</span>
-                        <button type="button" onclick="toggleAddOrderItemForm(false)" class="text-xs font-bold text-gray-500 hover:text-[#010101]">Tutup</button>
+                <div id="addOrderItemFormWrap" class="hidden bg-white p-3.5 rounded-xl border border-gray-200 space-y-3 text-sm">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <span class="text-xs font-bold uppercase text-[#010101]">Kelola / Ubah Pesanan</span>
                     </div>
-                    <select id="modalAddProductSelect" onchange="handleModalProductSelect()" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
-                        <option value="__CUSTOM__">-- Item Custom / Ketik Manual --</option>
-                        ${products.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku || p.id)} - ${escapeHtml(p.name)} (Rp ${Number(p.price || 0).toLocaleString('id-ID')})</option>`).join('')}
-                    </select>
-                    <input type="text" id="modalAddItemName" placeholder="Nama item / layanan..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase text-gray-500 mb-0.5">Qty</label>
-                            <input type="number" id="modalAddItemQty" min="1" value="1" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-sm num-geist font-bold focus:outline-none focus:ring-2 focus:ring-brand">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase text-gray-500 mb-0.5">Harga Satuan (Rp)</label>
-                            <input type="number" id="modalAddItemPrice" min="0" value="0" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-sm num-geist font-bold focus:outline-none focus:ring-2 focus:ring-brand">
+                    <div class="space-y-1.5">
+                        <div class="text-[11px] font-bold uppercase text-gray-500">Daftar Item Saat Ini (klik ikon sampah untuk hapus)</div>
+                        <div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+                            ${editableItemsHtml || `<div class="text-xs text-gray-400 text-center py-2">Belum ada item dalam pesanan.</div>`}
                         </div>
                     </div>
-                    <div class="flex gap-2 pt-1">
-                        <button type="button" onclick="saveNewItemFromModal('${escapeHtml(tx.id)}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-sm">Tambahkan</button>
-                        <button type="button" onclick="toggleAddOrderItemForm(false)" class="px-4 bg-gray-200 hover:bg-gray-300 text-[#010101] font-bold py-2 rounded-lg text-sm">Batal</button>
+                    <div class="border-t border-gray-200 pt-2.5 space-y-2">
+                        <div class="text-[11px] font-bold uppercase text-gray-500">Tambah Item Baru</div>
+                        <select id="modalAddProductSelect" onchange="handleModalProductSelect()" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            <option value="__CUSTOM__">-- Item Custom / Ketik Manual --</option>
+                            ${products.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku || p.id)} - ${escapeHtml(p.name)} (Rp ${Number(p.price || 0).toLocaleString('id-ID')})</option>`).join('')}
+                        </select>
+                        <input type="text" id="modalAddItemName" placeholder="Nama item / layanan..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase text-gray-500 mb-0.5">Qty</label>
+                                <input type="number" id="modalAddItemQty" min="1" value="1" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-sm num-geist font-bold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase text-gray-500 mb-0.5">Harga Satuan (Rp)</label>
+                                <input type="number" id="modalAddItemPrice" min="0" value="0" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 text-sm num-geist font-bold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="saveNewItemFromModal('${escapeHtml(tx.id)}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-sm">Tambahkan</button>
+                            <button type="button" onclick="toggleAddOrderItemForm(false)" class="px-4 bg-gray-200 hover:bg-gray-300 text-[#010101] font-bold py-2 rounded-lg text-sm">Batal</button>
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-200 pt-2.5">
+                        <button type="button" onclick="hapusRiwayatNota('${escapeHtml(tx.id)}')" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-trash"></i> Hapus Seluruh Pesanan / Nota Ini
+                        </button>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -2117,6 +2160,36 @@
             if (currentMainView === 'dashboard') updateDashboardStats();
             openRiwayatModal(invoiceId);
             showToast(`Item "${name}" ditambahkan ke pesanan!`);
+        }
+
+        function hapusItemDariModal(invoiceId, itemIndex) {
+            const idx = salesHistory.findIndex(item => item.id === invoiceId);
+            if (idx === -1) return;
+            const tx = salesHistory[idx];
+            if (!Array.isArray(tx.items) || !tx.items[itemIndex]) return;
+
+            const removedName = tx.items[itemIndex].name || 'Item';
+            tx.items.splice(itemIndex, 1);
+
+            tx.total = tx.items.reduce((sum, it) => sum + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+            if (tx.paymentStatus === 'DP') {
+                const paid = Number(tx.paidAmount || 0);
+                tx.remainingAmount = Math.max(0, tx.total - paid);
+            } else {
+                tx.paidAmount = tx.total;
+                tx.remainingAmount = 0;
+            }
+            tx.updatedAt = new Date().toISOString();
+
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            if (currentMainView === 'online') renderOnlineView();
+            if (currentMainView === 'riwayat') renderRiwayatView();
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'dashboard') updateDashboardStats();
+            openRiwayatModal(invoiceId);
+            toggleAddOrderItemForm(true);
+            showToast(`Item "${removedName}" dihapus dari pesanan.`);
         }
 
         function toggleEditResiForm(show) {

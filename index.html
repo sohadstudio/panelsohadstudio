@@ -897,9 +897,6 @@
                     <i class="fa-solid fa-file-invoice-dollar text-amber-400"></i>
                     <span>Riwayat Transaksi Hutang</span>
                 </div>
-                <button type="button" onclick="closeDebtHistoryModal()" class="text-gray-300 hover:text-white p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
             </div>
             <div id="debtHistoryModalBody" class="p-5 overflow-y-auto flex-1 space-y-4 bg-slate-50 text-sm"></div>
         </div>
@@ -1031,7 +1028,7 @@
         let currentTrendChartType = 'bar';
         let holdTimeout = null;
         let holdInterval = null;
-
+        let expandedDebtKeys = new Set();
         function isItemDigital(item) {
             const cat = (item?.category || '').toLowerCase();
             const name = (item?.name || '').toLowerCase();
@@ -2474,11 +2471,59 @@
             if (!list.length) { tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">Tidak ada catatan hutang yang belum lunas.</td></tr>`; return; }
             tbody.innerHTML = list.map(c => {
                 const waUrl = buildDebtReminderWaUrl(c);
-                const actionHtml = waUrl
+                const isExpanded = expandedDebtKeys.has(c.key);
+                const waBtnHtml = waUrl
                     ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition"><i class="fa-brands fa-whatsapp"></i> Ingatkan</a>`
                     : `<span class="text-xs text-gray-400">No. WA Kosong</span>`;
-                return `<tr class="hover:bg-gray-50"><td class="px-4 py-3 font-bold text-[#010101]"><button type="button" onclick="openDebtHistoryModal('${encodeURIComponent(c.key)}')" class="text-left hover:underline text-[#010101] cursor-pointer">${escapeHtml(c.name)}</button></td><td class="px-4 py-3 num-geist text-gray-700">${escapeHtml(c.phone)}</td><td class="px-4 py-3 text-gray-600">${escapeHtml(c.address || '-')}</td><td class="px-4 py-3 text-right num-geist font-extrabold text-red-600">Rp ${c.totalDebt.toLocaleString('id-ID')}</td><td class="px-4 py-3 text-center">${actionHtml}</td></tr>`;
+                const toggleBtnHtml = `<button type="button" onclick="toggleDebtHistoryDropdown('${encodeURIComponent(c.key)}')" aria-expanded="${isExpanded}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#010101] hover:bg-gray-800 text-white text-xs font-bold transition cursor-pointer"><span>Lihat Rincian</span><i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i></button>`;
+                const actionHtml = `<div class="inline-flex items-center justify-center gap-1.5">${waBtnHtml}${toggleBtnHtml}</div>`;
+
+                const ordersHtml = c.orders.map(ord => {
+                    const itemsHtml = (ord.items || []).map(i => `<li class="flex justify-between text-xs text-gray-700"><span>${escapeHtml(i.qty)}x ${escapeHtml(i.name)}</span><span class="num-geist font-semibold">Rp ${(Number(i.price || 0) * Number(i.qty || 0)).toLocaleString('id-ID')}</span></li>`).join('');
+                    return `
+                        <div class="bg-white rounded-lg border border-gray-200 p-3 space-y-2 shadow-2xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-mono font-extrabold text-xs text-[#010101]">${escapeHtml(ord.displayNo)}</span>
+                                    <span class="text-xs text-gray-500 num-geist ml-2">${escapeHtml(ord.dateStr)}</span>
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); openNotaOnlyModal('${escapeHtml(ord.id)}');" class="text-xs font-bold bg-[#010101] hover:bg-gray-800 text-white px-2.5 py-1 rounded-lg transition">Buka Nota</button>
+                            </div>
+                            <div class="text-[11px] font-bold uppercase tracking-wide text-gray-500">Rincian</div>
+                            <ul class="space-y-1">${itemsHtml || '<li class="text-xs text-gray-400">Tidak ada rincian item</li>'}</ul>
+                            <div class="grid grid-cols-3 gap-2 pt-1.5 text-xs">
+                                <div><span class="text-gray-500 block">Total</span><span class="num-geist font-bold text-[#010101]">Rp ${ord.total.toLocaleString('id-ID')}</span></div>
+                                <div><span class="text-gray-500 block">Dibayar</span><span class="num-geist font-bold text-emerald-700">Rp ${ord.paid.toLocaleString('id-ID')}</span></div>
+                                <div class="text-right"><span class="text-gray-500 block">Sisa</span><span class="num-geist font-extrabold text-red-600">Rp ${ord.remaining.toLocaleString('id-ID')}</span></div>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-bold text-[#010101]">${escapeHtml(c.name)}</td>
+                        <td class="px-4 py-3 num-geist text-gray-700">${escapeHtml(c.phone)}</td>
+                        <td class="px-4 py-3 text-gray-600">${escapeHtml(c.address || '-')}</td>
+                        <td class="px-4 py-3 text-right num-geist font-extrabold text-red-600">Rp ${c.totalDebt.toLocaleString('id-ID')}</td>
+                        <td class="px-4 py-3 text-center">${actionHtml}</td>
+                    </tr>
+                    <tr class="${isExpanded ? '' : 'hidden'} bg-slate-50/90">
+                        <td colspan="5" class="px-4 py-3 border-b border-gray-200">
+                            <div class="space-y-2">
+                                <div class="text-xs font-extrabold uppercase tracking-wide text-gray-600">Riwayat Transaksi Hutang (${c.orders.length} Nota)</div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${ordersHtml}</div>
+                            </div>
+                        </td>
+                    </tr>`;
             }).join('');
+        }
+
+        function toggleDebtHistoryDropdown(encodedKey) {
+            const key = decodeURIComponent(encodedKey || '');
+            if (!key) return;
+            if (expandedDebtKeys.has(key)) expandedDebtKeys.delete(key);
+            else expandedDebtKeys.add(key);
+            renderHutangView();
         }
 
         function buildDebtReminderWaUrl(customer) {
@@ -2486,105 +2531,171 @@
             const waNum = digits.startsWith('0') ? '62' + digits.slice(1) : (digits.startsWith('62') ? digits : (digits ? '62' + digits : ''));
             if (!waNum) return '';
             const orders = Array.isArray(customer?.orders) ? customer.orders : [];
-            const detailLines = orders.map((ord, idx) => {
-                const itemsSummary = (ord.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
-                return `${idx + 1}. Nota ${ord.displayNo} (${ord.dateStr})${itemsSummary ? ` - ${itemsSummary}` : ''}\n   Total: Rp ${Number(ord.total || 0).toLocaleString('id-ID')} | DP: Rp ${Number(ord.paid || 0).toLocaleString('id-ID')} | Sisa: *Rp ${Number(ord.remaining || 0).toLocaleString('id-ID')}*`;
+            const historyLines = orders.map((ord, idx) => {
+                const itemsStr = (ord.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
+                return `${idx + 1}. Nota ${ord.displayNo} (${ord.dateStr || '-'})\n   Item: ${itemsStr || '-'}\n   Total: Rp ${Number(ord.total || 0).toLocaleString('id-ID')} | DP: Rp ${Number(ord.paid || 0).toLocaleString('id-ID')} | Sisa: Rp ${Number(ord.remaining || 0).toLocaleString('id-ID')}`;
             }).join('\n');
+            const totalDebt = Number(customer?.totalDebt || 0);
             const message = [
-                `Halo Kak ${customer.name}, kami dari *Sohad Studio* ingin mengingatkan terkait riwayat transaksi hutang/sisa DP berikut:`,
+                `Halo Kak ${customer?.name || 'Pelanggan'}, kami dari *Sohad Studio* ingin mengingatkan terkait sisa tagihan pesanan sebesar *Rp ${totalDebt.toLocaleString('id-ID')}*.`,
                 '',
-                detailLines,
+                '*Riwayat Transaksi Hutang:*',
+                historyLines || '-',
                 '',
-                `Total Sisa Hutang: *Rp ${Number(customer.totalDebt || 0).toLocaleString('id-ID')}*`,
                 'Mohon konfirmasinya jika sudah melakukan pembayaran. Terima kasih!'
             ].join('\n');
             return `https://wa.me/${waNum}?text=${encodeURIComponent(message)}`;
         }
 
-        function openDebtHistoryModal(encodedKey) {
-            const key = decodeURIComponent(encodedKey || '');
-            const modal = document.getElementById('debtHistoryModal');
-            const body = document.getElementById('debtHistoryModalBody');
-            if (!modal || !body) return;
-
-            const map = new Map();
-            salesHistory.forEach(tx => {
-                if (normalizeOrderStage(tx.orderStage) === RETURNED_ORDER_STAGE) return;
-                const total = Number(tx.total) || 0;
-                const paid = Number(tx.paidAmount) || 0;
-                const rem = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, total - paid) : 0)) || 0;
-                if (tx.paymentStatus !== 'DP' || rem <= 0) return;
-                const name = (tx.customerName || 'Pelanggan Umum').trim();
-                const phone = (tx.customerPhone || '-').trim();
-                const address = (tx.customerAddress || '').trim();
-                const txKey = `${name.toLowerCase()}|${phone}`;
-                if (!map.has(txKey)) map.set(txKey, { key: txKey, name, phone, address, totalDebt: 0, orders: [] });
-                const entry = map.get(txKey);
-                if (!entry.address && address) entry.address = address;
-                entry.totalDebt += rem;
-                entry.orders.push({
-                    id: tx.id,
-                    displayNo: getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id),
-                    dateStr: tx.dateStr || '-',
-                    total,
-                    paid,
-                    remaining: rem,
-                    items: Array.isArray(tx.items) ? tx.items : []
-                });
-            });
-
-            const customer = map.get(key);
-            if (!customer) return;
-            const waUrl = buildDebtReminderWaUrl(customer);
-
-            const cardsHtml = customer.orders.map(ord => {
-                const itemsHtml = (ord.items || []).map(i => `<li class="flex justify-between text-xs text-gray-700"><span>${escapeHtml(i.qty)}x ${escapeHtml(i.name)}</span><span class="num-geist font-semibold">Rp ${(Number(i.price || 0) * Number(i.qty || 0)).toLocaleString('id-ID')}</span></li>`).join('');
-                return `
-                    <div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2.5 shadow-2xs">
-                        <div class="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
-                            <div>
-                                <div class="font-mono font-extrabold text-xs text-[#010101]">${escapeHtml(ord.displayNo)}</div>
-                                <div class="text-xs text-gray-500 num-geist">${escapeHtml(ord.dateStr)}</div>
-                            </div>
-                            <button type="button" onclick="closeDebtHistoryModal(); openRiwayatModal('${escapeHtml(ord.id)}');" class="text-xs font-bold bg-gray-100 hover:bg-gray-200 text-[#010101] px-2.5 py-1 rounded-lg transition">Buka Nota</button>
-                        </div>
-                        <ul class="space-y-1">${itemsHtml || '<li class="text-xs text-gray-400">Tidak ada rincian item</li>'}</ul>
-                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-gray-100 text-xs">
-                            <div><span class="text-gray-500 block">Total</span><span class="num-geist font-bold text-[#010101]">Rp ${ord.total.toLocaleString('id-ID')}</span></div>
-                            <div><span class="text-gray-500 block">Dibayar</span><span class="num-geist font-bold text-emerald-700">Rp ${ord.paid.toLocaleString('id-ID')}</span></div>
-                            <div class="text-right"><span class="text-gray-500 block">Sisa</span><span class="num-geist font-extrabold text-red-600">Rp ${ord.remaining.toLocaleString('id-ID')}</span></div>
-                        </div>
-                    </div>`;
-            }).join('');
-
+        function openNotaOnlyModal(invoiceId) {
+            const tx = salesHistory.find(i => i.id === invoiceId);
+            const modal = document.getElementById('riwayatModal');
+            const body = document.getElementById('riwayatModalBody');
+            if (!tx || !modal || !body) return;
+            selectedRiwayatId = invoiceId;
             body.innerHTML = `
-                <div class="bg-white rounded-xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <div class="font-extrabold text-base text-[#010101]">${escapeHtml(customer.name)}</div>
-                        <div class="text-xs text-gray-600 num-geist">WA: ${escapeHtml(customer.phone)} • ${escapeHtml(customer.address || '-')}</div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-xs font-bold uppercase text-gray-500">Total Hutang</div>
-                        <div class="text-lg num-geist font-extrabold text-red-600">Rp ${customer.totalDebt.toLocaleString('id-ID')}</div>
-                    </div>
+                <div class="bg-slate-200 rounded-xl p-4 overflow-x-auto flex justify-center">
+                    <div class="nota-sohad">${buildNotaMarkup(tx, { interactive: false })}</div>
                 </div>
-                <div class="space-y-2.5">${cardsHtml}</div>
-                <div class="flex flex-wrap justify-end gap-2 pt-1">
-                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition"><i class="fa-brands fa-whatsapp"></i> Ingatkan via WhatsApp</a>` : ''}
-                    <button type="button" onclick="closeDebtHistoryModal()" class="bg-[#010101] hover:bg-gray-800 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition">Tutup</button>
+                <div class="flex justify-end">
+                    <button type="button" onclick="closeNotaOnlyModal()" class="bg-[#010101] hover:bg-gray-800 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition">Tutup</button>
                 </div>
             `;
-
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        function closeDebtHistoryModal() {
-            const modal = document.getElementById('debtHistoryModal');
+        function closeNotaOnlyModal() {
+            const modal = document.getElementById('riwayatModal');
             if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+
+        function persistProducts() {
+            localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products));
+            renderCategoryTabs();
+            renderProducts();
+            if (currentMainView === 'dashboard') updateDashboardStats();
+        }
+
+        function openProductModal(productId = null) {
+            const modal = document.getElementById('productModal');
+            if (!modal) return;
+            document.getElementById('productModalTitle').textContent = productId ? 'Ubah Barang' : 'Tambah Barang';
+            document.getElementById('editProductOriginalId').value = productId || '';
+            if (productId) {
+                const p = products.find(item => String(item.id) === String(productId));
+                if (!p) return;
+                document.getElementById('modalSkuInput').value = p.sku || p.id;
+                document.getElementById('modalNameInput').value = p.name || '';
+                document.getElementById('modalCategoryInput').value = p.category || 'Percetakan';
+                document.getElementById('modalCostInput').value = p.costPrice || 0;
+                document.getElementById('modalPriceInput').value = p.price || 0;
+                document.getElementById('modalWeightInput').value = p.weight || 0;
+                document.getElementById('modalStockInput').value = (p.stock === null || p.stock === 'Unlimited') ? '' : p.stock;
+            } else {
+                document.getElementById('modalSkuInput').value = '';
+                document.getElementById('modalNameInput').value = '';
+                document.getElementById('modalCategoryInput').value = 'Percetakan';
+                document.getElementById('modalCostInput').value = 0;
+                document.getElementById('modalPriceInput').value = 0;
+                document.getElementById('modalWeightInput').value = 0;
+                document.getElementById('modalStockInput').value = '';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function simpanProdukModal(e) {
+            e.preventDefault();
+            const origId = document.getElementById('editProductOriginalId').value;
+            const sku = document.getElementById('modalSkuInput').value.trim().toUpperCase();
+            const name = document.getElementById('modalNameInput').value.trim();
+            const category = document.getElementById('modalCategoryInput').value;
+            const costPrice = Math.max(0, parseFloat(document.getElementById('modalCostInput').value) || 0);
+            const price = Math.max(0, parseFloat(document.getElementById('modalPriceInput').value) || 0);
+            const weight = Math.max(0, parseFloat(document.getElementById('modalWeightInput').value) || 0);
+            const rawStock = document.getElementById('modalStockInput').value.trim();
+            const stock = rawStock === '' ? null : Math.max(0, parseInt(rawStock, 10) || 0);
+            if (!sku || !name) return;
+            if (origId) {
+                const idx = products.findIndex(item => String(item.id) === String(origId));
+                if (idx !== -1) products[idx] = { ...products[idx], id: sku, sku, name, category, costPrice, price, weight, stock };
+            } else {
+                products.unshift({ id: sku, sku, name, category, costPrice, price, weight, stock });
+            }
+            persistProducts();
+            renderStokView();
+            closeProductModal();
+            showToast(`Barang ${sku} disimpan.`);
+        }
+
+        function openDeleteConfirmModal(productId) {
+            const p = products.find(item => String(item.id) === String(productId));
+            if (!p) return;
+            pendingDeleteProductId = p.id;
+            document.getElementById('deleteConfirmText').innerHTML = `Yakin ingin menghapus <b>${escapeHtml(p.name)}</b>?`;
+            document.getElementById('confirmDeleteProductBtn').onclick = () => {
+                products = products.filter(item => String(item.id) !== String(pendingDeleteProductId));
+                pendingDeleteProductId = null;
+                persistProducts();
+                renderStokView();
+                closeDeleteConfirmModal();
+                showToast('Barang dihapus.');
+            };
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteConfirmModal() {
+            pendingDeleteProductId = null;
+            const modal = document.getElementById('deleteConfirmModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderStokView() {
+            const tbody = document.getElementById('stokTableBody');
+            if (!tbody) return;
+            const q = (document.getElementById('searchStokInput')?.value || '').trim().toLowerCase();
+            const filtered = products.filter(p =>
+                !q ||
+                (p.sku || String(p.id)).toLowerCase().includes(q) ||
+                (p.name || '').toLowerCase().includes(q) ||
+                (p.category || '').toLowerCase().includes(q)
+            );
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">Tidak ada barang katalog.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(p => {
+                const isUnlimited = p.stock === null || p.stock === 'Unlimited';
+                return `<tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-mono font-bold text-gray-700">${escapeHtml(p.sku || p.id)}</td>
+                    <td class="px-4 py-3 font-bold">${escapeHtml(p.name)}</td>
+                    <td class="px-4 py-3"><span class="bg-gray-100 text-xs font-bold px-2 py-0.5 rounded">${escapeHtml(p.category)}</span></td>
+                    <td class="px-4 py-3 text-right num-geist">Rp ${Number(p.costPrice || 0).toLocaleString('id-ID')}</td>
+                    <td class="px-4 py-3 text-right num-geist font-extrabold">Rp ${Number(p.price || 0).toLocaleString('id-ID')}</td>
+                    <td class="px-4 py-3 text-center num-geist">${Number(p.weight || 0)} gr</td>
+                    <td class="px-4 py-3 text-center">${isUnlimited ? '<i class="fa-solid fa-infinity text-indigo-700"></i>' : Number(p.stock)}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap space-x-1">
+                        <button type="button" onclick="openProductModal('${escapeHtml(p.id)}')" class="bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded">Ubah</button>
+                        <button type="button" onclick="openDeleteConfirmModal('${escapeHtml(p.id)}')" class="bg-red-50 text-red-600 text-xs font-bold px-2.5 py-1 rounded">Hapus</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
         function renderPelangganView() {
             const tbody = document.getElementById('pelangganTableBody'); if (!tbody) return;
             const q = (document.getElementById('searchPelangganInput')?.value || '').trim().toLowerCase();

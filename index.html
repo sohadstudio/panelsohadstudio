@@ -1979,7 +1979,7 @@
                         <div class="flex flex-wrap items-center gap-1.5 pt-1">
                             <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded-full">${escapeHtml(tx.source || 'Kasir Toko')}</span>
                             <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-2 py-0.5 rounded-full">${escapeHtml(normalizeOrderStage(tx.orderStage))}</span>
-                            ${isDP ? `<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded-full">DP</span>` : `<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2 py-0.5 rounded-full">LUNAS</span>`}
+                            ${isDP ? `<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2 py-0.5 rounded-full">Belum Lunas</span>` : `<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2 py-0.5 rounded-full">LUNAS</span>`}
                         </div>
                     </div>
                 `;
@@ -2023,6 +2023,9 @@
                 ? `${totalWeightGr.toLocaleString('id-ID')} gr (${(totalWeightGr / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} kg)`
                 : `${totalWeightGr.toLocaleString('id-ID')} gr`;
             const isExpedition = tx.deliveryMethod && tx.deliveryMethod !== 'Ambil Ditempat';
+            const paidNow = Number(tx.paidAmount ?? tx.total) || 0;
+            const remainingNow = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - paidNow) : 0)) || 0;
+            const isUnpaid = remainingNow > 0 || tx.paymentStatus === 'DP';
 
             document.getElementById('riwayatModalBody').innerHTML = `
                 <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-2">
@@ -2079,8 +2082,37 @@
                         <div class="flex justify-between font-extrabold text-base text-emerald-700">
                             <span>TOTAL</span><span class="num-geist">Rp ${tx.total.toLocaleString('id-ID')}</span>
                         </div>
+                        ${isUnpaid ? `
+                        <div class="flex justify-between text-xs font-bold text-gray-700 pt-1 border-t border-dashed border-gray-200">
+                            <span>SUDAH DIBAYAR (DP)</span><span class="num-geist">Rp ${paidNow.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-extrabold text-red-600">
+                            <span>SISA / KURANG</span><span class="num-geist">Rp ${remainingNow.toLocaleString('id-ID')}</span>
+                        </div>
+                        ` : `
+                        <div class="flex justify-between text-xs font-extrabold text-emerald-700 pt-1 border-t border-dashed border-gray-200">
+                            <span>STATUS PEMBAYARAN</span><span>LUNAS</span>
+                        </div>
+                        `}
                     </div>
                 </div>
+                ${!readOnly && isUnpaid ? `
+                <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase text-amber-900"><i class="fa-solid fa-wallet mr-1"></i> Pelunasan / Angsuran</span>
+                        <span class="text-xs num-geist font-extrabold text-red-600">Sisa: Rp ${remainingNow.toLocaleString('id-ID')}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="number" id="modalInstallmentInput" min="1" max="${remainingNow}" placeholder="Nominal angsuran (Rp)..." class="flex-1 bg-white border border-amber-300 rounded-lg px-3 py-2 text-sm num-geist font-bold text-[#010101] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="button" onclick="bayarAngsuranDariModal('${escapeHtml(tx.id)}')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-3.5 py-2 rounded-lg text-sm shrink-0 transition">
+                            Bayar Angsuran
+                        </button>
+                    </div>
+                    <button type="button" onclick="lunasiPesananDariModal('${escapeHtml(tx.id)}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i> Lunas (Rp ${remainingNow.toLocaleString('id-ID')})
+                    </button>
+                </div>
+                ` : ''}
                 ${!readOnly ? `
                 <div id="addOrderItemBtnWrap" class="space-y-2">
                     <button type="button" onclick="toggleAddOrderItemForm(true)" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
@@ -2290,6 +2322,68 @@
             const modal = document.getElementById('riwayatModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        function lunasiPesananDariModal(invoiceId) {
+            const idx = salesHistory.findIndex(item => item.id === invoiceId);
+            if (idx === -1) return;
+            const tx = salesHistory[idx];
+            const total = Number(tx.total || 0);
+            tx.paymentStatus = 'LUNAS';
+            tx.paidAmount = total;
+            tx.remainingAmount = 0;
+            tx.updatedAt = new Date().toISOString();
+
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            if (currentMainView === 'online') renderOnlineView();
+            if (currentMainView === 'riwayat') renderRiwayatView();
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'pelanggan') renderPelangganView();
+            if (currentMainView === 'dashboard') updateDashboardStats();
+            openRiwayatModal(invoiceId);
+            showToast(`Pesanan ${getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id)} ditandai LUNAS!`);
+        }
+
+        function bayarAngsuranDariModal(invoiceId) {
+            const idx = salesHistory.findIndex(item => item.id === invoiceId);
+            if (idx === -1) return;
+            const tx = salesHistory[idx];
+            const total = Number(tx.total || 0);
+            const currentPaid = Number(tx.paidAmount ?? 0) || 0;
+            const currentRemaining = Number(tx.remainingAmount ?? Math.max(0, total - currentPaid)) || 0;
+
+            const input = document.getElementById('modalInstallmentInput');
+            const amount = parseFloat(input?.value) || 0;
+
+            if (amount <= 0) {
+                showToast('Masukkan nominal angsuran yang valid!', 'error');
+                if (input) input.focus();
+                return;
+            }
+
+            const newPaid = Math.min(total, currentPaid + amount);
+            const newRemaining = Math.max(0, total - newPaid);
+
+            tx.paidAmount = newPaid;
+            tx.remainingAmount = newRemaining;
+            tx.paymentStatus = newRemaining <= 0 ? 'LUNAS' : 'DP';
+            tx.updatedAt = new Date().toISOString();
+
+            persistSalesHistory();
+            kirimNotaKeSheet(tx);
+            if (currentMainView === 'online') renderOnlineView();
+            if (currentMainView === 'riwayat') renderRiwayatView();
+            if (currentMainView === 'status') renderStatusBoard();
+            if (currentMainView === 'pelanggan') renderPelangganView();
+            if (currentMainView === 'dashboard') updateDashboardStats();
+            openRiwayatModal(invoiceId);
+
+            if (newRemaining <= 0) {
+                showToast(`Pembayaran diterima! Pesanan ${getReceiptInvoiceDisplay(tx.source, tx.orderId, tx.id)} kini LUNAS.`);
+            } else {
+                showToast(`Angsuran Rp ${amount.toLocaleString('id-ID')} dicatat. Sisa: Rp ${newRemaining.toLocaleString('id-ID')}`);
+            }
         }
 
         function renderStatusBoard() {

@@ -2041,19 +2041,31 @@
 
             body.innerHTML = `
                 <div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2 text-sm shadow-xs">
-                    <div class="flex items-center justify-between gap-2 pb-1">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="font-bold text-[#010101] shrink-0">No. Pesanan:</span>
-                            <span class="font-mono font-bold text-xs bg-gray-100 border border-gray-200 text-[#010101] px-2.5 py-1 rounded-md truncate">${escapeHtml(displayNo)}</span>
+                    <div class="space-y-2 pb-2 border-b border-gray-100">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-bold text-[#010101] shrink-0">No. Pesanan:</span>
+                                <button type="button" onclick="copyToClipboard('${escapeHtml(displayNo).replace(/'/g, "\\'")}', 'No. Pesanan disalin!')" title="Klik untuk menyalin No. Pesanan" class="font-mono font-bold text-xs bg-gray-100 hover:bg-gray-200 border border-[#010101] text-[#010101] px-2.5 py-1 rounded-md truncate inline-flex items-center gap-1.5 transition cursor-pointer">
+                                    <span class="truncate">${escapeHtml(displayNo)}</span>
+                                    <i class="fa-regular fa-copy text-[10px] shrink-0"></i>
+                                </button>
+                            </div>
+                            <span class="text-xs font-semibold text-gray-500 num-geist shrink-0">${escapeHtml(tx.dateStr || '-')}</span>
                         </div>
-                        <span class="text-xs font-semibold text-gray-500 num-geist shrink-0">${escapeHtml(tx.dateStr || '-')}</span>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-bold text-[#010101] shrink-0">No. Resi:</span>
+                            ${tx.trackingNumber ? `
+                            <button type="button" onclick="copyToClipboard('${escapeHtml(tx.trackingNumber).replace(/'/g, "\\'")}', 'No. Resi disalin!')" title="Klik untuk menyalin No. Resi" class="font-mono font-bold text-xs bg-gray-100 hover:bg-gray-200 border border-[#010101] text-[#010101] px-2.5 py-1 rounded-md truncate inline-flex items-center gap-1.5 transition cursor-pointer">
+                                <span class="truncate">${escapeHtml(tx.trackingNumber)}</span>
+                                <i class="fa-regular fa-copy text-[10px] shrink-0"></i>
+                            </button>` : `<span class="font-mono text-gray-500">-</span>`}
+                        </div>
                     </div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Pelanggan:</span> <span class="text-gray-800">${escapeHtml(tx.customerName || 'Pelanggan Umum')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">No. WA:</span> <span class="num-geist text-gray-800">${escapeHtml(tx.customerPhone || '-')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Email:</span> <span class="text-gray-800">${escapeHtml(tx.customerEmail || '-')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Sumber:</span> <span class="text-gray-800">${escapeHtml(tx.source || 'Kasir Toko')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Pengambilan:</span> <span class="text-gray-800">${escapeHtml(tx.deliveryMethod || 'Ambil Ditempat')}</span></div>
-                    <div class="text-sm"><span class="font-bold text-[#010101]">No. Resi:</span> <span class="font-mono text-gray-800">${escapeHtml(tx.trackingNumber || '-')}</span></div>
                     <div class="text-sm"><span class="font-bold text-[#010101]">Total Berat:</span> <span class="num-geist text-gray-800">${escapeHtml(weightLabel)}</span></div>
                     <div class="pt-2 flex items-center justify-between gap-3 border-t border-gray-100">
                         <label for="modalOrderStageSelect" class="font-bold text-[#010101] text-sm shrink-0">Progres Pesanan:</label>
@@ -2064,14 +2076,14 @@
                 </div>
 
                 <div>
-                    <button type="button" onclick="toggleModalResiForm()" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
+                    <button type="button" id="btnToggleModalResi" onclick="toggleModalResiForm()" class="w-full bg-[#010101] hover:bg-gray-800 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
                         <i class="fa-solid fa-pen-to-square"></i>
                         <span>Ubah Resi</span>
                     </button>
                     <div id="modalResiFormWrap" class="hidden mt-2 bg-white border border-gray-200 rounded-xl p-3 space-y-2.5 shadow-xs">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                            ${isMarketplaceSource(tx.source) ? `<div><label class="block font-bold text-gray-600 mb-1">No. Pesanan Marketplace</label><input type="text" id="modalEditOrderNo" value="${escapeHtml(tx.orderId || '')}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 font-mono"></div>` : ''}
-                            <div class="${isMarketplaceSource(tx.source) ? '' : 'sm:col-span-2'}"><label class="block font-bold text-gray-600 mb-1">Nomor Resi</label><input type="text" id="modalEditResi" value="${escapeHtml(tx.trackingNumber || '')}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 font-mono" placeholder="Masukkan nomor resi..."></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                            ${isMarketplaceSource(tx.source) ? `<div><label class="block font-bold text-gray-600 mb-1 text-sm">Nomor Pesanan</label><input type="text" id="modalEditOrderNo" value="${escapeHtml(tx.orderId || '')}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 font-mono text-sm"></div>` : ''}
+                            <div class="${isMarketplaceSource(tx.source) ? '' : 'sm:col-span-2'}"><label class="block font-bold text-gray-600 mb-1 text-sm">Nomor Resi</label><input type="text" id="modalEditResi" value="${escapeHtml(tx.trackingNumber || '')}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-1.5 font-mono text-sm" placeholder="Masukkan nomor resi..."></div>
                         </div>
                         <div class="flex justify-end gap-2">
                             <button type="button" onclick="toggleModalResiForm()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-lg">Batal</button>
@@ -2137,10 +2149,16 @@
         }
         function toggleModalResiForm() {
             const wrap = document.getElementById('modalResiFormWrap');
+            const btn = document.getElementById('btnToggleModalResi');
             if (!wrap) return;
-            wrap.classList.toggle('hidden');
-            if (!wrap.classList.contains('hidden')) {
+            const isHidden = wrap.classList.contains('hidden');
+            if (isHidden) {
+                wrap.classList.remove('hidden');
+                if (btn) btn.classList.add('hidden');
                 document.getElementById('modalEditResi')?.focus();
+            } else {
+                wrap.classList.add('hidden');
+                if (btn) btn.classList.remove('hidden');
             }
         }
         function adjustProductStockForOrder(items, multiplier = -1) {

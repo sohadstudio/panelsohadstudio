@@ -2069,10 +2069,12 @@
             const totalWeightLabel = totalWeightGr >= 1000
                 ? `${totalWeightGr.toLocaleString('id-ID')} gr (${(totalWeightGr / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} kg)`
                 : `${totalWeightGr.toLocaleString('id-ID')} gr`;
-            const isExpedition = tx.deliveryMethod && tx.deliveryMethod !== 'Ambil Ditempat';
+            const deliveryMethod = tx.deliveryMethod || 'Ambil Ditempat';
+            const isExpedition = deliveryMethod !== 'Ambil Ditempat';
             const paidNow = Number(tx.paidAmount ?? tx.total) || 0;
-            const remainingNow = Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - paidNow) : 0)) || 0;
-            const isUnpaid = remainingNow > 0 || tx.paymentStatus === 'DP';
+            const isCOD = tx.paymentStatus === 'COD';
+            const remainingNow = isCOD ? 0 : (Number(tx.remainingAmount ?? (tx.paymentStatus === 'DP' ? Math.max(0, (tx.total || 0) - paidNow) : 0)) || 0);
+            const isUnpaid = !isCOD && (remainingNow > 0 || tx.paymentStatus === 'DP');
 
             document.getElementById('riwayatModalBody').innerHTML = `
                 <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm space-y-2">
@@ -2089,7 +2091,7 @@
                     <div><b>No. WA:</b> <span class="num-geist">${escapeHtml(tx.customerPhone)}</span></div>
                     ${tx.customerEmail ? `<div><b>Email:</b> ${escapeHtml(tx.customerEmail)}</div>` : ''}
                     <div><b>Sumber:</b> ${escapeHtml(tx.source || 'Kasir Toko')}</div>
-                    ${isExpedition ? `<div><b>Ekspedisi:</b> ${escapeHtml(tx.deliveryMethod)}</div>` : ''}
+                    <div><b>Pengambilan:</b> ${escapeHtml(deliveryMethod)}</div>
                     ${isExpedition ? `<div><b>No. Resi:</b> <span class="font-mono font-normal">${escapeHtml(tx.trackingNumber || '-')}</span></div>` : ''}
                     <div><b>Total Berat:</b> <span class="num-geist font-normal text-[#010101]">${totalWeightLabel}</span></div>
                     ${tx.buyerNote ? `<div><b>Catatan Pembeli:</b> ${escapeHtml(tx.buyerNote)}</div>` : ''}
@@ -2135,6 +2137,10 @@
                         </div>
                         <div class="flex justify-between text-sm font-extrabold text-red-600">
                             <span>SISA / KURANG</span><span class="num-geist">Rp ${remainingNow.toLocaleString('id-ID')}</span>
+                        </div>
+                        ` : isCOD ? `
+                        <div class="flex justify-between text-xs font-extrabold text-sky-700 pt-1 border-t border-dashed border-gray-200">
+                            <span>STATUS PEMBAYARAN</span><span>COD (BAYAR DI TEMPAT)</span>
                         </div>
                         ` : `
                         <div class="flex justify-between text-xs font-extrabold text-emerald-700 pt-1 border-t border-dashed border-gray-200">

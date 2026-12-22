@@ -1145,7 +1145,11 @@
 
         function getReceiptInvoiceDisplay(source = currentOrderSource, marketOrderId = getOrderId(), fallbackId = getActiveInvoiceId()) {
             if (isMarketplaceSource(source)) {
-                return (marketOrderId || '').trim() || '-';
+                const cleaned = (marketOrderId || '').trim();
+                if (!cleaned || cleaned === '-' || cleaned.toUpperCase().startsWith('TMP-')) {
+                    return 'Belum Diisi';
+                }
+                return cleaned;
             }
             return fallbackId;
         }
@@ -2165,7 +2169,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-xs font-bold uppercase text-gray-600 mb-1">No. Pesanan</label>
-                                <input type="text" id="modalOrderIdInput" value="${escapeHtml(tx.orderId || (String(tx.id || '').startsWith('TMP-') ? '' : tx.id || ''))}" placeholder="Kosongkan jika belum ada..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
+                                <input type="text" id="modalOrderIdInput" value="${escapeHtml((tx.orderId && tx.orderId !== 'Belum Diisi' && !String(tx.orderId).startsWith('TMP-')) ? tx.orderId : (String(tx.id || '').startsWith('TMP-') ? '' : tx.id || ''))}" placeholder="Kosongkan jika belum ada..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase text-gray-600 mb-1">No. Resi</label>
@@ -2435,7 +2439,8 @@
             const resiInput = document.getElementById('modalResiInput');
             const currentTx = salesHistory[idx];
             const oldDisplayNo = getReceiptInvoiceDisplay(currentTx.source, currentTx.orderId, currentTx.id);
-            const newOrderId = orderInput ? orderInput.value.trim() : (currentTx.orderId || '');
+            const rawOrderInput = orderInput ? orderInput.value.trim() : (currentTx.orderId || '');
+            const newOrderId = (rawOrderInput === 'Belum Diisi' || rawOrderInput.toUpperCase().startsWith('TMP-')) ? '' : rawOrderInput;
             const newResi = resiInput ? resiInput.value.trim() : '';
 
             const previousId = currentTx.id;
@@ -2874,7 +2879,7 @@
             setOrderSource(txSource, tx.deliveryMethod || null);
             document.getElementById('inputEmail').value = requiresEmailField(txSource) ? (tx.customerEmail || '') : '';
             document.getElementById('inputBuyerNote').value = tx.buyerNote || '';
-            document.getElementById('inputOrderId').value = tx.orderId || '';
+            document.getElementById('inputOrderId').value = (tx.orderId && tx.orderId !== 'Belum Diisi' && !String(tx.orderId).startsWith('TMP-')) ? tx.orderId : '';
             document.getElementById('inputTrackingNumber').value = tx.trackingNumber || '';
             if (!isMarketplaceSource(txSource) && tx.paymentStatus === 'DP' && (tx.remainingAmount || 0) > 0) {
                 document.getElementById('inputDPAmount').value = tx.paidAmount || 0;

@@ -93,7 +93,7 @@
             </div>
             <a href="https://wa.me/6285111311421" target="_blank" rel="noopener" class="text-xs font-bold bg-white hover:bg-gray-100 text-[#010101] px-3.5 py-2 rounded-lg shrink-0 transition flex items-center gap-1.5 shadow-xs">
                 <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
-                <span>Bantuan WA</span>
+                <span>Bantuan Admin</span>
             </a>
         </div>
     </header>
@@ -113,7 +113,7 @@
         <!-- Kotak Pencarian -->
         <section class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm space-y-3 w-full">
             <label for="searchOrderInput" class="block text-xs font-extrabold uppercase tracking-wider text-gray-500">
-                Nomor Pesanan / Nomor Resi
+                Nomor Pesanan
             </label>
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
@@ -121,7 +121,7 @@
                     <input
                         type="text"
                         id="searchOrderInput"
-                        placeholder="Contoh: SHD2612224036 atau No. Resi..."
+                        placeholder="Contoh: SHD2612224036..."
                         onkeydown="if (event.key === 'Enter') handleSearchOrder(this.value)"
                         class="w-full bg-gray-50 border border-gray-300 rounded-xl pl-11 pr-4 py-3 text-sm font-mono font-semibold text-[#010101] focus:outline-none focus:ring-2 focus:ring-[#010101] focus:bg-white transition"
                     >
@@ -163,9 +163,6 @@
                             <div class="text-xs font-bold uppercase text-gray-500">Nomor Pesanan</div>
                             <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                                 <span id="resOrderCode" class="text-lg sm:text-xl font-mono font-extrabold text-[#010101] break-all">-</span>
-                                <button type="button" onclick="copyOrderCodeOnly()" class="text-[11px] font-bold px-2.5 py-1 rounded-md border border-gray-300 bg-gray-50 hover:bg-gray-100 text-[#010101] transition">
-                                    Salin
-                                </button>
                             </div>
                             <div id="resMeta" class="text-xs text-gray-600 mt-1">-</div>
                         </div>
@@ -408,16 +405,34 @@
             const resi = String(trackingNumber || '').trim();
             const encodedResi = encodeURIComponent(resi);
 
+            if (method.includes('j&t cargo') || method.includes('jnt cargo')) {
+                return {
+                    name: 'J&T Cargo',
+                    url: resi ? `https://www.jtcargo.id/waybill?waybill=${encodedResi}` : 'https://www.jtcargo.id/'
+                };
+            }
             if (method.includes('j&t') || method.includes('jnt')) {
                 return {
                     name: 'J&T Express',
                     url: resi ? `https://jet.co.id/track?bills=${encodedResi}` : 'https://jet.co.id/track'
                 };
             }
-            if (method.includes('shopee')) {
+            if (method.includes('spx') || method.includes('shopee')) {
                 return {
-                    name: 'Shopee Express',
+                    name: 'SPX Express',
                     url: resi ? `https://spx.co.id/track?${encodedResi}` : 'https://spx.co.id/'
+                };
+            }
+            if (method.includes('jne trucking') || method.includes('jtr')) {
+                return {
+                    name: 'JNE Trucking',
+                    url: resi ? `https://www.jne.co.id/tracking-package?awb=${encodedResi}` : 'https://www.jne.co.id/'
+                };
+            }
+            if (method.includes('jne')) {
+                return {
+                    name: 'JNE Express',
+                    url: resi ? `https://www.jne.co.id/tracking-package?awb=${encodedResi}` : 'https://www.jne.co.id/'
                 };
             }
             const label = String(deliveryMethod || 'Ekspedisi').trim() || 'Ekspedisi';
@@ -425,9 +440,9 @@
         }
 
         function buildExpeditionLogText(order, rawText) {
-            const baseText = formatLogText(rawText || 'Pesanan sedang dalam perjalanan pengiriman ekspedisi.');
+            const baseText = formatLogText(rawText || '');
             const rawResi = String(order?.trackingNumber || '').trim();
-            const resi = rawResi || 'Belum ada';
+            const resiLabel = rawResi || '(Belum ada)';
             const exp = getExpeditionTrackingInfo(order?.deliveryMethod, rawResi);
 
             if (baseText.toLowerCase().includes('dengan nomor resi')) {
@@ -438,7 +453,7 @@
                 ? `<a href="${escapeHtml(exp.url)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#010101] hover:text-sky-700">${escapeHtml(exp.name)}</a>`
                 : `<span class="font-bold text-[#010101]">${escapeHtml(exp.name)}</span>`;
 
-            return `${escapeHtml(baseText)}, Dengan nomor resi : <span class="font-mono font-bold text-[#010101]">${escapeHtml(resi)}</span>, Silahkan cek pesanan anda di Web ${webPart}.`;
+            return `Pesanan sedang dalam perjalanan pengiriman ekspedisi <span class="font-bold text-[#010101]">${escapeHtml(exp.name)}</span>, Dengan nomor resi : <span class="font-mono font-bold text-[#010101]">${escapeHtml(resiLabel)}</span>, Silahkan lacak pesanan anda di Web ${webPart}.`;
         }
 
         function getDisplayCode(order) {
@@ -584,7 +599,7 @@
                 const list = (json && json.status === 'ok' && Array.isArray(json.data)) ? json.data : [];
 
                 const match = list.find(o =>
-                    [o.id, o.orderId, o.trackingNumber].some(v => String(v || '').trim().toLowerCase() === qLower)
+                    [o.id, o.orderId].some(v => String(v || '').trim().toLowerCase() === qLower)
                 );
 
                 setLoading(false);

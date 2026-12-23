@@ -218,7 +218,7 @@
                             class="bg-white hover:bg-gray-100 disabled:bg-gray-300 text-[#010101] font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0"
                         >
                             <i id="btnDownloadNotaIcon" class="fa-solid fa-download"></i>
-                            <span id="btnDownloadNotaText">Unduh Nota (PNG)</span>
+                            <span id="btnDownloadNotaText">Unduh Nota</span>
                         </button>
                     </div>
 
@@ -459,6 +459,19 @@
             return String(order.paymentStatus || '').trim().toUpperCase() === 'DP' || (Number(order.remainingAmount) || 0) > 0;
         }
 
+        function normalizeStageLabel(rawStage, isExpedition) {
+            const s = String(rawStage || 'Antri').trim().toLowerCase();
+            if (!s) return 'Antri';
+            if (s.includes('selesai') || s.includes('terkirim')) return 'Terkirim / Selesai';
+            if (s.includes('sedang dikirim') || s.includes('expedisi') || s.includes('ekspedisi')) {
+                return isExpedition ? 'Sedang Dikirim Expedisi' : 'Terkirim / Selesai';
+            }
+            if (s.includes('siap ambil') || s.includes('siap kirim')) return 'Siap Ambil / Kirim';
+            if (s.includes('desain') || s.includes('cetak') || s.includes('proses')) return 'Proses Desain / Cetak';
+            if (s.includes('diterima')) return 'Diterima';
+            return 'Antri';
+        }
+
         function copyOrderCodeOnly() {
             const code = document.getElementById('resOrderCode')?.textContent || '';
             if (!code || code === '-') return;
@@ -514,7 +527,9 @@
             const icon = document.getElementById('btnDownloadNotaIcon');
             const text = document.getElementById('btnDownloadNotaText');
             const node = document.getElementById('notaCanvas');
-            const orderNo = (getDisplayCode(activeOrder) || 'NOTA').replace(/[^a-zA-Z0-9_-]/g, '');
+            const orderNo = (getDisplayCode(activeOrder) || 'NOTA').replace(/[\/\\?%*:|"<>]/g, '').trim();
+            const customerName = String(activeOrder.customerName || 'Pelanggan').replace(/[\/\\?%*:|"<>]/g, '').trim() || 'Pelanggan';
+            const fileName = `Nota ${customerName} (${orderNo}).png`;
 
             btn.disabled = true;
             if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
@@ -537,19 +552,19 @@
                     }
                 });
                 const link = document.createElement('a');
-                link.download = `Nota-${orderNo}.png`;
+                link.download = fileName;
                 link.href = dataUrl;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                showToast(`Nota ${orderNo} berhasil diunduh!`);
+                showToast(`Nota ${customerName} (${orderNo}) berhasil diunduh!`);
             } catch (err) {
                 console.error(err);
                 showToast('Gagal mengunduh PNG. Silakan coba lagi.');
             } finally {
                 btn.disabled = false;
                 if (icon) icon.className = 'fa-solid fa-download';
-                if (text) text.textContent = 'Unduh Nota (PNG)';
+                if (text) text.textContent = 'Unduh Nota';
             }
         }
 
@@ -607,11 +622,11 @@
                 }));
 
             const stageNames = visibleStages.map(s => s.label);
-            let rawStage = String(order.orderStage || 'Antri').trim();
-            if (!isExpedition && rawStage === 'Sedang Dikirim Expedisi') {
-                rawStage = 'Terkirim / Selesai';
-            }
-            const currentStage = stageNames.includes(rawStage) ? rawStage : 'Antri';
+            const rawStageSource = (Array.isArray(order.logs) && order.logs.length > 0 && order.logs[0]?.stage)
+                ? order.logs[0].stage
+                : (order.orderStage || 'Antri');
+            const normalizedStage = normalizeStageLabel(rawStageSource, isExpedition);
+            const currentStage = stageNames.includes(normalizedStage) ? normalizedStage : 'Antri';
             const stageIdx = stageNames.indexOf(currentStage);
 
             document.getElementById('emptyState').classList.add('hidden');

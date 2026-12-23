@@ -178,8 +178,11 @@
                             <div class="text-gray-500 font-bold uppercase">Pengiriman</div>
                             <div id="resDelivery" class="font-extrabold text-sm text-[#010101] mt-0.5">-</div>
                         </div>
-                        <div id="resTrackingBox" class="hidden bg-gray-50 rounded-xl p-3 border border-gray-200">
-                            <div class="text-gray-500 font-bold uppercase">No. Resi</div>
+                        <div id="resTrackingBox" onclick="copyTrackingNumber()" title="Klik untuk menyalin No. Resi" class="hidden bg-gray-50 hover:bg-gray-100 rounded-xl p-3 border border-gray-200 cursor-pointer transition group">
+                            <div class="text-gray-500 font-bold uppercase flex items-center justify-between gap-1">
+                                <span>No. Resi</span>
+                                <i class="fa-regular fa-copy text-[11px] text-gray-400 group-hover:text-[#010101] transition"></i>
+                            </div>
                             <div id="resTracking" class="font-mono font-extrabold text-sm text-[#010101] mt-0.5 break-all">-</div>
                         </div>
                     </div>
@@ -408,35 +411,40 @@
             if (method.includes('j&t cargo') || method.includes('jnt cargo')) {
                 return {
                     name: 'J&T Cargo',
+                    domain: 'jtcargo.id',
                     url: resi ? `https://www.jtcargo.id/waybill?waybill=${encodedResi}` : 'https://www.jtcargo.id/'
                 };
             }
             if (method.includes('j&t') || method.includes('jnt')) {
                 return {
                     name: 'J&T Express',
+                    domain: 'jet.co.id',
                     url: resi ? `https://jet.co.id/track?bills=${encodedResi}` : 'https://jet.co.id/track'
                 };
             }
             if (method.includes('spx') || method.includes('shopee')) {
                 return {
                     name: 'SPX Express',
+                    domain: 'spx.co.id',
                     url: resi ? `https://spx.co.id/track?${encodedResi}` : 'https://spx.co.id/'
                 };
             }
             if (method.includes('jne trucking') || method.includes('jtr')) {
                 return {
                     name: 'JNE Trucking',
+                    domain: 'jne.co.id',
                     url: resi ? `https://www.jne.co.id/tracking-package?awb=${encodedResi}` : 'https://www.jne.co.id/'
                 };
             }
             if (method.includes('jne')) {
                 return {
                     name: 'JNE Express',
+                    domain: 'jne.co.id',
                     url: resi ? `https://www.jne.co.id/tracking-package?awb=${encodedResi}` : 'https://www.jne.co.id/'
                 };
             }
             const label = String(deliveryMethod || 'Ekspedisi').trim() || 'Ekspedisi';
-            return { name: label, url: '' };
+            return { name: label, domain: '', url: '' };
         }
 
         function buildExpeditionLogText(order, rawText) {
@@ -449,11 +457,15 @@
                 return baseText;
             }
 
+            const faviconHtml = exp.domain
+                ? `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(exp.domain)}&sz=32" alt="" class="w-3.5 h-3.5 rounded-sm shrink-0 object-contain" onerror="this.style.display='none'">`
+                : `<i class="fa-solid fa-truck-fast text-[11px] shrink-0"></i>`;
+
             const webPart = exp.url
-                ? `<a href="${escapeHtml(exp.url)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#010101] hover:text-sky-700">${escapeHtml(exp.name)}</a>`
+                ? `<a href="${escapeHtml(exp.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 align-middle px-2.5 py-1 mx-0.5 rounded-lg bg-white border border-gray-300 hover:border-[#010101] hover:bg-gray-100 text-[#010101] font-bold text-[11px] shadow-xs transition">${faviconHtml}<span>${escapeHtml(exp.name)}</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-gray-400"></i></a>`
                 : `<span class="font-bold text-[#010101]">${escapeHtml(exp.name)}</span>`;
 
-            return `Pesanan sedang dalam perjalanan pengiriman ekspedisi <span class="font-bold text-[#010101]">${escapeHtml(exp.name)}</span>, Dengan nomor resi : <span class="font-mono font-bold text-[#010101]">${escapeHtml(resiLabel)}</span>, Silahkan lacak pesanan anda di Web ${webPart}.`;
+            return `Pesanan sedang dalam perjalanan pengiriman ekspedisi, Dengan nomor resi : <span class="font-mono font-bold text-[#010101]">${escapeHtml(resiLabel)}</span>, Silahkan lacak pesanan anda di Web ${webPart}.`;
         }
 
         function getDisplayCode(order) {
@@ -499,6 +511,22 @@
                 showToast('Nomor pesanan disalin: ' + code);
             } catch (e) {
                 showToast('Gagal menyalin.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyTrackingNumber() {
+            const resi = String(document.getElementById('resTracking')?.textContent || '').trim();
+            if (!resi || resi === '-' || resi.toLowerCase() === 'belum ada') return;
+            const ta = document.createElement('textarea');
+            ta.value = resi;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Nomor resi disalin: ' + resi);
+            } catch (e) {
+                showToast('Gagal menyalin nomor resi.');
             }
             document.body.removeChild(ta);
         }
